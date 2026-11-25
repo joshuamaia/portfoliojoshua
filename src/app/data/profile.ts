@@ -19,8 +19,9 @@ export const profile = {
   name: 'Joshua Maia Rodrigues',
   role: 'Senior Full-Stack Developer',
   /** Título usado no Tailored Resume (prévia e PDF) */
-  resumeTitle: 'Tech Lead | Senior Full-Stack Developer',
-  headline: 'Tech Lead | Senior Full Stack Developer | Java | Spring Boot | Angular | Software Architecture',
+  resumeTitle: 'Software Architect | Senior Full-Stack Developer',
+  headline:
+    'Software Architect | Senior Full Stack Developer | Java | Spring Boot | Angular | Software Architecture',
   location: 'Brasília – DF, Brazil',
   languages:
     'Portuguese – native · English – basic/intermediate, with written communication supported by translation tools',
@@ -43,10 +44,20 @@ export const skillGroups: SkillGroup[] = [
     title: 'Front End',
     icon: ['fas', 'code'],
     subgroups: [
-      { label: 'Languages', skills: ['HTML5', 'CSS3', 'Sass/SCSS', 'JavaScript', 'TypeScript'] },
+      {
+        label: 'Languages',
+        skills: ['HTML5', 'CSS3', 'Sass/SCSS', 'JavaScript', 'TypeScript'],
+      },
       {
         label: 'Frameworks & libraries',
-        skills: ['Angular', 'PrimeNG', 'Angular Material', 'Bootstrap', 'JSF 2', 'PrimeFaces'],
+        skills: [
+          'Angular',
+          'PrimeNG',
+          'Angular Material',
+          'Bootstrap',
+          'JSF 2',
+          'PrimeFaces',
+        ],
       },
       { label: 'Testing', skills: ['Jasmine', 'Karma'] },
     ],
@@ -58,10 +69,23 @@ export const skillGroups: SkillGroup[] = [
       { label: 'Language', skills: ['Java'] },
       {
         label: 'Frameworks & technologies',
-        skills: ['Spring Boot', 'Spring Data JPA', 'Hibernate', 'JDBC', 'EJB', 'Retrofit'],
+        skills: [
+          'Spring Boot',
+          'Spring Data JPA',
+          'Hibernate',
+          'JDBC',
+          'EJB',
+          'Retrofit',
+        ],
       },
-      { label: 'APIs & integrations', skills: ['REST', 'SOAP', 'Spring Cloud Netflix'] },
-      { label: 'Messaging', skills: ['Apache Kafka', 'RabbitMQ', 'Azure Service Bus'] },
+      {
+        label: 'APIs & integrations',
+        skills: ['REST', 'SOAP', 'Spring Cloud Netflix'],
+      },
+      {
+        label: 'Messaging',
+        skills: ['Apache Kafka', 'RabbitMQ', 'Azure Service Bus'],
+      },
       { label: 'Testing', skills: ['JUnit', 'Mockito'] },
     ],
   },
@@ -97,13 +121,23 @@ export const skillGroups: SkillGroup[] = [
       },
       {
         label: 'Jaspersoft Studio',
-        description: 'Development and maintenance of corporate reports with JasperReports.',
+        description:
+          'Development and maintenance of corporate reports with JasperReports.',
       },
     ],
   },
   {
     title: 'Tools & DevOps',
     icon: ['fas', 'screwdriver-wrench'],
-    skills: ['Git', 'Apache Maven', 'npm', 'Yarn', 'Docker', 'Docker Compose', 'Jira', 'Redmine'],
+    skills: [
+      'Git',
+      'Apache Maven',
+      'npm',
+      'Yarn',
+      'Docker',
+      'Docker Compose',
+      'Jira',
+      'Redmine',
+    ],
   },
 ];

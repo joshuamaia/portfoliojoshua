@@ -15,10 +15,10 @@ export interface Experience {
 export const experiences: Experience[] = [
   {
     company: 'Freelancer',
-    role: 'Tech Lead / Senior Full Stack Developer',
+    role: 'Software Architect / Senior Full Stack Developer',
     start: '2026-04',
     activities: [
-      'Work as a Tech Lead and Senior Full Stack Developer, focused on the development, integration, and evolution of corporate systems, using modern technologies and software engineering best practices;',
+      'Work as a Software Architect and Senior Full Stack Developer, focused on the development, integration, and evolution of corporate systems, using modern technologies and software engineering best practices;',
       'Experience in software architecture, REST API development, microservices, messaging, scalable solutions, performance optimization, incident resolution, and automated testing;',
       'Apply SOLID principles, Clean Code, Clean Architecture, and Hexagonal Architecture, aiming at quality, security, and maintainability.',
     ],

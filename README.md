@@ -11,6 +11,7 @@ Besides the classic resume sections, the site includes an **Explore** area with 
 ## Features
 
 ### Resume
+
 - **Home**: professional summary, skills grouped by area, location, languages and links.
 - **Work Experience**: roles, clients, periods (with automatic duration) and technologies.
 - **Education and Courses**: degrees, postgraduate programs in progress and bootcamps.
@@ -19,13 +20,14 @@ Besides the classic resume sections, the site includes an **Explore** area with 
 - **Light and dark themes**: the theme follows the system preference and the visitor's choice is remembered.
 
 ### Explore (`/explore`)
-| Section | What it does |
-|---|---|
-| **Architecture Explorer** | Interactive SVG diagrams of four patterns: Modern Monolith, Microservices, Event-Driven (Kafka and RabbitMQ) and BPMN. Select a component to see its responsibility, technologies, benefits, trade-offs and common challenges. A **Compare Architectures** mode compares two patterns on six qualitative criteria. |
-| **Engineering Challenges** | Six real-world scenarios (high-volume messaging, database performance, resilience, legacy modernization, concurrency, workflow automation). For each one, the visitor can choose between two or three approaches, see a diagram, compare advantages, limitations and risks, and read a reference solution. |
-| **Interactive Skills Map** | Radial map (or cards) of eight areas of expertise. It shows the technologies, practical applications, roles where they were used and related certificates. No arbitrary proficiency percentages: every number is a verifiable count. |
-| **Career Timeline** | Year-by-year chart and expandable list of every experience, with a technology filter. |
-| **Tailored Resume** | Generates a resume focused on *Backend Java*, *Frontend Angular* or *Tech Lead / Full Stack Engineering*. It reorders and highlights skills and experiences, shows a live preview and exports a separate, text-based PDF. The original PDF stays available and unchanged. |
+
+| Section                    | What it does                                                                                                                                                                                                                                                                                                       |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Architecture Explorer**  | Interactive SVG diagrams of four patterns: Modern Monolith, Microservices, Event-Driven (Kafka and RabbitMQ) and BPMN. Select a component to see its responsibility, technologies, benefits, trade-offs and common challenges. A **Compare Architectures** mode compares two patterns on six qualitative criteria. |
+| **Engineering Challenges** | Six real-world scenarios (high-volume messaging, database performance, resilience, legacy modernization, concurrency, workflow automation). For each one, the visitor can choose between two or three approaches, see a diagram, compare advantages, limitations and risks, and read a reference solution.         |
+| **Interactive Skills Map** | Radial map (or cards) of eight areas of expertise. It shows the technologies, practical applications, roles where they were used and related certificates. No arbitrary proficiency percentages: every number is a verifiable count.                                                                               |
+| **Career Timeline**        | Year-by-year chart and expandable list of every experience, with a technology filter.                                                                                                                                                                                                                              |
+| **Tailored Resume**        | Generates a resume focused on _Backend Java_, _Frontend Angular_ or _Software Architect / Full Stack Engineering_. It reorders and highlights skills and experiences, shows a live preview and exports a separate, text-based PDF. The original PDF stays available and unchanged.                                 |
 
 All Explore views keep their state in the URL (for example `?pattern=bpmn` or `?approach=kafka`), so any view can be shared through a link.
 
@@ -33,15 +35,15 @@ All Explore views keep their state in the URL (for example `?pattern=bpmn` or `?
 
 ## Tech stack
 
-| Area | Technologies |
-|---|---|
-| Framework | Angular 22 (signals, standalone components, built-in control flow, lazy-loaded routes) |
-| Language | TypeScript 6 |
-| UI | Bootstrap 5 (CSS), ng-bootstrap (modals), Font Awesome 7, custom design tokens |
-| Diagrams and charts | Hand-written SVG and CSS, no charting library |
-| PDF | ng2-pdf-viewer (viewing), jsPDF (generation, loaded on demand) |
-| Tests | Jasmine + Karma (ChromeHeadless) |
-| Hosting | GitHub Pages, custom domain |
+| Area                | Technologies                                                                           |
+| ------------------- | -------------------------------------------------------------------------------------- |
+| Framework           | Angular 22 (signals, standalone components, built-in control flow, lazy-loaded routes) |
+| Language            | TypeScript 6                                                                           |
+| UI                  | Bootstrap 5 (CSS), ng-bootstrap (modals), Font Awesome 7, custom design tokens         |
+| Diagrams and charts | Hand-written SVG and CSS, no charting library                                          |
+| PDF                 | ng2-pdf-viewer (viewing), jsPDF (generation, loaded on demand)                         |
+| Tests               | Jasmine + Karma (ChromeHeadless)                                                       |
+| Hosting             | GitHub Pages, custom domain                                                            |
 
 There is no backend: all content is static data compiled into the application.
 
@@ -78,6 +80,7 @@ src/
 ```
 
 ### Design decisions
+
 - **Data-driven content.** Every page reads from `src/app/data`. Updating the resume means editing one data file, without touching the components.
 - **No invented information.** The Skills Map, the Timeline and the Tailored Resume only reuse existing data. Unit tests check that every technology shown in the Skills Map is declared in the portfolio, and that the Tailored Resume never changes companies, roles, periods or activities.
 - **One diagram component.** The Architecture Explorer and the Engineering Challenges share the same SVG diagram component. Each diagram is a typed list of nodes and edges, and the challenge diagrams are laid out with a small grid builder.
@@ -99,26 +102,26 @@ npm install
 npm start            # http://localhost:4200
 ```
 
-| Script | Description |
-|---|---|
-| `npm start` | Development server with live reload |
-| `npm run build` | Production build into `docs/` |
-| `npm test` | Unit tests in watch mode |
-| `npx ng test --watch=false --browsers=ChromeHeadless` | Single test run (CI style) |
-| `npm run compodoc` | Generates code documentation |
+| Script                                                | Description                         |
+| ----------------------------------------------------- | ----------------------------------- |
+| `npm start`                                           | Development server with live reload |
+| `npm run build`                                       | Production build into `docs/`       |
+| `npm test`                                            | Unit tests in watch mode            |
+| `npx ng test --watch=false --browsers=ChromeHeadless` | Single test run (CI style)          |
+| `npm run compodoc`                                    | Generates code documentation        |
 
 ---
 
 ## Updating the content
 
-| To change… | Edit |
-|---|---|
-| Headline, summary, skills, languages, links | `src/app/data/profile.ts` |
-| Work experience | `src/app/data/experience.ts` (optional `highlights` appear in the Career Timeline) |
-| Degrees and courses | `src/app/data/education.ts` |
-| Certificates | `src/app/data/certificates.ts` (+ image in `src/assets`) |
-| Original resume PDF | Replace `src/assets/Joshua_MaiaRodrigues_Resume.pdf` |
-| Tailored Resume focus areas | `src/app/data/resume-profiles.ts` (a focus area only appears when its technology exists in the data) |
+| To change…                                  | Edit                                                                                                 |
+| ------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Headline, summary, skills, languages, links | `src/app/data/profile.ts`                                                                            |
+| Work experience                             | `src/app/data/experience.ts` (optional `highlights` appear in the Career Timeline)                   |
+| Degrees and courses                         | `src/app/data/education.ts`                                                                          |
+| Certificates                                | `src/app/data/certificates.ts` (+ image in `src/assets`)                                             |
+| Original resume PDF                         | Replace `src/assets/Joshua_MaiaRodrigues_Resume.pdf`                                                 |
+| Tailored Resume focus areas                 | `src/app/data/resume-profiles.ts` (a focus area only appears when its technology exists in the data) |
 
 Run the tests after editing the data. They point out inconsistencies, such as a technology in the Skills Map that is not declared anywhere else.
 

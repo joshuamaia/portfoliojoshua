@@ -35,17 +35,29 @@ export interface ResumeProfile {
 const REST = { label: 'REST APIs', terms: ['REST', 'REST APIs'] };
 const ARCHITECTURE = {
   label: 'Software Architecture',
-  terms: ['Clean Architecture', 'Hexagonal Architecture', 'Microservices', 'Domain-Driven Design (DDD)'],
+  terms: [
+    'Clean Architecture',
+    'Hexagonal Architecture',
+    'Microservices',
+    'Domain-Driven Design (DDD)',
+  ],
 };
-const DATABASES = { label: 'Databases', terms: ['Oracle', 'PostgreSQL', 'SQL Server', 'MySQL', 'DB2', 'MongoDB'] };
-const MESSAGING = { label: 'Messaging', terms: ['Apache Kafka', 'RabbitMQ', 'Azure Service Bus'] };
+const DATABASES = {
+  label: 'Databases',
+  terms: ['Oracle', 'PostgreSQL', 'SQL Server', 'MySQL', 'DB2', 'MongoDB'],
+};
+const MESSAGING = {
+  label: 'Messaging',
+  terms: ['Apache Kafka', 'RabbitMQ', 'Azure Service Bus'],
+};
 
 export const resumeProfiles: ResumeProfile[] = [
   {
     id: 'backend',
     name: 'Backend Java',
     icon: ['fab', 'java'],
-    description: 'Focused on Java, Spring Boot, APIs, architecture, databases and messaging.',
+    description:
+      'Focused on Java, Spring Boot, APIs, architecture, databases and messaging.',
     focusTitle: 'Backend Java',
     focus: [
       { label: 'Java', terms: ['Java'] },
@@ -98,7 +110,8 @@ export const resumeProfiles: ResumeProfile[] = [
     id: 'frontend',
     name: 'Frontend Angular',
     icon: ['fas', 'code'],
-    description: 'Focused on Angular, TypeScript, component-based interfaces and frontend testing.',
+    description:
+      'Focused on Angular, TypeScript, component-based interfaces and frontend testing.',
     focusTitle: 'Frontend Angular',
     focus: [
       { label: 'Angular', terms: ['Angular'] },
@@ -139,15 +152,19 @@ export const resumeProfiles: ResumeProfile[] = [
   },
   {
     id: 'fullstack',
-    name: 'Tech Lead / Full Stack Engineering',
+    name: 'Software Architect / Full Stack Engineering',
     icon: ['fas', 'layer-group'],
-    description: 'Balanced view of backend, frontend, integration, architecture and data.',
+    description:
+      'Balanced view of backend, frontend, integration, architecture and data.',
     focusTitle: 'Full Stack Engineering',
     focus: [
       { label: 'Java', terms: ['Java'] },
       { label: 'Spring Boot', terms: ['Spring Boot'] },
       { label: 'Angular', terms: ['Angular'] },
-      { label: 'System Integration', terms: ['REST', 'REST APIs', 'SOAP', 'Apache Kafka', 'RabbitMQ'] },
+      {
+        label: 'System Integration',
+        terms: ['REST', 'REST APIs', 'SOAP', 'Apache Kafka', 'RabbitMQ'],
+      },
       ARCHITECTURE,
       DATABASES,
       MESSAGING,
@@ -182,6 +199,8 @@ export const resumeProfiles: ResumeProfile[] = [
   },
 ];
 
-export function findResumeProfile(id: string | null | undefined): ResumeProfile | undefined {
+export function findResumeProfile(
+  id: string | null | undefined,
+): ResumeProfile | undefined {
   return resumeProfiles.find((profile) => profile.id === id);
 }
