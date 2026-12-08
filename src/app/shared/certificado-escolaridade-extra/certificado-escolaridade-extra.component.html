@@ -1,29 +1,35 @@
+@let ui = i18n.ui();
 <article class="card-x course-card">
-  <button
-    type="button"
-    class="course-thumb"
-    (click)="open(certificado)"
-    [attr.aria-label]="'View certificate: ' + titulo"
-  >
-    <img [src]="srcImage" alt="" loading="lazy" decoding="async" />
-    <span class="course-thumb-overlay">
-      <fa-icon [icon]="['fas', 'expand']"></fa-icon> View certificate
-    </span>
-  </button>
+  @if (srcImage) {
+    <button
+      type="button"
+      class="course-thumb"
+      (click)="open(certificado)"
+      [attr.aria-label]="ui.courses.viewCertificateOf(titulo)"
+    >
+      <img [src]="srcImage" alt="" loading="lazy" decoding="async" width="400" height="280" />
+      <span class="course-thumb-overlay" aria-hidden="true">
+        <fa-icon [icon]="['fas', 'expand']"></fa-icon> {{ ui.courses.viewCertificate }}
+      </span>
+    </button>
+  }
   <div class="course-body">
     <h2 class="card-title">{{ titulo }}</h2>
+    @if (provider) {
+      <p class="edu-inst">{{ provider }}</p>
+    }
     <p class="text-soft">{{ descricao }}</p>
   </div>
 </article>
 
 <ng-template #certificado let-modal>
   <div class="modal-head">
-    <h2 class="modal-title-x">{{ titulo }}</h2>
-    <button type="button" class="icon-btn" (click)="modal.dismiss()" aria-label="Close">
+    <h2 class="modal-title-x" id="course-modal-title">{{ titulo }}</h2>
+    <button type="button" class="icon-btn" (click)="modal.dismiss()" [attr.aria-label]="ui.common.close">
       <fa-icon [icon]="['fas', 'xmark']"></fa-icon>
     </button>
   </div>
   <div class="modal-media">
-    <img [src]="srcImage" [alt]="'Certificate: ' + titulo" />
+    <img [src]="srcImage" [alt]="ui.certificates.image(titulo)" />
   </div>
 </ng-template>

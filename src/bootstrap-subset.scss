@@ -1,0 +1,19 @@
+// Subconjunto do Bootstrap 5 usado pelo site: reboot, modal (ng-bootstrap) e helpers
+// (visually-hidden). O CSS completo (~230 KB) bloqueava a renderização sem necessidade.
+@import 'bootstrap/scss/functions';
+@import 'bootstrap/scss/variables';
+@import 'bootstrap/scss/variables-dark';
+@import 'bootstrap/scss/maps';
+@import 'bootstrap/scss/mixins';
+@import 'bootstrap/scss/utilities';
+@import 'bootstrap/scss/root';
+@import 'bootstrap/scss/reboot';
+@import 'bootstrap/scss/transitions';
+@import 'bootstrap/scss/modal';
+@import 'bootstrap/scss/close';
+@import 'bootstrap/scss/helpers';
+
+// Utilitário usado pelo ng-bootstrap para exibir a janela do modal (a API completa de utilitários não é necessária)
+.d-block {
+  display: block !important;
+}

@@ -1,0 +1,40 @@
+@let ui = i18n.ui();
+<article class="container-x page statement">
+  <app-page-header [eyebrow]="ui.statement.eyebrow" [title]="ui.statement.title"></app-page-header>
+
+  @for (section of sections; track section.id) {
+    <section class="statement-section" [attr.aria-labelledby]="'st-' + section.id">
+      <h2 class="section-title-sm" [id]="'st-' + section.id">{{ i18n.t(section.title) }}</h2>
+      @for (paragraph of section.paragraphs ?? []; track $index) {
+        <p>{{ i18n.t(paragraph) }}</p>
+      }
+      @if (section.items) {
+        <ul class="bullets">
+          @for (item of section.items; track $index) {
+            <li>{{ i18n.t(item) }}</li>
+          }
+        </ul>
+      }
+    </section>
+  }
+
+  <section class="statement-section" aria-labelledby="st-contato">
+    <h2 class="section-title-sm" id="st-contato">{{ i18n.isEnglish() ? 'Contact' : 'Canal de contato' }}</h2>
+    <p>{{ i18n.t(contact()) }}</p>
+    <div class="statement-actions">
+      <a class="btn-x btn-primary-x" [href]="profile.links.linkedin" target="_blank" rel="noopener noreferrer">
+        <fa-icon [icon]="['fab', 'linkedin']"></fa-icon> LinkedIn
+        <span class="visually-hidden">({{ ui.common.openInNewTab }})</span>
+      </a>
+      <a class="btn-x btn-ghost-x" href="https://github.com/joshuamaia/portfoliojoshua/issues" target="_blank" rel="noopener noreferrer">
+        <fa-icon [icon]="['fab', 'github']"></fa-icon> GitHub Issues
+        <span class="visually-hidden">({{ ui.common.openInNewTab }})</span>
+      </a>
+    </div>
+  </section>
+
+  <p class="statement-date">
+    {{ i18n.isEnglish() ? 'Last evaluation:' : 'Data da última avaliação:' }}
+    <time [attr.datetime]="lastReview">{{ reviewDate() }}</time>
+  </p>
+</article>

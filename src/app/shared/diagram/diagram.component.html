@@ -63,7 +63,7 @@
             [class.is-selected]="selectedId() === node.id"
             [class.is-related]="related().has(node.id)"
             [attr.aria-pressed]="selectedId() === node.id"
-            [attr.aria-label]="node.label + (node.caption ? ', ' + node.caption : '') + '. ' + node.summary"
+            [attr.aria-describedby]="uid + '-desc-' + node.id"
             (click)="toggle(node)"
             (mouseenter)="hover(node.id)"
             (mouseleave)="hover(null)"
@@ -74,8 +74,9 @@
             <span class="dg-text">
               <span class="dg-label">{{ node.label }}</span>
               @if (node.caption) {
-                <span class="dg-caption">{{ node.caption }}</span>
+                <span class="dg-caption"><span class="visually-hidden">, </span>{{ node.caption }}</span>
               }
+              <span [id]="uid + '-desc-' + node.id" hidden>{{ node.summary }}</span>
             </span>
           </button>
         </foreignObject>

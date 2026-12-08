@@ -12,6 +12,23 @@
   scrollbar-width: none;
 }
 
+.ex-list {
+  display: flex;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ex-notice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: -20px 0 24px;
+  color: var(--text-soft);
+  font-size: 0.9rem;
+}
+
 .ex-link {
   display: inline-flex;
   align-items: center;

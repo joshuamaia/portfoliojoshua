@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-beasties-container>
+  <head>
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-fvTwbBw4mTQX3AmkXSQ9gYz9in6+/pU/RgDyOV0HAdc=' 'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM=' https://vlibras.gov.br https://*.vlibras.gov.br https://cdn.jsdelivr.net/gh/spbgovbr-vlibras/ 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://vlibras.gov.br https://*.vlibras.gov.br https://cdn.jsdelivr.net/gh/spbgovbr-vlibras/; img-src 'self' data: blob: https://vlibras.gov.br https://*.vlibras.gov.br https://cdn.jsdelivr.net/gh/spbgovbr-vlibras/; font-src 'self' data: https://vlibras.gov.br https://*.vlibras.gov.br https://cdn.jsdelivr.net/gh/spbgovbr-vlibras/; connect-src 'self' https://vlibras.gov.br https://*.vlibras.gov.br https://cdn.jsdelivr.net/gh/spbgovbr-vlibras/; media-src 'self' blob: https://vlibras.gov.br https://*.vlibras.gov.br https://cdn.jsdelivr.net/gh/spbgovbr-vlibras/; frame-src https://vlibras.gov.br https://*.vlibras.gov.br https://cdn.jsdelivr.net/gh/spbgovbr-vlibras/; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
+    <meta charset="utf-8">
+    <title>Joshua Maia Rodrigues | Tech Lead | Arquiteto de Software | Java, Spring Boot e Angular</title>
+    <base href="/">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Joshua Maia Rodrigues — Tech Lead, Arquiteto de Software e Desenvolvedor Full Stack Sênior com 16 anos de experiência em Java, Spring Boot, Angular, microsserviços e arquitetura de software.">
+    <meta name="author" content="Joshua Maia Rodrigues">
+    <meta name="robots" content="index, follow">
+    <meta name="theme-color" content="#0b0d12">
+    <meta name="color-scheme" content="light dark">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <link rel="canonical" href="https://joshuamr.com.br/">
+    <link rel="alternate" hreflang="pt-BR" href="https://joshuamr.com.br/">
+    <link rel="alternate" hreflang="en" href="https://joshuamr.com.br/?lang=en">
+    <link rel="alternate" hreflang="x-default" href="https://joshuamr.com.br/">
+
+    <meta property="og:type" content="profile">
+    <meta property="og:site_name" content="Joshua Maia Rodrigues">
+    <meta property="og:locale" content="pt_BR">
+    <meta property="og:locale:alternate" content="en_US">
+    <meta property="og:url" content="https://joshuamr.com.br/">
+    <meta property="og:title" content="Joshua Maia Rodrigues | Tech Lead | Arquiteto de Software | Java, Spring Boot e Angular">
+    <meta property="og:description" content="Joshua Maia Rodrigues — Tech Lead, Arquiteto de Software e Desenvolvedor Full Stack Sênior com 16 anos de experiência em Java, Spring Boot, Angular, microsserviços e arquitetura de software.">
+    <meta property="og:image" content="https://joshuamr.com.br/assets/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Joshua Maia Rodrigues — Tech Lead, Arquiteto de Software e Desenvolvedor Full Stack Sênior">
+    <meta property="profile:first_name" content="Joshua">
+    <meta property="profile:last_name" content="Maia Rodrigues">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Joshua Maia Rodrigues | Tech Lead | Arquiteto de Software | Java, Spring Boot e Angular">
+    <meta name="twitter:description" content="Joshua Maia Rodrigues — Tech Lead, Arquiteto de Software e Desenvolvedor Full Stack Sênior com 16 anos de experiência em Java, Spring Boot, Angular, microsserviços e arquitetura de software.">
+    <meta name="twitter:image" content="https://joshuamr.com.br/assets/og-image.png">
+    <meta name="twitter:image:alt" content="Joshua Maia Rodrigues — Tech Lead, Arquiteto de Software e Desenvolvedor Full Stack Sênior">
+
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+    <link rel="preload" href="/assets/fonts/inter-400-800-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <script>
+      // Aplica tema, idioma e preferências de acessibilidade antes do Angular iniciar,
+      // evitando "flash" de tema errado e mudanças de layout (CLS)
+      (function () {
+        var root = document.documentElement;
+        var store = function (key) {
+          try {
+            return localStorage.getItem(key);
+          } catch (e) {
+            return null;
+          }
+        };
+        var theme = store('theme');
+        if (theme === 'day') theme = 'light';
+        if (theme === 'night') theme = 'dark';
+        if (theme !== 'light' && theme !== 'dark') {
+          theme = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        }
+        root.setAttribute('data-bs-theme', theme);
+        root.style.colorScheme = theme;
+
+        var lang = (new URLSearchParams(location.search).get('lang') || store('lang') || '').toLowerCase();
+        if (lang.indexOf('en') === 0) root.lang = 'en';
+
+        var prefs = {};
+        try {
+          prefs = JSON.parse(store('a11y-prefs') || '{}') || {};
+        } catch (e) {}
+        if (typeof prefs.textScale === 'number') {
+          root.style.setProperty('--a11y-text-scale', String(prefs.textScale));
+          if (prefs.textScale >= 1.3) root.classList.add('a11y-large-text');
+        }
+        var classes = {
+          lineHeight: 'a11y-line-height',
+          letterSpacing: 'a11y-letter-spacing',
+          wordSpacing: 'a11y-word-spacing',
+          readableFont: 'a11y-readable-font',
+          highlightLinks: 'a11y-highlight-links',
+          highlightHeadings: 'a11y-highlight-headings'
+        };
+        for (var key in classes) if (prefs[key] === true) root.classList.add(classes[key]);
+        var contrast = typeof prefs.highContrast === 'boolean' ? prefs.highContrast : matchMedia('(prefers-contrast: more)').matches;
+        if (contrast) root.setAttribute('data-contrast', 'high');
+        var reduce = typeof prefs.reduceMotion === 'boolean' ? prefs.reduceMotion : matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduce) root.classList.add('a11y-reduce-motion');
+        root.classList.add('a11y-ready');
+      })();
+    </script>
+  <style>:root{--bs-blue:#0d6efd;--bs-indigo:#6610f2;--bs-purple:#6f42c1;--bs-pink:#d63384;--bs-red:#dc3545;--bs-orange:#fd7e14;--bs-yellow:#ffc107;--bs-green:#198754;--bs-teal:#20c997;--bs-cyan:#0dcaf0;--bs-black:#000;--bs-white:#fff;--bs-gray:#6c757d;--bs-gray-dark:#343a40;--bs-gray-100:#f8f9fa;--bs-gray-200:#e9ecef;--bs-gray-300:#dee2e6;--bs-gray-400:#ced4da;--bs-gray-500:#adb5bd;--bs-gray-600:#6c757d;--bs-gray-700:#495057;--bs-gray-800:#343a40;--bs-gray-900:#212529;--bs-primary:#0d6efd;--bs-secondary:#6c757d;--bs-success:#198754;--bs-info:#0dcaf0;--bs-warning:#ffc107;--bs-danger:#dc3545;--bs-light:#f8f9fa;--bs-dark:#212529;--bs-primary-rgb:13, 110, 253;--bs-secondary-rgb:108, 117, 125;--bs-success-rgb:25, 135, 84;--bs-info-rgb:13, 202, 240;--bs-warning-rgb:255, 193, 7;--bs-danger-rgb:220, 53, 69;--bs-light-rgb:248, 249, 250;--bs-dark-rgb:33, 37, 41;--bs-primary-text-emphasis:rgb(2.0392156863%, 17.2549019608%, 39.6862745098%);--bs-secondary-text-emphasis:rgb(16.9411764706%, 18.3529411765%, 19.6078431373%);--bs-success-text-emphasis:rgb(3.9215686275%, 21.1764705882%, 13.1764705882%);--bs-info-text-emphasis:rgb(2.0392156863%, 31.6862745098%, 37.6470588235%);--bs-warning-text-emphasis:rgb(40%, 30.2745098039%, 1.0980392157%);--bs-danger-text-emphasis:rgb(34.5098039216%, 8.3137254902%, 10.8235294118%);--bs-light-text-emphasis:#495057;--bs-dark-text-emphasis:#495057;--bs-primary-bg-subtle:rgb(81.0196078431%, 88.6274509804%, 99.8431372549%);--bs-secondary-bg-subtle:rgb(88.4705882353%, 89.1764705882%, 89.8039215686%);--bs-success-bg-subtle:rgb(81.9607843137%, 90.5882352941%, 86.5882352941%);--bs-info-bg-subtle:rgb(81.0196078431%, 95.8431372549%, 98.8235294118%);--bs-warning-bg-subtle:rgb(100%, 95.137254902%, 80.5490196078%);--bs-danger-bg-subtle:rgb(97.2549019608%, 84.1568627451%, 85.4117647059%);--bs-light-bg-subtle:rgb(98.6274509804%, 98.8235294118%, 99.0196078431%);--bs-dark-bg-subtle:#ced4da;--bs-primary-border-subtle:rgb(62.0392156863%, 77.2549019608%, 99.6862745098%);--bs-secondary-border-subtle:rgb(76.9411764706%, 78.3529411765%, 79.6078431373%);--bs-success-border-subtle:rgb(63.9215686275%, 81.1764705882%, 73.1764705882%);--bs-info-border-subtle:rgb(62.0392156863%, 91.6862745098%, 97.6470588235%);--bs-warning-border-subtle:rgb(100%, 90.2745098039%, 61.0980392157%);--bs-danger-border-subtle:rgb(94.5098039216%, 68.3137254902%, 70.8235294118%);--bs-light-border-subtle:#e9ecef;--bs-dark-border-subtle:#adb5bd;--bs-white-rgb:255, 255, 255;--bs-black-rgb:0, 0, 0;--bs-font-sans-serif:system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", "Liberation Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";--bs-font-monospace:SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;--bs-gradient:linear-gradient(180deg, rgba(255, 255, 255, .15), rgba(255, 255, 255, 0));--bs-body-font-family:var(--bs-font-sans-serif);--bs-body-font-size:1rem;--bs-body-font-weight:400;--bs-body-line-height:1.5;--bs-body-color:#212529;--bs-body-color-rgb:33, 37, 41;--bs-body-bg:#fff;--bs-body-bg-rgb:255, 255, 255;--bs-emphasis-color:#000;--bs-emphasis-color-rgb:0, 0, 0;--bs-secondary-color:rgba(33, 37, 41, .75);--bs-secondary-color-rgb:33, 37, 41;--bs-secondary-bg:#e9ecef;--bs-secondary-bg-rgb:233, 236, 239;--bs-tertiary-color:rgba(33, 37, 41, .5);--bs-tertiary-color-rgb:33, 37, 41;--bs-tertiary-bg:#f8f9fa;--bs-tertiary-bg-rgb:248, 249, 250;--bs-heading-color:inherit;--bs-link-color:#0d6efd;--bs-link-color-rgb:13, 110, 253;--bs-link-decoration:underline;--bs-link-hover-color:rgb(4.0784313725%, 34.5098039216%, 79.3725490196%);--bs-link-hover-color-rgb:10, 88, 202;--bs-code-color:#d63384;--bs-highlight-color:#212529;--bs-highlight-bg:rgb(100%, 95.137254902%, 80.5490196078%);--bs-border-width:1px;--bs-border-style:solid;--bs-border-color:#dee2e6;--bs-border-color-translucent:rgba(0, 0, 0, .175);--bs-border-radius:.375rem;--bs-border-radius-sm:.25rem;--bs-border-radius-lg:.5rem;--bs-border-radius-xl:1rem;--bs-border-radius-xxl:2rem;--bs-border-radius-2xl:var(--bs-border-radius-xxl);--bs-border-radius-pill:50rem;--bs-box-shadow:0 .5rem 1rem rgba(0, 0, 0, .15);--bs-box-shadow-sm:0 .125rem .25rem rgba(0, 0, 0, .075);--bs-box-shadow-lg:0 1rem 3rem rgba(0, 0, 0, .175);--bs-box-shadow-inset:inset 0 1px 2px rgba(0, 0, 0, .075);--bs-focus-ring-width:.25rem;--bs-focus-ring-opacity:.25;--bs-focus-ring-color:rgba(13, 110, 253, .25);--bs-form-valid-color:#198754;--bs-form-valid-border-color:#198754;--bs-form-invalid-color:#dc3545;--bs-form-invalid-border-color:#dc3545}*,*:before,*:after{box-sizing:border-box}@media(prefers-reduced-motion:no-preference){:root{scroll-behavior:smooth}}body{margin:0;font-family:var(--bs-body-font-family);font-size:var(--bs-body-font-size);font-weight:var(--bs-body-font-weight);line-height:var(--bs-body-line-height);color:var(--bs-body-color);text-align:var(--bs-body-text-align);background-color:var(--bs-body-bg);-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:rgba(0,0,0,0)}:root{--bs-btn-close-filter: }:root{--bg:#f7f7fb;--bg-grid:rgba(15, 23, 42, .05);--surface:#ffffff;--surface-2:#f2f3f8;--surface-glass:rgba(255, 255, 255, .72);--border:rgba(15, 23, 42, .09);--border-strong:rgba(15, 23, 42, .16);--text:#334155;--text-soft:#5b6475;--heading:#0f172a;--accent:#6d28d9;--accent-2:#0284c7;--accent-soft:rgba(109, 40, 217, .08);--accent-border:rgba(109, 40, 217, .28);--on-accent:#ffffff;--success:#047857;--success-soft:rgba(4, 120, 87, .1);--warning:#92400e;--warning-soft:rgba(180, 83, 9, .1);--danger:#b91c1c;--danger-soft:rgba(185, 28, 28, .08);--glow-1:rgba(124, 58, 237, .18);--glow-2:rgba(14, 165, 233, .16);--shadow-sm:0 1px 2px rgba(15, 23, 42, .06);--shadow:0 1px 2px rgba(15, 23, 42, .04), 0 8px 24px -8px rgba(15, 23, 42, .12);--shadow-lg:0 24px 48px -12px rgba(15, 23, 42, .22)}:root{--gradient:linear-gradient(120deg, var(--accent) 0%, var(--accent-2) 100%);--radius-sm:8px;--radius:14px;--radius-lg:20px;--container:1120px;--header-h:68px;--font:"Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;--font-mono:"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;--ease:cubic-bezier(.22, 1, .36, 1);--bs-body-font-family:var(--font);--bs-body-bg:var(--bg);--bs-body-color:var(--text);--bs-border-color:var(--border);--bs-link-color:var(--accent);--bs-link-hover-color:var(--accent-2);--bs-emphasis-color:var(--heading);--bs-heading-color:var(--heading)}html{font-size:calc(100% * var(--a11y-text-scale, 1));scroll-padding-top:calc(var(--header-h) + 16px);scroll-padding-bottom:88px;-webkit-text-size-adjust:100%}body{margin:0;min-height:100vh;display:flex;flex-direction:column;font-family:var(--font);font-size:1rem;line-height:1.65;color:var(--text);background-color:var(--bg);background-image:radial-gradient(var(--bg-grid) 1px,transparent 1px);background-size:24px 24px;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;transition:background-color .3s ease,color .3s ease}app-root{display:flex;flex-direction:column;flex:1}@media(prefers-reduced-motion:reduce){html:not(.a11y-ready) *,html:not(.a11y-ready) *:before,html:not(.a11y-ready) *:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}@media print{body{background:#fff}}</style><link rel="stylesheet" href="styles-7P4VC3VB.css" media="print" data-beasties-media="all"><noscript><link rel="stylesheet" href="styles-7P4VC3VB.css"></noscript>  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://joshuamr.com.br/#website",
+      "url": "https://joshuamr.com.br/",
+      "name": "Joshua Maia Rodrigues",
+      "inLanguage": [
+        "pt-BR",
+        "en"
+      ],
+      "publisher": {
+        "@id": "https://joshuamr.com.br/#person"
+      }
+    },
+    {
+      "@type": "ProfilePage",
+      "@id": "https://joshuamr.com.br/#profile",
+      "url": "https://joshuamr.com.br/",
+      "name": "Joshua Maia Rodrigues | Tech Lead | Arquiteto de Software | Java, Spring Boot e Angular",
+      "description": "Joshua Maia Rodrigues — Tech Lead, Arquiteto de Software e Desenvolvedor Full Stack Sênior com 16 anos de experiência em Java, Spring Boot, Angular, microsserviços e arquitetura de software.",
+      "inLanguage": "pt-BR",
+      "isPartOf": {
+        "@id": "https://joshuamr.com.br/#website"
+      },
+      "mainEntity": {
+        "@id": "https://joshuamr.com.br/#person"
+      }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://joshuamr.com.br/#person",
+      "name": "Joshua Maia Rodrigues",
+      "jobTitle": "Tech Lead | Arquiteto de Software | Desenvolvedor Full Stack Sênior",
+      "description": "Arquiteto de Software, Tech Lead e Desenvolvedor Full Stack Sênior com 16 anos de experiência em engenharia de software, atuando no desenvolvimento, arquitetura, integração e evolução de sistemas corporativos de alta complexidade.",
+      "url": "https://joshuamr.com.br/",
+      "image": "https://joshuamr.com.br/assets/joshua.jpg",
+      "sameAs": [
+        "https://www.linkedin.com/in/joshuamaia/",
+        "https://github.com/joshuamaia"
+      ],
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Brasília",
+        "addressRegion": "DF",
+        "addressCountry": "BR"
+      },
+      "knowsLanguage": [
+        {
+          "@type": "Language",
+          "name": "Portuguese",
+          "alternateName": "pt-BR"
+        },
+        {
+          "@type": "Language",
+          "name": "English",
+          "alternateName": "en"
+        }
+      ],
+      "knowsAbout": [
+        "Angular",
+        "TypeScript",
+        "JavaScript",
+        "RxJS",
+        "Angular Signals",
+        "Reactive Forms",
+        "HTML5",
+        "CSS3",
+        "Sass/SCSS",
+        "PrimeNG",
+        "Angular Material",
+        "Bootstrap",
+        "JSF",
+        "PrimeFaces",
+        "Java",
+        "Spring Boot",
+        "Spring Data JPA",
+        "Spring Security",
+        "Spring Batch",
+        "Hibernate",
+        "JDBC",
+        "Jakarta EE",
+        "EJB",
+        "Quarkus",
+        "Retrofit",
+        "NestJS",
+        "REST APIs",
+        "SOAP",
+        "Backend for Frontend (BFF)",
+        "OpenAPI / Swagger",
+        "Server-Sent Events (SSE)",
+        "Spring Cloud Netflix",
+        "Keycloak",
+        "OAuth 2.0",
+        "OpenID Connect",
+        "JWT",
+        "Role-Based Access Control (RBAC)",
+        "Apache Kafka",
+        "RabbitMQ",
+        "Azure Service Bus",
+        "Oracle",
+        "PostgreSQL",
+        "SQL Server",
+        "MySQL",
+        "MongoDB",
+        "DB2",
+        "Redis",
+        "Clean Architecture",
+        "Hexagonal Architecture",
+        "Domain-Driven Design (DDD)",
+        "SOLID",
+        "Clean Code",
+        "Design Patterns",
+        "Microservices",
+        "Monolithic architecture",
+        "Event-Driven Architecture",
+        "Resilience4j",
+        "Circuit Breaker",
+        "Retry",
+        "Transactional Outbox",
+        "Performance optimization",
+        "Flowable",
+        "BPMN 2.0",
+        "DMN",
+        "Workflow",
+        "JasperReports",
+        "Jaspersoft Studio",
+        "Amazon Web Services (AWS)",
+        "Microsoft Azure",
+        "JUnit",
+        "Mockito",
+        "Jasmine",
+        "Karma",
+        "Cucumber",
+        "Testcontainers",
+        "Playwright",
+        "Unit testing",
+        "Integration testing",
+        "Git",
+        "Maven",
+        "npm",
+        "Yarn",
+        "Docker",
+        "Docker Compose",
+        "Prometheus",
+        "Grafana",
+        "Jira",
+        "Redmine"
+      ],
+      "alumniOf": [
+        {
+          "@type": "EducationalOrganization",
+          "name": "UNIPDS"
+        },
+        {
+          "@type": "EducationalOrganization",
+          "name": "Full Cycle"
+        },
+        {
+          "@type": "EducationalOrganization",
+          "name": "UNIESP"
+        },
+        {
+          "@type": "EducationalOrganization",
+          "name": "UNYLEIA"
+        },
+        {
+          "@type": "EducationalOrganization",
+          "name": "Estácio"
+        },
+        {
+          "@type": "EducationalOrganization",
+          "name": "FATEC-PB"
+        },
+        {
+          "@type": "EducationalOrganization",
+          "name": "UFCG"
+        }
+      ],
+      "hasCredential": [
+        {
+          "@type": "EducationalOccupationalCredential",
+          "name": "Oracle Certified Professional, Java EE 7 Application Developer",
+          "credentialCategory": "certification"
+        },
+        {
+          "@type": "EducationalOccupationalCredential",
+          "name": "Sun Certified Java Programmer 1.5",
+          "credentialCategory": "certification"
+        },
+        {
+          "@type": "EducationalOccupationalCredential",
+          "name": "AWS Certified Cloud Practitioner (CLF-C02)",
+          "credentialCategory": "certification"
+        },
+        {
+          "@type": "EducationalOccupationalCredential",
+          "name": "Microsoft Certified: Azure Fundamentals (AZ-900)",
+          "credentialCategory": "certification"
+        },
+        {
+          "@type": "EducationalOccupationalCredential",
+          "name": "Scrum Foundation Professional Certificate",
+          "credentialCategory": "certification"
+        },
+        {
+          "@type": "EducationalOccupationalCredential",
+          "name": "Scrum Fundamentals Certified",
+          "credentialCategory": "certification"
+        },
+        {
+          "@type": "EducationalOccupationalCredential",
+          "name": "MBA em Arquitetura",
+          "credentialCategory": "degree",
+          "recognizedBy": {
+            "@type": "EducationalOrganization",
+            "name": "Full Cycle"
+          }
+        },
+        {
+          "@type": "EducationalOccupationalCredential",
+          "name": "Pós-graduação em Liderança Técnica",
+          "credentialCategory": "degree",
+          "recognizedBy": {
+            "@type": "EducationalOrganization",
+            "name": "Full Cycle"
+          }
+        },
+        {
+          "@type": "EducationalOccupationalCredential",
+          "name": "MBA Full Stack Web Development",
+          "credentialCategory": "degree",
+          "recognizedBy": {
+            "@type": "EducationalOrganization",
+            "name": "UNIESP"
+          }
+        },
+        {
+          "@type": "EducationalOccupationalCredential",
+          "name": "Pós-graduação em Desenvolvimento Fullstack",
+          "credentialCategory": "degree",
+          "recognizedBy": {
+            "@type": "EducationalOrganization",
+            "name": "UNYLEIA"
+          }
+        },
+        {
+          "@type": "EducationalOccupationalCredential",
+          "name": "Pós-graduação em Engenharia de Software",
+          "credentialCategory": "degree",
+          "recognizedBy": {
+            "@type": "EducationalOrganization",
+            "name": "Estácio"
+          }
+        },
+        {
+          "@type": "EducationalOccupationalCredential",
+          "name": "Tecnólogo em Análise e Desenvolvimento de Sistemas",
+          "credentialCategory": "degree",
+          "recognizedBy": {
+            "@type": "EducationalOrganization",
+            "name": "FATEC-PB"
+          }
+        },
+        {
+          "@type": "EducationalOccupationalCredential",
+          "name": "Licenciatura em Matemática",
+          "credentialCategory": "degree",
+          "recognizedBy": {
+            "@type": "EducationalOrganization",
+            "name": "UFCG"
+          }
+        }
+      ]
+    },
+    {
+      "@type": "SoftwareSourceCode",
+      "@id": "https://joshuamr.com.br/projetos/#orderflow",
+      "name": "OrderFlow",
+      "description": "Simulação e monitoramento, em tempo real, do processamento assíncrono de pedidos com arquitetura orientada a eventos.",
+      "codeRepository": "https://github.com/joshuamaia/orderflow",
+      "keywords": "Java 21, Spring Boot 3.5, Apache Kafka, PostgreSQL, MongoDB, Flyway, OpenAPI / Swagger, Angular 20, Angular Signals, RxJS, PrimeNG, Server-Sent Events (SSE), Event-Driven Architecture, Transactional Outbox, Retry, Testcontainers, Docker Compose",
+      "author": {
+        "@id": "https://joshuamr.com.br/#person"
+      }
+    },
+    {
+      "@type": "SoftwareSourceCode",
+      "@id": "https://joshuamr.com.br/projetos/#riskflow",
+      "name": "RiskFlow",
+      "description": "Análise de risco de transações em tempo real com uma arquitetura distribuída e orientada a eventos, integrando serviços em quatro linguagens.",
+      "codeRepository": "https://github.com/joshuamaia/riskflow",
+      "keywords": "Java 25, Spring Boot 4, NestJS, Backend for Frontend (BFF), Python, FastAPI, Apache Kafka, PostgreSQL, MongoDB, Redis, Angular 21, Angular Signals, Server-Sent Events (SSE), Event-Driven Architecture, Transactional Outbox, Retry, Playwright, Testcontainers, Docker Compose",
+      "author": {
+        "@id": "https://joshuamr.com.br/#person"
+      }
+    },
+    {
+      "@type": "SoftwareSourceCode",
+      "@id": "https://joshuamr.com.br/projetos/#flowablelab",
+      "name": "FlowableLab",
+      "description": "Plataforma low-code de processos BPMN 2.0, executada pelo Flowable Open Source incorporado ao Spring Boot.",
+      "codeRepository": "https://github.com/joshuamaia/flowablelab",
+      "keywords": "Java 25, Spring Boot 4, Flowable, BPMN 2.0, Workflow, NestJS, Backend for Frontend (BFF), Angular 22, Angular Material, PostgreSQL, Flyway, OpenAPI / Swagger, Testcontainers, Docker Compose",
+      "author": {
+        "@id": "https://joshuamr.com.br/#person"
+      }
+    },
+    {
+      "@type": "SoftwareSourceCode",
+      "@id": "https://joshuamr.com.br/projetos/#impactflow",
+      "name": "ImpactFlow",
+      "description": "Análise estática de código Java para identificar o impacto de uma alteração antes de modificar o código.",
+      "codeRepository": "https://github.com/joshuamaia/impactflow",
+      "keywords": "Java 25, Spring Boot 4, JavaParser, Neo4j, NestJS, Backend for Frontend (BFF), Angular 21, Angular Signals, PrimeNG, Server-Sent Events (SSE), OpenAPI / Swagger, Testcontainers, Docker Compose",
+      "author": {
+        "@id": "https://joshuamr.com.br/#person"
+      }
+    },
+    {
+      "@type": "SoftwareSourceCode",
+      "@id": "https://joshuamr.com.br/projetos/#racelab",
+      "name": "RaceLab",
+      "description": "Laboratório para executar, observar e corrigir problemas reais de concorrência, isolamento transacional e consistência de dados.",
+      "codeRepository": "https://github.com/joshuamaia/racelab",
+      "keywords": "Java 25, Spring Boot 4, PostgreSQL, Redis, NestJS, Backend for Frontend (BFF), Angular 21, PrimeNG, Server-Sent Events (SSE), Prometheus, Grafana, Testcontainers, Docker Compose",
+      "author": {
+        "@id": "https://joshuamr.com.br/#person"
+      }
+    },
+    {
+      "@type": "SoftwareSourceCode",
+      "@id": "https://joshuamr.com.br/projetos/#filepulse",
+      "name": "FilePulse",
+      "description": "Envio e processamento assíncrono de arquivos com acompanhamento em tempo real via Server-Sent Events.",
+      "codeRepository": "https://github.com/joshuamaia/filefulse",
+      "keywords": "Java 25, Spring Boot 4, NestJS, Backend for Frontend (BFF), Angular 22, Angular Material, Server-Sent Events (SSE), Docker Compose",
+      "author": {
+        "@id": "https://joshuamr.com.br/#person"
+      }
+    },
+    {
+      "@type": "SoftwareSourceCode",
+      "@id": "https://joshuamr.com.br/projetos/#configdiff",
+      "name": "ConfigDiff",
+      "description": "Comparação semântica de arquivos de configuração entre ambientes, com detecção de riscos.",
+      "codeRepository": "https://github.com/joshuamaia/configdiff",
+      "keywords": "Angular 20, TypeScript, Angular Signals, PrimeNG, Monaco Editor, Docker",
+      "author": {
+        "@id": "https://joshuamr.com.br/#person"
+      }
+    },
+    {
+      "@type": "SoftwareSourceCode",
+      "@id": "https://joshuamr.com.br/projetos/#accessflow",
+      "name": "AccessFlow",
+      "description": "Laboratório full stack de autenticação, autorização e RBAC com Angular, Spring Security e Keycloak.",
+      "codeRepository": "https://github.com/joshuamaia/accessflow",
+      "keywords": "Java 21, Spring Boot 3.5, Spring Security, Keycloak, OAuth 2.0, OpenID Connect, JWT, Role-Based Access Control (RBAC), PostgreSQL, Angular 20, Angular Signals, PrimeNG, OpenAPI / Swagger, Testcontainers, Docker Compose",
+      "author": {
+        "@id": "https://joshuamr.com.br/#person"
+      }
+    },
+    {
+      "@type": "SoftwareSourceCode",
+      "@id": "https://joshuamr.com.br/projetos/#traceflow",
+      "name": "TraceFlow",
+      "description": "Importação, análise e visualização de logs de aplicações Java monolíticas e distribuídas.",
+      "codeRepository": "https://github.com/joshuamaia/traceflow",
+      "keywords": "Java 25, Spring Boot 4, Resilience4j, Circuit Breaker, Retry, PostgreSQL, Flyway, OpenAPI / Swagger, Angular 21, Angular Signals, Reactive Forms, PrimeNG, Docker Compose",
+      "author": {
+        "@id": "https://joshuamr.com.br/#person"
+      }
+    },
+    {
+      "@type": "SoftwareSourceCode",
+      "@id": "https://joshuamr.com.br/projetos/#proposalflow",
+      "name": "ProposalFlow",
+      "description": "Laboratório de orquestração de processos com Flowable Open Source: BPMN, regras DMN, SLA, workers externos e monitoramento.",
+      "codeRepository": "https://github.com/joshuamaia/proposalflow",
+      "keywords": "Java 21, Spring Boot 3.5, Flowable, BPMN 2.0, DMN, Workflow, Spring Security, NestJS, Backend for Frontend (BFF), Angular 20, Reactive Forms, PrimeNG, PostgreSQL, Prometheus, Grafana, Testcontainers, Docker Compose",
+      "author": {
+        "@id": "https://joshuamr.com.br/#person"
+      }
+    }
+  ]
+}</script>
+  </head>
+  <body>
+    <noscript>
+      <style>
+        .reveal { opacity: 1 !important; transform: none !important; }
+      </style>
+    </noscript>
+    <app-root></app-root>
+  <link rel="modulepreload" href="chunk-DOsPjs8E.js"><link rel="modulepreload" href="chunk-CQF9l9Wi.js"><script src="polyfills-LVNOU2XZ.js" type="module"></script><script src="main-O6XLU3WK.js" type="module"></script><script>document.querySelectorAll('link[data-beasties-media]').forEach(function(l){l.media=l.getAttribute('data-beasties-media');l.removeAttribute('data-beasties-media')})</script></body>
+</html>

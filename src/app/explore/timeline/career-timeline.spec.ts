@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { Experience, experiences } from '../../data/experience';
-import { registerIcons } from '../../testing/test-icons';
+import { clearStoredPreferences, registerIcons, useLang } from '../../testing/test-icons';
 import { barPosition, monthIndex, technologyFrequency, timelineRange, yearTicks } from './career-timeline';
 import { CareerTimelineComponent } from './career-timeline.component';
 
@@ -44,10 +44,12 @@ describe('CareerTimelineComponent', () => {
   let harness: RouterTestingHarness;
 
   beforeEach(async () => {
+    clearStoredPreferences();
     TestBed.configureTestingModule({
       providers: [provideRouter([{ path: 'timeline', component: CareerTimelineComponent }])],
     });
     registerIcons();
+    useLang('en');
     harness = await RouterTestingHarness.create();
   });
 
@@ -64,7 +66,7 @@ describe('CareerTimelineComponent', () => {
     const el = await open();
     expect(companies(el)).toEqual(experiences.map((e) => e.company));
     expect(el.querySelectorAll('.tl-bar').length).toBe(experiences.length);
-    expect(el.querySelector('.tl-list .tl-role')?.textContent?.trim()).toBe(experiences[0].role);
+    expect(el.querySelector('.tl-list .tl-role')?.textContent?.trim()).toBe(experiences[0].role!.en);
   });
 
   it('starts with the current experience expanded and toggles details', async () => {

@@ -1,4 +1,5 @@
-import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject, signal, ChangeDetectionStrategy, HostListener } from '@angular/core';
+import { I18nService } from '../i18n/i18n.service';
 import { MenuItem } from './menu-item/menu.item';
 import { ThemeService } from './theme.service';
 
@@ -10,17 +11,18 @@ import { ThemeService } from './theme.service';
 })
 export class MenuComponent {
   private readonly themeService = inject(ThemeService);
+  readonly i18n = inject(I18nService);
 
   readonly isDark = this.themeService.isDark;
   readonly menuAberto = signal(false);
 
   readonly itensMenu: MenuItem[] = [
-    { title: 'Home', icon: ['fas', 'house'], routerLink: '/home' },
-    { title: 'Experience', icon: ['fas', 'briefcase'], routerLink: '/trabalhos' },
-    { title: 'Education', icon: ['fas', 'graduation-cap'], routerLink: '/escolaridades' },
-    { title: 'Courses', icon: ['fas', 'book-open'], routerLink: '/escolaridades/extra' },
-    { title: 'Certificates', icon: ['fas', 'certificate'], routerLink: '/certificados' },
-    { title: 'Explore', icon: ['fas', 'compass'], routerLink: '/explore', exact: false },
+    { key: 'home', icon: ['fas', 'house'], routerLink: '/' },
+    { key: 'experience', icon: ['fas', 'briefcase'], routerLink: '/trabalhos' },
+    { key: 'projects', icon: ['fas', 'code-branch'], routerLink: '/projetos' },
+    { key: 'education', icon: ['fas', 'graduation-cap'], routerLink: '/escolaridades', exact: false },
+    { key: 'certificates', icon: ['fas', 'certificate'], routerLink: '/certificados' },
+    { key: 'explore', icon: ['fas', 'compass'], routerLink: '/explore', exact: false },
   ];
 
   toggleTheme(): void {
@@ -29,5 +31,11 @@ export class MenuComponent {
 
   fecharMenu(): void {
     this.menuAberto.set(false);
+  }
+
+  /** Escape fecha o menu móvel */
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    this.fecharMenu();
   }
 }

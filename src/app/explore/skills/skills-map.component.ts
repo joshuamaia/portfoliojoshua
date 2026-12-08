@@ -4,6 +4,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { formatPeriod } from '../../data/experience';
 import { profile } from '../../data/profile';
+import { I18nService } from '../../i18n/i18n.service';
 import {
   SkillCategoryId,
   certificatesFor,
@@ -29,6 +30,7 @@ const NODE_H = 122;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SkillsMapComponent {
+  readonly i18n = inject(I18nService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
 
@@ -58,7 +60,7 @@ export class SkillsMapComponent {
     const item = this.items.find((i) => i.category.id === this.selected().id)!;
     return {
       ...item,
-      roles: item.roles.map((job) => ({ job, period: formatPeriod(job) })),
+      roles: item.roles.map((job) => ({ job, period: formatPeriod(job, this.i18n.lang()) })),
       related: item.category.related.map((id) => findSkillCategory(id)!),
     };
   });

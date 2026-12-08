@@ -1,47 +1,50 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 
-const SITE = 'Joshua Maia Rodrigues';
-
+/*
+ * Títulos, descriptions e canonical por página são definidos pelo SeoService
+ * a partir de data.seo (textos em src/app/i18n/ui-strings.ts → meta).
+ */
 const routes: Routes = [
   {
     path: '',
     pathMatch: 'full',
-    redirectTo: 'home',
-  },
-  {
-    path: 'home',
-    title: `${SITE} · Senior Full-Stack Developer`,
+    data: { seo: 'home' },
     loadChildren: () => import('./home/home.module').then((m) => m.HomeModule),
   },
+  // Endereço antigo da página inicial
+  { path: 'home', pathMatch: 'full', redirectTo: '' },
   {
     path: 'trabalhos',
-    title: `Work Experience · ${SITE}`,
-    loadChildren: () =>
-      import('./trabalho/trabalho.module').then((m) => m.TrabalhoModule),
+    data: { seo: 'experience' },
+    loadChildren: () => import('./trabalho/trabalho.module').then((m) => m.TrabalhoModule),
+  },
+  {
+    path: 'projetos',
+    data: { seo: 'projects' },
+    loadComponent: () => import('./projetos/projects-page.component').then((m) => m.ProjectsPageComponent),
   },
   {
     path: 'escolaridades',
-    title: `Education · ${SITE}`,
-    loadChildren: () =>
-      import('./escolaridades/escolaridades.module').then(
-        (m) => m.EscolaridadesModule
-      ),
+    loadChildren: () => import('./escolaridades/escolaridades.module').then((m) => m.EscolaridadesModule),
   },
   {
     path: 'certificados',
-    title: `Certificates · ${SITE}`,
-    loadChildren: () =>
-      import('./certificados/certificados.module').then(
-        (m) => m.CertificadosModule
-      ),
+    data: { seo: 'certificates' },
+    loadChildren: () => import('./certificados/certificados.module').then((m) => m.CertificadosModule),
+  },
+  {
+    path: 'acessibilidade',
+    data: { seo: 'accessibility' },
+    loadComponent: () =>
+      import('./acessibilidade/accessibility-statement.component').then((m) => m.AccessibilityStatementComponent),
   },
   {
     path: 'explore',
-    loadChildren: () =>
-      import('./explore/explore.routes').then((m) => m.EXPLORE_ROUTES),
+    data: { seo: 'explore' },
+    loadChildren: () => import('./explore/explore.routes').then((m) => m.EXPLORE_ROUTES),
   },
-  { path: '**', redirectTo: 'home' },
+  { path: '**', redirectTo: '' },
 ];
 
 @NgModule({

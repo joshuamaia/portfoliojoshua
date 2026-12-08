@@ -1,18 +1,34 @@
+@let ui = i18n.ui().certificates;
 <section class="container-x page">
-  <app-page-header
-    eyebrow="Credentials"
-    title="Certificates"
-    subtitle="Professional certifications in Java, cloud, software architecture, Scrum and DevOps. Click to view."
-  ></app-page-header>
+  <app-page-header [eyebrow]="ui.eyebrow" [title]="ui.title" [subtitle]="ui.subtitle"></app-page-header>
 
-  @for (grupo of grupos; track grupo.title) {
-    <app-certificado-item [titulo]="grupo.title" [icon]="grupo.icon" [total]="grupo.items.length" appReveal>
+  <section class="card-x core-certs" aria-labelledby="core-certs-title" appReveal>
+    <h2 id="core-certs-title" class="section-title-sm">
+      <fa-icon [icon]="['fas', 'award']"></fa-icon> {{ ui.core }}
+    </h2>
+    <ul class="bullets core-list">
+      @for (cert of principais; track cert.title) {
+        <li>
+          <strong>{{ cert.title }}</strong>
+          @if (cert.meta) {
+            <span class="text-soft"> · {{ cert.meta }}</span>
+          }
+          @if (cert.credentialUrl) {
+            <a [href]="cert.credentialUrl" target="_blank" rel="noopener noreferrer" class="core-link">
+              {{ ui.validate }}<span class="visually-hidden">: {{ cert.title }} ({{ i18n.ui().common.openInNewTab }})</span>
+            </a>
+          }
+        </li>
+      }
+    </ul>
+  </section>
+
+  @for (grupo of grupos; track grupo.title.pt) {
+    <app-certificado-item [titulo]="i18n.t(grupo.title)" [icon]="grupo.icon" [total]="grupo.items.length" appReveal>
       @for (cert of grupo.items; track cert.image) {
-        <app-certificado-template
-          [titulo]="cert.title"
-          [meta]="cert.meta"
-          [srcImage]="cert.image"
-        ></app-certificado-template>
+        <li>
+          <app-certificado-template [titulo]="cert.title" [meta]="cert.meta" [srcImage]="cert.image"></app-certificado-template>
+        </li>
       }
     </app-certificado-item>
   }

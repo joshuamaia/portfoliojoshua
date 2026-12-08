@@ -1,19 +1,19 @@
+@let ui = i18n.ui().courses;
 <section class="container-x page">
-  <app-page-header
-    eyebrow="Continuous learning"
-    title="Bootcamps & Courses"
-    subtitle="Intensive hands-on programs. Click a card to view the certificate."
-  ></app-page-header>
+  <app-page-header [eyebrow]="ui.eyebrow" [title]="ui.title" [subtitle]="ui.subtitle"></app-page-header>
 
-  <div class="course-grid">
+  <ul class="course-grid">
     @for (curso of cursos; track curso.title; let i = $index) {
-      <app-certificado-escolaridade-extra
-        [titulo]="curso.title"
-        [srcImage]="curso.image"
-        [descricao]="curso.description"
-        appReveal
-        [revealDelay]="(i % 3) * 70"
-      ></app-certificado-escolaridade-extra>
+      <li>
+        <app-certificado-escolaridade-extra
+          [titulo]="curso.title"
+          [provider]="curso.provider"
+          [srcImage]="curso.image"
+          [descricao]="i18n.t(curso.description)"
+          appReveal
+          [revealDelay]="(i % 3) * 70"
+        ></app-certificado-escolaridade-extra>
+      </li>
     }
-  </div>
+  </ul>
 </section>

@@ -27,11 +27,20 @@
             "index": "src/index.html",
             "polyfills": ["zone.js"],
             "tsConfig": "tsconfig.app.json",
-            "assets": ["src/favicon.ico", "src/CNAME", "src/assets"],
-            "styles": [
-              "node_modules/bootstrap/dist/css/bootstrap.min.css",
-              "src/styles.css"
+            "assets": [
+              "src/favicon.ico",
+              "src/CNAME",
+              "src/robots.txt",
+              "src/sitemap.xml",
+              "src/llms.txt",
+              "src/assets",
+              { "glob": "pdf.worker.min.mjs", "input": "node_modules/pdfjs-dist/legacy/build", "output": "assets/pdfjs" }
             ],
+            "styles": ["src/bootstrap-subset.scss", "src/styles.css"],
+            "stylePreprocessorOptions": {
+              "includePaths": ["node_modules"],
+              "sass": { "silenceDeprecations": ["import", "global-builtin", "color-functions", "if-function"] }
+            },
             "scripts": [],
             "browser": "src/main.ts"
           },

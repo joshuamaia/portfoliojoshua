@@ -5,7 +5,6 @@ import {
   FontAwesomeModule,
 } from '@fortawesome/angular-fontawesome';
 import { NgbModule } from '@ng-bootstrap/ng-bootstrap';
-import { PdfViewerModule } from 'ng2-pdf-viewer';
 
 import { fontAwesomeIcons } from '../config/font-awesome-icons';
 import { CertificadoTemplateComponent } from './certificado-template/certificado-template.component';
@@ -18,11 +17,10 @@ import { RevealDirective } from './reveal.directive';
   declarations: [
     CertificadoTemplateComponent,
     CertificadoEscolaridadeExtraComponent,
-    ExibirDownloadCurriculoComponent,
     PageHeaderComponent,
     RevealDirective,
   ],
-  imports: [CommonModule, FontAwesomeModule, NgbModule, PdfViewerModule],
+  imports: [CommonModule, FontAwesomeModule, NgbModule, ExibirDownloadCurriculoComponent],
   exports: [
     FontAwesomeModule,
     CertificadoTemplateComponent,

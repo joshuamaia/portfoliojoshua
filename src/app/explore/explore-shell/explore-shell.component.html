@@ -1,24 +1,24 @@
+@let ui = i18n.ui().explore;
 <section class="container-x page">
-  <app-page-header
-    eyebrow="Explore"
-    title="Engineering in practice"
-    subtitle="Interactive, educational views of how I approach software architecture and engineering decisions."
-  ></app-page-header>
+  <app-page-header [eyebrow]="ui.eyebrow" [title]="ui.title" [subtitle]="ui.subtitle"></app-page-header>
 
-  @if (sections.length > 1) {
-    <nav class="ex-nav" aria-label="Explore sections" appReveal>
+  <nav class="ex-nav" [attr.aria-label]="ui.sections" appReveal>
+    <ul class="ex-list">
       @for (section of sections; track section.path) {
-        <a
-          class="ex-link"
-          [routerLink]="section.path"
-          routerLinkActive="active"
-          ariaCurrentWhenActive="page"
-        >
-          <fa-icon [icon]="section.icon"></fa-icon>
-          <span>{{ section.title }}</span>
-        </a>
+        <li>
+          <a class="ex-link" [routerLink]="section.path" routerLinkActive="active" ariaCurrentWhenActive="page">
+            <fa-icon [icon]="section.icon"></fa-icon>
+            <span>{{ ui[section.key] }}</span>
+          </a>
+        </li>
       }
-    </nav>
+    </ul>
+  </nav>
+
+  @if (englishOnly() && !i18n.isEnglish()) {
+    <p class="ex-notice" role="note">
+      <fa-icon [icon]="['fas', 'language']"></fa-icon> {{ ui.englishOnly }}
+    </p>
   }
 
   <router-outlet></router-outlet>

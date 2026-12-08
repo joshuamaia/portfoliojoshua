@@ -2,33 +2,33 @@
   type="button"
   class="cert-card"
   (click)="open(certificado)"
-  [attr.aria-label]="'View certificate: ' + titulo"
 >
   <span class="cert-thumb">
-    <img [src]="srcImage" alt="" loading="lazy" decoding="async" />
+    <img [src]="srcImage" alt="" loading="lazy" decoding="async" width="160" height="112" />
   </span>
   <span class="cert-info">
+    <span class="visually-hidden">{{ i18n.ui().certificates.view('') }}</span>
     <span class="cert-title">{{ titulo }}</span>
     @if (meta) {
-      <span class="cert-meta">{{ meta }}</span>
+      <span class="cert-meta"><span class="visually-hidden">, </span>{{ meta }}</span>
     }
   </span>
-  <fa-icon class="cert-go" [icon]="['fas', 'expand']"></fa-icon>
+  <fa-icon class="cert-go" [icon]="['fas', 'expand']" aria-hidden="true"></fa-icon>
 </button>
 
 <ng-template #certificado let-modal>
   <div class="modal-head">
     <div>
-      <h2 class="modal-title-x">{{ titulo }}</h2>
+      <h2 class="modal-title-x" id="cert-modal-title">{{ titulo }}</h2>
       @if (meta) {
         <p class="modal-sub">{{ meta }}</p>
       }
     </div>
-    <button type="button" class="icon-btn" (click)="modal.dismiss()" aria-label="Close">
+    <button type="button" class="icon-btn" (click)="modal.dismiss()" [attr.aria-label]="i18n.ui().common.close">
       <fa-icon [icon]="['fas', 'xmark']"></fa-icon>
     </button>
   </div>
   <div class="modal-media">
-    <img [src]="srcImage" [alt]="'Certificate: ' + titulo" />
+    <img [src]="srcImage" [alt]="i18n.ui().certificates.image(titulo)" />
   </div>
 </ng-template>

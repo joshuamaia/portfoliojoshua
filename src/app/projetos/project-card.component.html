@@ -1,0 +1,55 @@
+@let p = project();
+@let ui = i18n.ui().projects;
+@let common = i18n.ui().common;
+<article class="card-x project-card" [attr.aria-labelledby]="'project-' + p.id">
+  <header class="project-head">
+    <span class="icon-badge" aria-hidden="true"><fa-icon [icon]="['fas', 'code-branch']"></fa-icon></span>
+    @if (headingLevel() === 2) {
+      <h2 class="card-title" [id]="'project-' + p.id">{{ p.name }}</h2>
+    } @else {
+      <h3 class="card-title" [id]="'project-' + p.id">{{ p.name }}</h3>
+    }
+  </header>
+  <p class="project-desc">{{ i18n.t(p.description) }}</p>
+
+  @if (!compact()) {
+    <p class="label">{{ ui.problem }}</p>
+    <p class="project-text">{{ i18n.t(p.problem) }}</p>
+  }
+
+  <p class="label">{{ ui.highlights }}</p>
+  <ul class="bullets project-list">
+    @for (item of compact() ? p.highlights.slice(0, 2) : p.highlights; track $index) {
+      <li>{{ i18n.t(item) }}</li>
+    }
+  </ul>
+
+  <p class="label">{{ common.technologies }}</p>
+  <ul class="chips project-chips">
+    @for (tech of compact() ? p.technologies.slice(0, 8) : p.technologies; track tech) {
+      <li class="chip">{{ tech }}</li>
+    }
+    @if (compact() && p.technologies.length > 8) {
+      <li class="chip chip-more">+{{ p.technologies.length - 8 }}</li>
+    }
+  </ul>
+
+  @if (p.note && !compact()) {
+    <p class="project-note"><fa-icon [icon]="['fas', 'circle-info']"></fa-icon> {{ i18n.t(p.note) }}</p>
+  }
+
+  <footer class="project-foot">
+    <a class="btn-x btn-ghost-x btn-sm-x" [href]="p.repository" target="_blank" rel="noopener noreferrer">
+      <fa-icon [icon]="['fab', 'github']"></fa-icon> {{ ui.repository }}
+      <span class="visually-hidden">{{ p.name }} ({{ common.openInNewTab }})</span>
+    </a>
+    @if (p.demo) {
+      <a class="btn-x btn-ghost-x btn-sm-x" [href]="p.demo" target="_blank" rel="noopener noreferrer">
+        <fa-icon [icon]="['fas', 'arrow-up-right-from-square']"></fa-icon> {{ ui.demo }}
+        <span class="visually-hidden">{{ p.name }} ({{ common.openInNewTab }})</span>
+      </a>
+    } @else if (!compact()) {
+      <span class="project-nodemo">{{ ui.noDemo }}</span>
+    }
+  </footer>
+</article>

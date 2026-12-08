@@ -2,7 +2,8 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
-import { experiences, formatDuration, formatPeriod } from '../../data/experience';
+import { Experience, experiences, formatDuration, formatPeriod } from '../../data/experience';
+import { I18nService } from '../../i18n/i18n.service';
 import { profile } from '../../data/profile';
 import { barPosition, experienceKey, technologyFrequency, timelineRange, yearTicks } from './career-timeline';
 
@@ -17,6 +18,7 @@ const TOP_TECHNOLOGIES = 12;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CareerTimelineComponent {
+  readonly i18n = inject(I18nService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
 
@@ -28,8 +30,6 @@ export class CareerTimelineComponent {
   readonly entries = experiences.map((job) => ({
     key: experienceKey(job),
     job,
-    period: formatPeriod(job),
-    duration: formatDuration(job),
     bar: barPosition(job, this.range),
   }));
 
@@ -64,6 +64,14 @@ export class CareerTimelineComponent {
     companies: new Set(experiences.map((job) => job.company)).size,
     technologies: this.technologies.length,
   };
+
+  period(job: Experience): string {
+    return formatPeriod(job, this.i18n.lang());
+  }
+
+  duration(job: Experience): string {
+    return formatDuration(job, this.i18n.lang());
+  }
 
   isExpanded(key: string): boolean {
     return this.expanded().has(key);

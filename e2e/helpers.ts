@@ -1,0 +1,44 @@
+import { Page } from '@playwright/test';
+
+export const ROUTES = [
+  '/',
+  '/trabalhos/',
+  '/projetos/',
+  '/escolaridades/',
+  '/escolaridades/extra/',
+  '/certificados/',
+  '/acessibilidade/',
+  '/explore/architecture/',
+  '/explore/challenges/',
+  '/explore/challenges/high-volume-messaging/?approach=kafka',
+  '/explore/skills/',
+  '/explore/timeline/',
+  '/explore/resume/',
+];
+
+export interface Prefs {
+  lang?: 'pt-BR' | 'en';
+  theme?: 'light' | 'dark';
+  a11y?: Record<string, unknown>;
+}
+
+/** Define preferências salvas antes de a página carregar */
+export async function withPrefs(page: Page, prefs: Prefs): Promise<void> {
+  await page.addInitScript((p: Prefs) => {
+    try {
+      // Só na primeira carga: recarregar a página deve manter o que o teste alterou
+      if (sessionStorage.getItem('__e2e_prefs')) return;
+      sessionStorage.setItem('__e2e_prefs', '1');
+      if (p.lang) localStorage.setItem('lang', p.lang);
+      if (p.theme) localStorage.setItem('theme', p.theme);
+      if (p.a11y) localStorage.setItem('a11y-prefs', JSON.stringify(p.a11y));
+    } catch {}
+  }, prefs);
+}
+
+/** Espera o Angular renderizar a página */
+export async function ready(page: Page): Promise<void> {
+  // O HTML pré-renderizado aparece antes; espera o Angular iniciar (ng-version) para interagir
+  await page.waitForFunction(() => !!document.querySelector('app-root[ng-version]') && document.querySelectorAll('main *').length > 20);
+  await page.waitForLoadState('networkidle');
+}

@@ -1,5 +1,6 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
 import { courses } from '../../data/education';
+import { I18nService } from '../../i18n/i18n.service';
 
 @Component({
   selector: 'app-escolaridade-extra',
@@ -8,5 +9,6 @@ import { courses } from '../../data/education';
   standalone: false,
 })
 export class EscolaridadeExtraComponent {
+  readonly i18n = inject(I18nService);
   readonly cursos = courses;
 }

@@ -1,0 +1,29 @@
+@let ui = i18n.ui().projects;
+<section class="container-x page">
+  <app-page-header [eyebrow]="ui.eyebrow" [title]="ui.title" [subtitle]="ui.subtitle"></app-page-header>
+
+  <div class="pj-filter">
+    <h2 class="label" id="pj-filter-title">{{ ui.filter }}</h2>
+    <ul class="pj-chips" aria-labelledby="pj-filter-title">
+      <li>
+        <button type="button" class="pj-chip" [class.active]="!filter()" [attr.aria-pressed]="!filter()" (click)="filter.set(null)">
+          {{ ui.all }}
+        </button>
+      </li>
+      @for (tech of options; track tech) {
+        <li>
+          <button type="button" class="pj-chip" [class.active]="filter() === tech" [attr.aria-pressed]="filter() === tech" (click)="toggle(tech)">
+            {{ tech }}
+          </button>
+        </li>
+      }
+    </ul>
+    <p class="pj-count" role="status">{{ ui.count(visible().length, total) }}</p>
+  </div>
+
+  <div class="project-grid">
+    @for (project of visible(); track project.id) {
+      <app-project-card [project]="project" [headingLevel]="2"></app-project-card>
+    }
+  </div>
+</section>

@@ -12,6 +12,7 @@ import { DiagramComponent } from '../../shared/diagram/diagram.component';
   templateUrl: './challenge-detail.component.html',
   styleUrl: './challenge-detail.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { lang: 'en' },
 })
 export class ChallengeDetailComponent {
   private readonly route = inject(ActivatedRoute);

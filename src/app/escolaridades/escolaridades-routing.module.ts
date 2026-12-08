@@ -4,10 +4,10 @@ import { EscolaridadeComponent } from './escolaridade/escolaridade.component';
 import { EscolaridadeExtraComponent } from './escolaridade-extra/escolaridade-extra.component';
 
 const routes: Routes = [
-  { path: '', component: EscolaridadeComponent },
+  { path: '', component: EscolaridadeComponent, data: { seo: 'education' } },
   {
     path: 'extra',
-    title: 'Bootcamps & Courses · Joshua Maia Rodrigues',
+    data: { seo: 'courses' },
     component: EscolaridadeExtraComponent,
   },
 ];

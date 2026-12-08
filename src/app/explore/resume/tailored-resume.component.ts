@@ -2,10 +2,11 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
-import { profile } from '../../data/profile';
 import { ResumeProfileId, findResumeProfile, resumeProfiles } from '../../data/resume-profiles';
+import { I18nService } from '../../i18n/i18n.service';
+import { buildResume } from '../../resume/resume-document';
+import { resumeFile } from '../../resume/resume-files';
 import { ResumePdfService } from './resume-pdf.service';
-import { buildTailoredResume } from './tailored-resume';
 
 type Status = { kind: 'idle' } | { kind: 'working' } | { kind: 'done'; fileName: string } | { kind: 'error' };
 
@@ -17,17 +18,19 @@ type Status = { kind: 'idle' } | { kind: 'working' } | { kind: 'done'; fileName:
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TailoredResumeComponent {
+  readonly i18n = inject(I18nService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly pdf = inject(ResumePdfService);
 
   readonly profiles = resumeProfiles;
-  readonly originalResume = profile.resume;
+  /** Currículo completo (gerado no build), no idioma atual */
+  readonly standardResume = computed(() => resumeFile('visual', this.i18n.lang()));
 
   private readonly query = toSignal(this.route.queryParamMap, { initialValue: this.route.snapshot.queryParamMap });
 
   readonly selected = computed(() => findResumeProfile(this.query().get('profile')) ?? resumeProfiles[2]);
-  readonly resume = computed(() => buildTailoredResume(this.selected()));
+  readonly resume = computed(() => buildResume(this.i18n.lang(), this.selected()));
 
   readonly status = signal<Status>({ kind: 'idle' });
 
@@ -54,7 +57,7 @@ export class TailoredResumeComponent {
     const resume = this.resume();
     this.status.set({ kind: 'working' });
     try {
-      const blob = await this.pdf.generate(resume, this.selected().focusTitle);
+      const blob = await this.pdf.generate(resume);
       this.pdf.download(blob, resume.fileName);
       this.status.set({ kind: 'done', fileName: resume.fileName });
     } catch {

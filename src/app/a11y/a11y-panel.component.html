@@ -1,0 +1,101 @@
+@let t = ui();
+@let p = prefs();
+<button type="button" class="a11y-fab" [attr.aria-label]="t.open" [title]="t.title" (click)="open($event)">
+  <fa-icon [icon]="['fas', 'universal-access']"></fa-icon>
+</button>
+
+<dialog #dialog class="a11y-dialog" aria-labelledby="a11y-title" aria-describedby="a11y-intro" (close)="onClosed()" (click)="onDialogClick($event)">
+  <div class="a11y-box">
+    <header class="a11y-head">
+      <h2 id="a11y-title" class="a11y-title">
+        <fa-icon [icon]="['fas', 'universal-access']"></fa-icon> {{ t.title }}
+      </h2>
+      <button type="button" class="icon-btn" (click)="close()" [attr.aria-label]="i18n.ui().common.close">
+        <fa-icon [icon]="['fas', 'xmark']"></fa-icon>
+      </button>
+    </header>
+    <p id="a11y-intro" class="a11y-intro">{{ t.intro }}</p>
+
+    <section class="a11y-group" aria-labelledby="a11y-size">
+      <h3 id="a11y-size" class="a11y-group-title">{{ t.textSize }}</h3>
+      <div class="a11y-size">
+        <button type="button" class="a11y-step" (click)="decrease()" [disabled]="!canDecrease()" [attr.aria-label]="t.decrease">A−</button>
+        <output class="a11y-size-value" aria-hidden="true">{{ a11y.textPercent() }}%</output>
+        <button type="button" class="a11y-step" (click)="increase()" [disabled]="!canIncrease()" [attr.aria-label]="t.increase">A+</button>
+        <button type="button" class="a11y-link" (click)="resetSize()">{{ t.resetSize }}</button>
+      </div>
+    </section>
+
+    <section class="a11y-group" aria-labelledby="a11y-spacing">
+      <h3 id="a11y-spacing" class="a11y-group-title">{{ t.spacing }}</h3>
+      <button type="button" class="a11y-toggle" [attr.aria-pressed]="p.lineHeight" (click)="a11y.toggle('lineHeight')">
+        <span>{{ t.lineHeight }}</span><span class="a11y-switch" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="a11y-toggle" [attr.aria-pressed]="p.letterSpacing" (click)="a11y.toggle('letterSpacing')">
+        <span>{{ t.letterSpacing }}</span><span class="a11y-switch" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="a11y-toggle" [attr.aria-pressed]="p.wordSpacing" (click)="a11y.toggle('wordSpacing')">
+        <span>{{ t.wordSpacing }}</span><span class="a11y-switch" aria-hidden="true"></span>
+      </button>
+    </section>
+
+    <section class="a11y-group" aria-labelledby="a11y-display">
+      <h3 id="a11y-display" class="a11y-group-title">{{ t.display }}</h3>
+      <button type="button" class="a11y-toggle" [attr.aria-pressed]="a11y.highContrast()" (click)="a11y.toggleContrast()">
+        <span>{{ t.contrast }}</span><span class="a11y-switch" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="a11y-toggle" [attr.aria-pressed]="theme.isDark()" (click)="theme.toggleTheme()">
+        <span>{{ t.darkTheme }}</span><span class="a11y-switch" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="a11y-toggle" [attr.aria-pressed]="p.readableFont" (click)="a11y.toggle('readableFont')">
+        <span>{{ t.readableFont }}</span><span class="a11y-switch" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="a11y-toggle" [attr.aria-pressed]="p.highlightLinks" (click)="a11y.toggle('highlightLinks')">
+        <span>{{ t.highlightLinks }}</span><span class="a11y-switch" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="a11y-toggle" [attr.aria-pressed]="p.highlightHeadings" (click)="a11y.toggle('highlightHeadings')">
+        <span>{{ t.highlightHeadings }}</span><span class="a11y-switch" aria-hidden="true"></span>
+      </button>
+    </section>
+
+    <section class="a11y-group" aria-labelledby="a11y-motion">
+      <h3 id="a11y-motion" class="a11y-group-title">{{ t.motion }}</h3>
+      <button type="button" class="a11y-toggle" [attr.aria-pressed]="a11y.reduceMotion()" (click)="a11y.toggleReduceMotion()">
+        <span>{{ t.reduceMotion }}</span><span class="a11y-switch" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="a11y-toggle" [attr.aria-pressed]="p.readingGuide" (click)="a11y.toggle('readingGuide')">
+        <span>{{ t.readingGuide }}</span><span class="a11y-switch" aria-hidden="true"></span>
+      </button>
+    </section>
+
+    <section class="a11y-group" aria-labelledby="a11y-libras">
+      <h3 id="a11y-libras" class="a11y-group-title">{{ t.libras }}</h3>
+      @switch (vlibras.state()) {
+        @case ('ready') {
+          <p class="a11y-status"><fa-icon [icon]="['fas', 'circle-check']"></fa-icon> {{ t.vlibrasActive }}</p>
+        }
+        @case ('loading') {
+          <p class="a11y-status">{{ t.vlibrasLoading }}</p>
+        }
+        @default {
+          <button type="button" class="btn-x btn-ghost-x btn-sm-x a11y-wide" (click)="enableVLibras()" aria-describedby="a11y-vlibras-hint">
+            <fa-icon [icon]="['fas', 'hands']"></fa-icon> {{ t.vlibras }}
+          </button>
+          @if (vlibras.state() === 'error') {
+            <p class="a11y-error" role="alert">{{ t.vlibrasError }}</p>
+          }
+        }
+      }
+      <p id="a11y-vlibras-hint" class="a11y-hint">{{ t.vlibrasHint }}</p>
+    </section>
+
+    <footer class="a11y-foot">
+      <button type="button" class="btn-x btn-ghost-x btn-sm-x" (click)="reset()" [disabled]="a11y.isDefault()">
+        <fa-icon [icon]="['fas', 'rotate-right']"></fa-icon> {{ t.reset }}
+      </button>
+      <a class="a11y-link" routerLink="/acessibilidade" (click)="close()">{{ t.statement }}</a>
+    </footer>
+
+    <p class="visually-hidden" aria-live="polite" aria-atomic="true">{{ announcement() }}</p>
+  </div>
+</dialog>

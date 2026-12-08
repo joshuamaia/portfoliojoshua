@@ -1,12 +1,13 @@
-<a class="skip-link" href="#conteudo">Skip to content</a>
+<a class="skip-link" href="#conteudo">{{ i18n.ui().common.skipToContent }}</a>
 <header class="site-header" [class.is-scrolled]="scrolled()">
   <div class="container-x header-inner">
-    <a class="brand" routerLink="/home" aria-label="Joshua Maia Rodrigues — Home">
+    <a class="brand" routerLink="/">
       <img class="brand-avatar" [src]="profile.photo" alt="" width="36" height="36" />
       <span class="brand-text">
         <span class="brand-name">Joshua Maia</span>
-        <span class="brand-role">Senior Full-Stack Developer</span>
+        <span class="brand-role">{{ i18n.t(profile.shortTitle) }}</span>
       </span>
+      <span class="visually-hidden">({{ i18n.ui().nav.home }})</span>
     </a>
     <app-menu></app-menu>
   </div>

@@ -1,15 +1,16 @@
+@let ui = i18n.ui().skillsMap;
 <section aria-labelledby="sm-title">
   <header class="sm-head">
     <div>
-      <h2 id="sm-title" class="section-title">Interactive Skills Map</h2>
-      <p class="sm-sub">Explore my technical expertise, professional experience, and areas of specialization.</p>
+      <h2 id="sm-title" class="section-title">{{ ui.title }}</h2>
+      <p class="sm-sub">{{ ui.subtitle }}</p>
     </div>
-    <div class="sm-toggle" role="group" aria-label="View mode">
+    <div class="sm-toggle" role="group" [attr.aria-label]="ui.viewMode">
       <button type="button" [class.active]="view() === 'map'" [attr.aria-pressed]="view() === 'map'" (click)="setView('map')">
-        <fa-icon [icon]="['fas', 'circle-nodes']"></fa-icon> Map
+        <fa-icon [icon]="['fas', 'circle-nodes']"></fa-icon> {{ ui.map }}
       </button>
       <button type="button" [class.active]="view() === 'cards'" [attr.aria-pressed]="view() === 'cards'" (click)="setView('cards')">
-        <fa-icon [icon]="['fas', 'layer-group']"></fa-icon> Cards
+        <fa-icon [icon]="['fas', 'layer-group']"></fa-icon> {{ ui.cards }}
       </button>
     </div>
   </header>
@@ -17,7 +18,7 @@
   <div class="sm-stage">
     @if (view() === 'map') {
       <div class="card-x sm-map-card">
-        <svg class="sm-map" [attr.viewBox]="'0 0 ' + size + ' ' + size" role="group" aria-label="Skills map. Select an area to see its details.">
+        <svg class="sm-map" [attr.viewBox]="'0 0 ' + size + ' ' + size" role="group" [attr.aria-label]="ui.mapLabel">
           <circle class="sm-orbit" [attr.cx]="center" [attr.cy]="center" r="228" />
           <circle class="sm-orbit is-inner" [attr.cx]="center" [attr.cy]="center" r="128" />
           @for (item of items; track item.category.id) {
@@ -33,7 +34,7 @@
           <g class="sm-hub" aria-hidden="true">
             <circle [attr.cx]="center" [attr.cy]="center" r="74" />
             <text class="sm-hub-value" [attr.x]="center" [attr.y]="center - 4">{{ years }}+</text>
-            <text class="sm-hub-label" [attr.x]="center" [attr.y]="center + 22">years of experience</text>
+            <text class="sm-hub-label" [attr.x]="center" [attr.y]="center + 22">{{ ui.yearsOf }}</text>
           </g>
           @for (item of items; track item.category.id; let i = $index) {
             @let active = item.category.id === selected().id;
@@ -53,16 +54,15 @@
                 (click)="select(item.category.id)"
                 (keydown)="onKeydown($event, i)"
               >
-                <span class="sm-dot"><fa-icon [icon]="item.category.icon"></fa-icon></span>
-                <span class="sm-name">{{ item.category.name }}</span>
-                <span class="sm-count">{{ item.category.technologies.length }} technologies</span>
+                <span class="sm-dot" aria-hidden="true"><fa-icon [icon]="item.category.icon"></fa-icon></span>
+                <span class="sm-name">{{ i18n.t(item.category.name) }}</span>
+                <span class="sm-count">{{ ui.technologiesCount(item.category.technologies.length) }}</span>
               </button>
             </foreignObject>
           }
         </svg>
         <p class="sm-hint">
-          <fa-icon [icon]="['fas', 'circle-info']"></fa-icon> Select an area, or use the arrow keys. No proficiency
-          percentages: counts reflect technologies, roles and certificates listed in this portfolio.
+          <fa-icon [icon]="['fas', 'circle-info']"></fa-icon> {{ ui.hint }}
         </p>
       </div>
     }
@@ -81,51 +81,50 @@
         >
           <span class="sm-card-head">
             <span class="icon-badge"><fa-icon [icon]="item.category.icon"></fa-icon></span>
-            <strong>{{ item.category.name }}</strong>
+            <strong>{{ i18n.t(item.category.name) }}</strong>
           </span>
-          <span class="sm-card-text">{{ item.category.experience }}</span>
+          <span class="sm-card-text">{{ i18n.t(item.category.experience) }}</span>
           <span class="sm-card-meta">
-            {{ item.category.technologies.length }} technologies · {{ item.roles.length }}
-            {{ item.roles.length === 1 ? 'role' : 'roles' }}
+            {{ ui.technologiesCount(item.category.technologies.length) }} · {{ ui.roles(item.roles.length) }}
           </span>
         </button>
       }
     </div>
 
     @let d = detail();
-    <aside class="card-x sm-panel" aria-live="polite" [attr.aria-label]="d.category.name + ' details'">
+    <aside class="card-x sm-panel" aria-live="polite" [attr.aria-label]="ui.details(i18n.t(d.category.name))">
       @for (current of [d]; track current.category.id) {
         <div class="sm-panel-body">
           <header class="sm-panel-head">
             <span class="icon-badge"><fa-icon [icon]="current.category.icon"></fa-icon></span>
-            <h3 class="card-title">{{ current.category.name }}</h3>
+            <h3 class="card-title">{{ i18n.t(current.category.name) }}</h3>
           </header>
 
           <dl class="sm-stats">
-            <div><dt>Technologies</dt><dd>{{ current.category.technologies.length }}</dd></div>
-            <div><dt>Roles</dt><dd>{{ current.roles.length }}</dd></div>
-            <div><dt>Certificates</dt><dd>{{ current.certificates.length }}</dd></div>
+            <div><dt>{{ ui.statTechnologies }}</dt><dd>{{ current.category.technologies.length }}</dd></div>
+            <div><dt>{{ ui.statRoles }}</dt><dd>{{ current.roles.length }}</dd></div>
+            <div><dt>{{ ui.statCertificates }}</dt><dd>{{ current.certificates.length }}</dd></div>
           </dl>
 
-          <h4 class="label">Technologies</h4>
-          <div class="chips">
+          <h4 class="label">{{ i18n.ui().common.technologies }}</h4>
+          <ul class="chips">
             @for (tech of current.category.technologies; track tech) {
-              <span class="chip">{{ tech }}</span>
+              <li class="chip">{{ tech }}</li>
             }
-          </div>
+          </ul>
 
-          <h4 class="label">Experience</h4>
-          <p class="sm-text">{{ current.category.experience }}</p>
+          <h4 class="label">{{ ui.experience }}</h4>
+          <p class="sm-text">{{ i18n.t(current.category.experience) }}</p>
 
-          <h4 class="label">Responsibilities and practical applications</h4>
+          <h4 class="label">{{ ui.applications }}</h4>
           <ul class="bullets sm-list">
-            @for (item of current.category.applications; track item) {
-              <li>{{ item }}</li>
+            @for (item of current.category.applications; track $index) {
+              <li>{{ i18n.t(item) }}</li>
             }
           </ul>
 
           @if (current.roles.length) {
-            <h4 class="label">Applied in</h4>
+            <h4 class="label">{{ ui.appliedIn }}</h4>
             <ul class="sm-roles">
               @for (role of current.roles; track role.job.company) {
                 <li>
@@ -137,7 +136,7 @@
           }
 
           @if (current.certificates.length) {
-            <h4 class="label">Related certificates</h4>
+            <h4 class="label">{{ ui.relatedCertificates }}</h4>
             <ul class="bullets sm-list">
               @for (cert of current.certificates; track cert.title) {
                 <li>{{ cert.title }}</li>
@@ -145,11 +144,11 @@
             </ul>
           }
 
-          <h4 class="label">Related competencies</h4>
+          <h4 class="label">{{ ui.related }}</h4>
           <div class="sm-related">
             @for (rel of current.related; track rel.id) {
               <button type="button" class="chip sm-related-btn" (click)="select(rel.id)">
-                <fa-icon [icon]="rel.icon"></fa-icon> {{ rel.name }}
+                <fa-icon [icon]="rel.icon"></fa-icon> {{ i18n.t(rel.name) }}
               </button>
             }
           </div>

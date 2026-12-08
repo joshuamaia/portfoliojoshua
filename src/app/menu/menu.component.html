@@ -1,18 +1,28 @@
-<nav class="nav" aria-label="Main navigation">
+@let ui = i18n.ui().nav;
+<nav class="nav" [attr.aria-label]="ui.label">
   <ul id="nav-links" class="nav-links" [class.open]="menuAberto()">
     @for (menuItem of itensMenu; track menuItem.routerLink) {
-      <app-menu-item [menuItem]="menuItem" (navigate)="fecharMenu()"></app-menu-item>
+      <li app-menu-item [menuItem]="menuItem" (navigate)="fecharMenu()"></li>
     }
   </ul>
 
   <div class="nav-actions">
+    <button
+      type="button"
+      class="icon-btn lang-btn"
+      (click)="i18n.toggle()"
+      [title]="ui.switchLanguage"
+    >
+      <!-- Nome acessível começa pelo texto visível (WCAG 2.5.3) -->
+      {{ ui.languageShort }}<span class="visually-hidden" [attr.lang]="i18n.isEnglish() ? 'pt-BR' : 'en'"> – {{ ui.switchLanguage }}</span>
+    </button>
     <app-exibir-download-curriculo variant="icon"></app-exibir-download-curriculo>
     <button
       type="button"
       class="icon-btn theme-toggle"
       (click)="toggleTheme()"
-      [attr.aria-label]="isDark() ? 'Switch to light theme' : 'Switch to dark theme'"
-      [title]="isDark() ? 'Light theme' : 'Dark theme'"
+      [attr.aria-label]="isDark() ? ui.themeToLight : ui.themeToDark"
+      [title]="isDark() ? ui.themeToLight : ui.themeToDark"
     >
       <fa-icon [icon]="isDark() ? ['fas', 'sun'] : ['fas', 'moon']"></fa-icon>
     </button>
@@ -22,7 +32,7 @@
       (click)="menuAberto.set(!menuAberto())"
       [attr.aria-expanded]="menuAberto()"
       aria-controls="nav-links"
-      aria-label="Toggle navigation"
+      [attr.aria-label]="ui.toggleMenu"
     >
       <fa-icon [icon]="menuAberto() ? ['fas', 'xmark'] : ['fas', 'bars']"></fa-icon>
     </button>

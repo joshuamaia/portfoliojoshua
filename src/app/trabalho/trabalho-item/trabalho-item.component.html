@@ -1,44 +1,54 @@
-<article class="card-x job">
+@let ui = i18n.ui();
+<article class="card-x job" [attr.aria-labelledby]="'job-' + job.company">
   <header class="job-head">
     <div class="job-id">
-      <h2 class="job-company">{{ job.company }}</h2>
+      <h2 class="job-company" [id]="'job-' + job.company">{{ job.company }}</h2>
       @if (job.role) {
-        <p class="job-role">{{ job.role }}</p>
+        <p class="job-role">{{ i18n.t(job.role) }}</p>
       }
       @if (job.client) {
         <p class="job-client">
-          <fa-icon [icon]="['fas', 'building']"></fa-icon> Client: {{ job.client }}
+          <fa-icon [icon]="['fas', 'building']"></fa-icon> {{ i18n.t(job.client) }}
         </p>
       }
     </div>
     <div class="job-meta">
       @if (!job.end) {
-        <span class="badge-x badge-live"><span class="pulse"></span> Current</span>
+        <span class="badge-x badge-live"><span class="pulse" aria-hidden="true"></span> {{ ui.common.current }}</span>
       }
       <span class="job-period">
-        <fa-icon [icon]="['fas', 'calendar']"></fa-icon> {{ periodo }}
+        <fa-icon [icon]="['fas', 'calendar']"></fa-icon> {{ periodo() }}
       </span>
-      <span class="job-duration">{{ duracao }}</span>
+      <span class="job-duration">{{ duracao() }}</span>
     </div>
   </header>
 
-  <h3 class="label">Activities</h3>
+  <h3 class="label">{{ ui.experience.activities }}</h3>
   <ul class="bullets">
-    @for (atividade of atividadesVisiveis(); track atividade) {
-      <li>{{ atividade }}</li>
+    @for (atividade of atividadesVisiveis(); track $index) {
+      <li>{{ i18n.t(atividade) }}</li>
     }
   </ul>
   @if (job.activities.length > limite) {
     <button type="button" class="link-btn" (click)="alternar()" [attr.aria-expanded]="aberto()">
-      {{ aberto() ? 'Show less' : 'Show all ' + job.activities.length + ' activities' }}
+      {{ aberto() ? ui.common.showLess : ui.common.showAll(job.activities.length) }}
       <fa-icon [icon]="['fas', 'chevron-down']" [class.rotated]="aberto()"></fa-icon>
     </button>
   }
 
-  <h3 class="label">Technologies</h3>
-  <div class="chips">
+  @if (job.highlights?.length) {
+    <h3 class="label">{{ ui.experience.highlights }}</h3>
+    <ul class="bullets">
+      @for (item of job.highlights; track $index) {
+        <li>{{ i18n.t(item) }}</li>
+      }
+    </ul>
+  }
+
+  <h3 class="label">{{ ui.common.technologies }}</h3>
+  <ul class="chips">
     @for (tech of job.technologies; track tech) {
-      <span class="chip">{{ tech }}</span>
+      <li class="chip">{{ tech }}</li>
     }
-  </div>
+  </ul>
 </article>

@@ -40,3 +40,8 @@ testem.log
 # System files
 .DS_Store
 Thumbs.db
+
+# Resultados de testes e2e/Lighthouse
+/e2e/results/
+/test-results/
+/playwright-report/

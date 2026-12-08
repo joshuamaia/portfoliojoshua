@@ -1,0 +1,40 @@
+.pj-filter {
+  margin-bottom: 24px;
+}
+
+.pj-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pj-chip {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font: 500 0.85rem var(--font);
+  cursor: pointer;
+}
+
+.pj-chip:hover {
+  border-color: var(--accent-border);
+}
+
+.pj-chip.active {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  font-weight: 700;
+}
+
+.pj-count {
+  margin-top: 10px;
+  font-size: 0.88rem;
+  color: var(--text-soft);
+}

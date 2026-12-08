@@ -1,5 +1,6 @@
-import { Component, HostListener, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, HostListener, signal, ChangeDetectionStrategy, inject } from '@angular/core';
 import { profile } from '../data/profile';
+import { I18nService } from '../i18n/i18n.service';
 
 @Component({
   selector: 'app-topo',
@@ -8,6 +9,7 @@ import { profile } from '../data/profile';
   standalone: false,
 })
 export class TopoComponent {
+  readonly i18n = inject(I18nService);
   readonly profile = profile;
   readonly scrolled = signal(false);
 

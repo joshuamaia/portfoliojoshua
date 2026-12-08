@@ -65,6 +65,9 @@ import {
   faCircleNodes,
   faTimeline,
   faFileLines,
+  faUniversalAccess,
+  faHands,
+  faEnvelope,
 } from '@fortawesome/free-solid-svg-icons';
 
 export const fontAwesomeIcons = [
@@ -134,4 +137,7 @@ export const fontAwesomeIcons = [
   faCircleNodes,
   faTimeline,
   faFileLines,
+  faUniversalAccess,
+  faHands,
+  faEnvelope,
 ];

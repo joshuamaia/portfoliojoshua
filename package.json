@@ -7,7 +7,14 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
-    "compodoc": "npx compodoc -p tsconfig.app.json"
+    "compodoc": "npx compodoc -p tsconfig.app.json",
+    "static": "node scripts/generate-static.mjs",
+    "prebuild": "npm run static",
+    "postbuild": "node scripts/prerender.mjs",
+    "test:ci": "ng test --watch=false --browsers=ChromeHeadless",
+    "e2e": "playwright test",
+    "lighthouse": "node scripts/lighthouse.mjs",
+    "og-image": "node scripts/generate-og-image.mjs"
   },
   "private": true,
   "dependencies": {
@@ -38,7 +45,9 @@
     "@angular/build": "^22.2.1",
     "@angular/cli": "~22.2.1",
     "@angular/compiler-cli": "^22.2.1",
+    "@axe-core/playwright": "^4.14.1",
     "@compodoc/compodoc": "^1.1.26",
+    "@playwright/test": "^1.65.2",
     "@types/jasmine": "~4.3.0",
     "jasmine-core": "~4.6.0",
     "karma": "~6.4.0",

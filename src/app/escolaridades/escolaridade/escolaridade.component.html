@@ -1,25 +1,31 @@
+@let ui = i18n.ui().education;
 <section class="container-x page">
-  <app-page-header
-    eyebrow="Education"
-    title="Academic Background"
-    subtitle="Degrees, MBAs and postgraduate programs in software engineering, architecture and AI."
-  ></app-page-header>
+  <app-page-header [eyebrow]="ui.eyebrow" [title]="ui.title" [subtitle]="ui.subtitle"></app-page-header>
 
-  <div class="section-head" appReveal>
-    <h2 class="section-title-sm">Current &amp; recent programs</h2>
-  </div>
-  <div class="edu-grid">
-    @for (item of recentes; track item.title) {
-      <app-escolaridade-item [item]="item" appReveal></app-escolaridade-item>
-    }
-  </div>
+  <section aria-labelledby="edu-progress">
+    <div class="section-head" appReveal>
+      <h2 id="edu-progress" class="section-title-sm">{{ ui.inProgress }}</h2>
+    </div>
+    <ul class="edu-grid">
+      @for (item of emAndamento; track item.title.pt) {
+        <li><app-escolaridade-item [item]="item" appReveal></app-escolaridade-item></li>
+      }
+    </ul>
+  </section>
 
-  <div class="section-head" appReveal>
-    <h2 class="section-title-sm">Completed</h2>
-  </div>
-  <div class="edu-grid">
-    @for (item of concluidos; track item.title) {
-      <app-escolaridade-item [item]="item" appReveal></app-escolaridade-item>
-    }
-  </div>
+  <section aria-labelledby="edu-completed">
+    <div class="section-head" appReveal>
+      <h2 id="edu-completed" class="section-title-sm">{{ ui.completed }}</h2>
+    </div>
+    <ul class="edu-grid">
+      @for (item of concluidas; track item.title.pt) {
+        <li><app-escolaridade-item [item]="item" appReveal></app-escolaridade-item></li>
+      }
+    </ul>
+  </section>
+
+  <a class="btn-x btn-ghost-x section-cta" routerLink="/escolaridades/extra">
+    <fa-icon [icon]="['fas', 'book-open']"></fa-icon> {{ ui.coursesLink }}
+    <fa-icon [icon]="['fas', 'arrow-right']"></fa-icon>
+  </a>
 </section>

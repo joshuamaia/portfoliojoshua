@@ -1,7 +1,9 @@
 import { IconName, IconPrefix } from '@fortawesome/fontawesome-svg-core';
+import { UiStrings } from '../../i18n/ui-strings';
 
 export interface MenuItem {
-  title: string;
+  /** Chave do texto em UiStrings['nav'] */
+  key: keyof Pick<UiStrings['nav'], 'home' | 'experience' | 'projects' | 'education' | 'certificates' | 'explore'>;
   icon: [IconPrefix, IconName];
   routerLink: string;
   /** false mantém o item ativo também nas rotas filhas (padrão: true) */

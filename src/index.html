@@ -1,48 +1,106 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-BR">
   <head>
     <meta charset="utf-8" />
-    <title>Joshua Maia Rodrigues · Senior Full-Stack Developer</title>
+    <title>Joshua Maia Rodrigues | Tech Lead | Arquiteto de Software | Java, Spring Boot e Angular</title>
     <base href="/" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="Joshua Maia Rodrigues — Senior Full-Stack Developer with 16 years of experience in Angular, Java and Spring Boot."
+      content="Joshua Maia Rodrigues — Tech Lead, Arquiteto de Software e Desenvolvedor Full Stack Sênior com 16 anos de experiência em Java, Spring Boot, Angular, microsserviços e arquitetura de software."
     />
     <meta name="author" content="Joshua Maia Rodrigues" />
+    <meta name="robots" content="index, follow" />
     <meta name="theme-color" content="#0b0d12" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <link rel="canonical" href="https://joshuamr.com.br/" />
+    <link rel="alternate" hreflang="pt-BR" href="https://joshuamr.com.br/" />
+    <link rel="alternate" hreflang="en" href="https://joshuamr.com.br/?lang=en" />
+    <link rel="alternate" hreflang="x-default" href="https://joshuamr.com.br/" />
+
     <meta property="og:type" content="profile" />
-    <meta property="og:title" content="Joshua Maia Rodrigues · Senior Full-Stack Developer" />
+    <meta property="og:site_name" content="Joshua Maia Rodrigues" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta property="og:url" content="https://joshuamr.com.br/" />
+    <meta property="og:title" content="Joshua Maia Rodrigues | Tech Lead | Arquiteto de Software | Java, Spring Boot e Angular" />
     <meta
       property="og:description"
-      content="Senior Full-Stack Developer — Angular, Java, Spring Boot."
+      content="Joshua Maia Rodrigues — Tech Lead, Arquiteto de Software e Desenvolvedor Full Stack Sênior com 16 anos de experiência em Java, Spring Boot, Angular, microsserviços e arquitetura de software."
     />
-    <meta property="og:image" content="assets/joshua.jpg" />
+    <meta property="og:image" content="https://joshuamr.com.br/assets/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Joshua Maia Rodrigues — Tech Lead, Arquiteto de Software e Desenvolvedor Full Stack Sênior" />
+    <meta property="profile:first_name" content="Joshua" />
+    <meta property="profile:last_name" content="Maia Rodrigues" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Joshua Maia Rodrigues | Tech Lead | Arquiteto de Software | Java, Spring Boot e Angular" />
+    <meta
+      name="twitter:description"
+      content="Joshua Maia Rodrigues — Tech Lead, Arquiteto de Software e Desenvolvedor Full Stack Sênior com 16 anos de experiência em Java, Spring Boot, Angular, microsserviços e arquitetura de software."
+    />
+    <meta name="twitter:image" content="https://joshuamr.com.br/assets/og-image.png" />
+    <meta name="twitter:image:alt" content="Joshua Maia Rodrigues — Tech Lead, Arquiteto de Software e Desenvolvedor Full Stack Sênior" />
+
     <link rel="icon" type="image/x-icon" href="favicon.ico" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap"
-    />
+    <link rel="preload" href="/assets/fonts/inter-400-800-latin.woff2" as="font" type="font/woff2" crossorigin />
     <script>
-      // Aplica o tema antes do Angular iniciar, evitando o "flash" de tema errado
+      // Aplica tema, idioma e preferências de acessibilidade antes do Angular iniciar,
+      // evitando "flash" de tema errado e mudanças de layout (CLS)
       (function () {
-        var theme;
-        try {
-          theme = localStorage.getItem('theme');
-        } catch (e) {}
+        var root = document.documentElement;
+        var store = function (key) {
+          try {
+            return localStorage.getItem(key);
+          } catch (e) {
+            return null;
+          }
+        };
+        var theme = store('theme');
         if (theme === 'day') theme = 'light';
         if (theme === 'night') theme = 'dark';
         if (theme !== 'light' && theme !== 'dark') {
           theme = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
         }
-        document.documentElement.setAttribute('data-bs-theme', theme);
-        document.documentElement.style.colorScheme = theme;
+        root.setAttribute('data-bs-theme', theme);
+        root.style.colorScheme = theme;
+
+        var lang = (new URLSearchParams(location.search).get('lang') || store('lang') || '').toLowerCase();
+        if (lang.indexOf('en') === 0) root.lang = 'en';
+
+        var prefs = {};
+        try {
+          prefs = JSON.parse(store('a11y-prefs') || '{}') || {};
+        } catch (e) {}
+        if (typeof prefs.textScale === 'number') {
+          root.style.setProperty('--a11y-text-scale', String(prefs.textScale));
+          if (prefs.textScale >= 1.3) root.classList.add('a11y-large-text');
+        }
+        var classes = {
+          lineHeight: 'a11y-line-height',
+          letterSpacing: 'a11y-letter-spacing',
+          wordSpacing: 'a11y-word-spacing',
+          readableFont: 'a11y-readable-font',
+          highlightLinks: 'a11y-highlight-links',
+          highlightHeadings: 'a11y-highlight-headings'
+        };
+        for (var key in classes) if (prefs[key] === true) root.classList.add(classes[key]);
+        var contrast = typeof prefs.highContrast === 'boolean' ? prefs.highContrast : matchMedia('(prefers-contrast: more)').matches;
+        if (contrast) root.setAttribute('data-contrast', 'high');
+        var reduce = typeof prefs.reduceMotion === 'boolean' ? prefs.reduceMotion : matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduce) root.classList.add('a11y-reduce-motion');
+        root.classList.add('a11y-ready');
       })();
     </script>
   </head>
   <body>
+    <noscript>
+      <style>
+        .reveal { opacity: 1 !important; transform: none !important; }
+      </style>
+    </noscript>
     <app-root></app-root>
   </body>
 </html>

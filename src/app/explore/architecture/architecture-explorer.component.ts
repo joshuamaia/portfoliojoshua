@@ -29,6 +29,8 @@ export type ExplorerView = 'explore' | 'compare';
   templateUrl: './architecture-explorer.component.html',
   styleUrl: './architecture-explorer.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  // Conteúdo técnico disponível apenas em inglês
+  host: { lang: 'en' },
 })
 export class ArchitectureExplorerComponent {
   private readonly route = inject(ActivatedRoute);

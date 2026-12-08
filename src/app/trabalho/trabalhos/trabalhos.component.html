@@ -1,12 +1,13 @@
+@let ui = i18n.ui().experience;
 <section class="container-x page">
   <app-page-header
-    eyebrow="Career"
-    title="Work Experience"
-    [subtitle]="profile.yearsOfExperience + '+ years building corporate systems across the public and private sectors.'"
+    [eyebrow]="ui.eyebrow"
+    [title]="ui.title"
+    [subtitle]="ui.subtitle(profile.yearsOfExperience)"
   ></app-page-header>
 
   <a class="link-btn explore-link" routerLink="/explore/timeline" appReveal>
-    <fa-icon [icon]="['fas', 'timeline']"></fa-icon> Explore the interactive career timeline
+    <fa-icon [icon]="['fas', 'timeline']"></fa-icon> {{ ui.timelineLink }}
     <fa-icon [icon]="['fas', 'arrow-right']"></fa-icon>
   </a>
 

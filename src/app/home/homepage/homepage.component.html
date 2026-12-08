@@ -1,114 +1,163 @@
-<section class="hero">
+@let ui = i18n.ui();
+<section class="hero" aria-labelledby="hero-title">
   <div class="hero-glow" aria-hidden="true"></div>
   <div class="container-x hero-inner">
     <div class="hero-avatar" appReveal>
-      <img [src]="profile.photo" [alt]="profile.name" width="176" height="176" />
+      <img [src]="profile.photo" [alt]="profile.name" width="176" height="176" fetchpriority="high" />
     </div>
 
     <div class="hero-text">
-      <span class="eyebrow" appReveal [revealDelay]="60">
-        <fa-icon [icon]="['fas', 'location-dot']"></fa-icon> {{ profile.location }}
-      </span>
-      <h1 class="hero-title" appReveal [revealDelay]="120">
-        Hi, I'm <span class="gradient-text">{{ profile.name }}</span>
+      <p class="eyebrow" appReveal [revealDelay]="60">
+        <fa-icon [icon]="['fas', 'location-dot']"></fa-icon> {{ i18n.t(profile.location) }}
+      </p>
+      <h1 id="hero-title" class="hero-title" appReveal [revealDelay]="120">
+        <span class="hero-hello">{{ ui.home.greeting }}</span>
+        <span class="gradient-text">{{ profile.name }}</span>
       </h1>
-      <p class="hero-role" appReveal [revealDelay]="180">{{ profile.headline }}</p>
-      <div class="hero-summary" appReveal [revealDelay]="240">
-        @for (paragraph of profile.summary; track paragraph) {
-          <p>{{ paragraph }}</p>
-        }
-      </div>
+      <p class="hero-role" appReveal [revealDelay]="160">{{ i18n.t(profile.title) }}</p>
+      <p class="hero-subtitle" appReveal [revealDelay]="200">{{ i18n.t(profile.subtitle) }}</p>
+      <ul class="hero-badges" appReveal [revealDelay]="240">
+        <li class="badge-x badge-years"><fa-icon [icon]="['fas', 'calendar']"></fa-icon> {{ ui.home.yearsBadge(profile.yearsOfExperience) }}</li>
+        <li class="badge-x badge-live"><fa-icon [icon]="['fas', 'globe']"></fa-icon> {{ i18n.t(profile.availability) }}</li>
+      </ul>
 
-      <div class="hero-cta" appReveal [revealDelay]="300">
+      <div class="hero-cta" appReveal [revealDelay]="280">
         <app-exibir-download-curriculo variant="button"></app-exibir-download-curriculo>
-        <a class="btn-x btn-ghost-x" routerLink="/trabalhos">
-          Work experience <fa-icon [icon]="['fas', 'arrow-right']"></fa-icon>
+        <a class="btn-x btn-ghost-x" routerLink="/" fragment="contato">
+          <fa-icon [icon]="['fas', 'envelope']"></fa-icon> {{ ui.home.contact }}
         </a>
-        <div class="social">
-          <a class="icon-btn" [href]="profile.links.linkedin" target="_blank" rel="noopener" aria-label="LinkedIn">
-            <fa-icon [icon]="['fab', 'linkedin']"></fa-icon>
-          </a>
-          <a class="icon-btn" [href]="profile.links.github" target="_blank" rel="noopener" aria-label="GitHub">
-            <fa-icon [icon]="['fab', 'github']"></fa-icon>
-          </a>
-        </div>
+        <ul class="social">
+          <li>
+            <a class="icon-btn" [href]="profile.links.linkedin" target="_blank" rel="noopener noreferrer" [attr.aria-label]="'LinkedIn (' + ui.common.openInNewTab + ')'">
+              <fa-icon [icon]="['fab', 'linkedin']"></fa-icon>
+            </a>
+          </li>
+          <li>
+            <a class="icon-btn" [href]="profile.links.github" target="_blank" rel="noopener noreferrer" [attr.aria-label]="'GitHub (' + ui.common.openInNewTab + ')'">
+              <fa-icon [icon]="['fab', 'github']"></fa-icon>
+            </a>
+          </li>
+        </ul>
       </div>
     </div>
   </div>
 </section>
 
-<section class="container-x section" aria-label="Highlights">
-  <div class="stats">
-    @for (stat of stats; track stat.label; let i = $index) {
-      <a class="stat" [routerLink]="stat.link" appReveal [revealDelay]="i * 70">
-        <span class="stat-value gradient-text">{{ stat.value }}</span>
-        <span class="stat-label">{{ stat.label }}</span>
-      </a>
+<section class="container-x section" [attr.aria-label]="ui.home.stats.years">
+  <ul class="stats">
+    @for (stat of stats(); track stat.link; let i = $index) {
+      <li>
+        <a class="stat" [routerLink]="stat.link" appReveal [revealDelay]="i * 70">
+          <span class="stat-value gradient-text">{{ stat.value }}</span>
+          <span class="stat-label">{{ stat.label }}</span>
+        </a>
+      </li>
+    }
+  </ul>
+</section>
+
+<section class="container-x section" aria-labelledby="about-title">
+  <div class="section-head" appReveal>
+    <h2 id="about-title" class="section-title">{{ ui.home.about }}</h2>
+  </div>
+  <div class="about-text" appReveal>
+    @for (paragraph of profile.summary; track $index) {
+      <p>{{ i18n.t(paragraph) }}</p>
     }
   </div>
 </section>
 
-<section class="container-x section">
+<section class="container-x section" aria-labelledby="skills-title">
   <div class="section-head" appReveal>
-    <span class="eyebrow">About me</span>
-    <h2 class="section-title">Skills &amp; technologies</h2>
-    <a class="link-btn explore-link" routerLink="/explore/skills">
-      <fa-icon [icon]="['fas', 'circle-nodes']"></fa-icon> Explore the interactive skills map
-      <fa-icon [icon]="['fas', 'arrow-right']"></fa-icon>
-    </a>
+    <p class="eyebrow">{{ ui.home.skillsEyebrow }}</p>
+    <h2 id="skills-title" class="section-title">{{ ui.home.skillsTitle }}</h2>
+    <p class="section-intro">{{ ui.home.skillsIntro }}</p>
+    <p class="section-intro">{{ i18n.t(modernVersions) }}</p>
   </div>
 
+  <ul class="evidence-legend" [attr.aria-label]="ui.evidence.legend">
+    @for (kind of evidenceKinds; track kind) {
+      <li><fa-icon [icon]="evidenceIcon[kind]"></fa-icon> {{ ui.evidence[kind] }}</li>
+    }
+  </ul>
+
   <div class="skills-grid">
-    @for (group of skillGroups; track group.title; let i = $index) {
-      <article class="card-x skill-card" appReveal [revealDelay]="(i % 3) * 70">
+    @for (group of groups; track group.id; let i = $index) {
+      <article class="card-x skill-card" appReveal [revealDelay]="(i % 3) * 70" [attr.aria-labelledby]="'skill-' + group.id">
         <header class="skill-head">
-          <span class="icon-badge"><fa-icon [icon]="group.icon"></fa-icon></span>
-          <h3 class="card-title">{{ group.title }}</h3>
+          <span class="icon-badge" aria-hidden="true"><fa-icon [icon]="group.icon"></fa-icon></span>
+          <h3 class="card-title" [id]="'skill-' + group.id">{{ i18n.t(group.title) }}</h3>
         </header>
-        @if (group.skills) {
-          <div class="chips">
-            @for (skill of group.skills; track skill) {
-              <span class="chip">{{ skill }}</span>
-            }
-          </div>
-        }
-        @for (sub of group.subgroups; track sub.label) {
-          <div class="skill-sub">
-            <h4 class="skill-sub-label">{{ sub.label }}</h4>
-            @if (sub.skills) {
-              <div class="chips">
-                @for (skill of sub.skills; track skill) {
-                  <span class="chip">{{ skill }}</span>
-                }
-              </div>
-            }
-            @if (sub.description) {
-              <p class="skill-note">{{ sub.description }}</p>
-            }
-          </div>
-        }
-        @if (group.note) {
-          <p class="skill-note">{{ group.note }}</p>
-        }
+        <ul class="chips">
+          @for (entry of group.items; track $index) {
+            <li class="chip" [attr.data-evidence]="entry.evidence[0]">
+              <fa-icon class="chip-evidence" [icon]="evidenceIcon[entry.evidence[0]]"></fa-icon>
+              {{ i18n.t(entry.item.name) }}
+              <span class="visually-hidden">({{ evidenceLabel(entry.evidence) }})</span>
+            </li>
+          }
+        </ul>
       </article>
     }
   </div>
+  <a class="link-btn explore-link-inline" routerLink="/explore/skills">
+    <fa-icon [icon]="['fas', 'circle-nodes']"></fa-icon> {{ ui.home.exploreSkills }}
+    <fa-icon [icon]="['fas', 'arrow-right']"></fa-icon>
+  </a>
+</section>
 
+<section class="container-x section" aria-labelledby="featured-projects-title">
+  <div class="section-head" appReveal>
+    <p class="eyebrow">{{ ui.home.projectsEyebrow }}</p>
+    <h2 id="featured-projects-title" class="section-title">{{ ui.home.projectsTitle }}</h2>
+  </div>
+  <div class="project-grid">
+    @for (project of featuredProjects; track project.id) {
+      <app-project-card [project]="project" [compact]="true" appReveal></app-project-card>
+    }
+  </div>
+  <a class="btn-x btn-ghost-x section-cta" routerLink="/projetos">
+    {{ ui.home.allProjects }} <fa-icon [icon]="['fas', 'arrow-right']"></fa-icon>
+  </a>
+</section>
+
+<section class="container-x section" aria-labelledby="languages-title">
+  <div class="section-head" appReveal>
+    <h2 id="languages-title" class="section-title">{{ ui.home.languagesTitle }}</h2>
+  </div>
   <ul class="info-list" appReveal>
+    @for (language of profile.languages; track language.name.pt) {
+      <li>
+        <span class="icon-badge" aria-hidden="true"><fa-icon [icon]="['fas', 'language']"></fa-icon></span>
+        <span><strong>{{ i18n.t(language.name) }}</strong>{{ i18n.t(language.level) }}</span>
+      </li>
+    }
     <li>
-      <span class="icon-badge"><fa-icon [icon]="['fas', 'location-dot']"></fa-icon></span>
-      <span><strong>Location</strong>{{ profile.location }}</span>
-    </li>
-    <li>
-      <span class="icon-badge"><fa-icon [icon]="['fas', 'language']"></fa-icon></span>
-      <span><strong>Languages</strong>{{ profile.languages }}</span>
-    </li>
-    <li>
-      <span class="icon-badge"><fa-icon [icon]="['fas', 'globe']"></fa-icon></span>
-      <span>
-        <strong>Portfolio</strong>
-        <a [href]="profile.links.website" target="_blank" rel="noopener">joshuamr.com.br</a>
-      </span>
+      <span class="icon-badge" aria-hidden="true"><fa-icon [icon]="['fas', 'location-dot']"></fa-icon></span>
+      <span><strong>{{ ui.home.location }}</strong>{{ i18n.t(profile.location) }}</span>
     </li>
   </ul>
+</section>
+
+<section id="contato" class="container-x section contact" aria-labelledby="contact-title">
+  <div class="card-x contact-card" appReveal>
+    <div>
+      <p class="eyebrow">{{ ui.home.contactEyebrow }}</p>
+      <h2 id="contact-title" class="section-title">{{ ui.home.contactTitle }}</h2>
+      <p class="section-intro">{{ ui.home.contactText }}</p>
+    </div>
+    <div class="contact-actions">
+      <a class="btn-x btn-primary-x" [href]="profile.links.linkedin" target="_blank" rel="noopener noreferrer">
+        <fa-icon [icon]="['fab', 'linkedin']"></fa-icon> {{ ui.home.contactLinkedin }}
+        <span class="visually-hidden">({{ ui.common.openInNewTab }})</span>
+      </a>
+      <a class="btn-x btn-ghost-x" [href]="profile.links.github" target="_blank" rel="noopener noreferrer">
+        <fa-icon [icon]="['fab', 'github']"></fa-icon> {{ ui.home.contactGithub }}
+        <span class="visually-hidden">({{ ui.common.openInNewTab }})</span>
+      </a>
+      <a class="btn-x btn-ghost-x" [href]="profile.links.website">
+        <fa-icon [icon]="['fas', 'globe']"></fa-icon> joshuamr.com.br
+      </a>
+    </div>
+  </div>
 </section>

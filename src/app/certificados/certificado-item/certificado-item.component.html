@@ -1,10 +1,10 @@
-<section class="cert-group">
+<section class="cert-group" [attr.aria-label]="titulo">
   <header class="cert-group-head">
-    <span class="icon-badge"><fa-icon [icon]="icon"></fa-icon></span>
+    <span class="icon-badge" aria-hidden="true"><fa-icon [icon]="icon"></fa-icon></span>
     <h2 class="section-title-sm">{{ titulo }}</h2>
-    <span class="count">{{ total }}</span>
+    <span class="count" aria-hidden="true">{{ total }}</span>
   </header>
-  <div class="cert-grid">
+  <ul class="cert-grid">
     <ng-content></ng-content>
-  </div>
+  </ul>
 </section>

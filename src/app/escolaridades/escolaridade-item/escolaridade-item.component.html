@@ -1,22 +1,25 @@
-<article class="card-x edu-card" [class.is-featured]="item.featured">
-  <span class="icon-badge"><fa-icon [icon]="['fas', 'graduation-cap']"></fa-icon></span>
+@let ui = i18n.ui().education;
+<article class="card-x edu-card" [class.is-featured]="highlighted">
+  <span class="icon-badge" aria-hidden="true"><fa-icon [icon]="['fas', 'graduation-cap']"></fa-icon></span>
   <div class="edu-body">
     <div class="edu-top">
-      <h3 class="card-title">{{ item.title }}</h3>
+      <h3 class="card-title">{{ i18n.t(item.title) }}</h3>
       @if (item.inProgress) {
-        <span class="badge-x badge-progress">In progress</span>
+        <span class="badge-x badge-progress">{{ ui.inProgress }}</span>
       }
     </div>
-    @if (item.institution) {
-      <p class="edu-inst">{{ item.institution }}</p>
+    @if (item.institution || item.year) {
+      <p class="edu-inst">
+        {{ meta }}
+      </p>
     }
     @if (item.description) {
-      <p class="text-soft">{{ item.description }}</p>
+      <p class="text-soft">{{ i18n.t(item.description) }}</p>
     }
-    @if (item.bullets) {
-      <ul class="bullets">
-        @for (bullet of item.bullets; track bullet) {
-          <li>{{ bullet }}</li>
+    @if (areas.length) {
+      <ul class="chips edu-areas">
+        @for (area of areas; track area) {
+          <li class="chip">{{ ui.areas[area] }}</li>
         }
       </ul>
     }

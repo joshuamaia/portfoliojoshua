@@ -1,0 +1,40 @@
+# Joshua Maia Rodrigues
+
+> Software Architect, Tech Lead and Senior Full Stack Developer with 16 years of experience in software engineering, working on the development, architecture, integration and evolution of highly complex corporate systems.
+
+Tech Lead | Software Architect | Senior Full Stack Developer. Java | Spring Boot | Angular | Microservices | Software Architecture | Event-Driven Architecture. Available for 100% remote opportunities. Based in Brasília – DF, Brazil.
+
+This file follows the experimental llms.txt convention. It summarizes public professional information that is also available on the site.
+
+## Pages
+
+- [Home](https://joshuamr.com.br/): summary, technical skills, featured projects, languages and contact
+- [Work experience](https://joshuamr.com.br/trabalhos/): companies, roles, periods and responsibilities
+- [Personal projects](https://joshuamr.com.br/projetos/): public repositories and proofs of concept
+- [Education](https://joshuamr.com.br/escolaridades/) and [courses](https://joshuamr.com.br/escolaridades/extra/)
+- [Certifications](https://joshuamr.com.br/certificados/)
+- [Accessibility statement](https://joshuamr.com.br/acessibilidade/)
+- English version of any page: add `?lang=en` to the URL
+
+## Resume (PDF)
+
+- [Resume — English](https://joshuamr.com.br/assets/cv/Joshua_Maia_Rodrigues_CV_EN.pdf) · [ATS version](https://joshuamr.com.br/assets/cv/Joshua_Maia_Rodrigues_CV_ATS_EN.pdf)
+- [Currículo — Português](https://joshuamr.com.br/assets/cv/Joshua_Maia_Rodrigues_CV_PT-BR.pdf) · [Versão ATS](https://joshuamr.com.br/assets/cv/Joshua_Maia_Rodrigues_CV_ATS_PT-BR.pdf)
+
+## Personal projects
+
+- [OrderFlow](https://github.com/joshuamaia/orderflow): Real-time simulation and monitoring of asynchronous order processing with an event-driven architecture.
+- [RiskFlow](https://github.com/joshuamaia/riskflow): Real-time transaction risk analysis with a distributed, event-driven architecture that integrates services written in four languages.
+- [FlowableLab](https://github.com/joshuamaia/flowablelab): Low-code BPMN 2.0 process platform, executed by Flowable Open Source embedded in Spring Boot.
+- [ImpactFlow](https://github.com/joshuamaia/impactflow): Static analysis of Java source code to identify the impact of a change before touching the code.
+- [RaceLab](https://github.com/joshuamaia/racelab): Laboratory to run, observe and fix real concurrency, transaction isolation and data consistency problems.
+- [FilePulse](https://github.com/joshuamaia/filefulse): Asynchronous file upload and processing with real-time tracking over Server-Sent Events.
+- [ConfigDiff](https://github.com/joshuamaia/configdiff): Semantic comparison of configuration files across environments, with risk detection.
+- [AccessFlow](https://github.com/joshuamaia/accessflow): Full stack authentication, authorization and RBAC lab with Angular, Spring Security and Keycloak.
+- [TraceFlow](https://github.com/joshuamaia/traceflow): Import, analysis and visualization of logs from monolithic and distributed Java applications.
+- [ProposalFlow](https://github.com/joshuamaia/proposalflow): Process orchestration lab with Flowable Open Source: BPMN, DMN rules, SLA, external workers and monitoring.
+
+## Contact
+
+- [LinkedIn](https://www.linkedin.com/in/joshuamaia/)
+- [GitHub](https://github.com/joshuamaia)

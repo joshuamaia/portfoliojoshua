@@ -1,17 +1,19 @@
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { registerIcons } from '../../testing/test-icons';
+import { clearStoredPreferences, registerIcons, useLang } from '../../testing/test-icons';
 import { SkillsMapComponent } from './skills-map.component';
 
 describe('SkillsMapComponent', () => {
   let harness: RouterTestingHarness;
 
   beforeEach(async () => {
+    clearStoredPreferences();
     TestBed.configureTestingModule({
       providers: [provideRouter([{ path: 'skills', component: SkillsMapComponent }])],
     });
     registerIcons();
+    useLang('en');
     harness = await RouterTestingHarness.create();
   });
 

@@ -9,6 +9,7 @@ import { challenges } from '../../data/challenges';
   templateUrl: './challenge-list.component.html',
   styleUrl: './challenge-list.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { lang: 'en' },
 })
 export class ChallengeListComponent {
   readonly categories = ['All', ...new Set(challenges.map((challenge) => challenge.category))];

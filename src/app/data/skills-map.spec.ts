@@ -1,18 +1,14 @@
 import { Experience, experiences } from './experience';
-import { skillGroups } from './profile';
+import { projects } from './projects';
 import { certificatesFor, experiencesFor, findSkillCategory, radialPosition, skillCategories } from './skills-map';
+import { allSkillNames, normalizeTech } from './skills';
 
 /** Todos os nomes de tecnologias que o portfólio já declara */
 function knownNames(): Set<string> {
   const names = new Set<string>();
-  for (const group of skillGroups) {
-    group.skills?.forEach((skill) => names.add(skill));
-    for (const sub of group.subgroups ?? []) {
-      sub.skills?.forEach((skill) => names.add(skill));
-      if (sub.description) names.add(sub.label);
-    }
-  }
-  experiences.forEach((job) => job.technologies.forEach((tech) => names.add(tech)));
+  [...allSkillNames('en'), ...allSkillNames('pt')].forEach((n) => names.add(normalizeTech(n)));
+  experiences.forEach((job) => job.technologies.forEach((t) => names.add(normalizeTech(t))));
+  projects.forEach((p) => p.technologies.forEach((t) => names.add(normalizeTech(t))));
   return names;
 }
 
@@ -20,12 +16,12 @@ const job = (technologies: string[], activities: string[] = []): Experience => (
   company: 'Test',
   start: '2020-01',
   technologies,
-  activities,
+  activities: activities.map((a) => ({ pt: a, en: a })),
 });
 
 describe('skills map data', () => {
   it('covers the eight requested categories', () => {
-    expect(skillCategories.map((c) => c.name)).toEqual([
+    expect(skillCategories.map((c) => c.name.en)).toEqual([
       'Backend Development',
       'Frontend Development',
       'Software Architecture',
@@ -41,8 +37,16 @@ describe('skills map data', () => {
     const known = knownNames();
     for (const category of skillCategories) {
       for (const tech of category.technologies) {
-        expect(known.has(tech)).withContext(`${category.id}: ${tech}`).toBeTrue();
+        expect(known.has(normalizeTech(tech))).withContext(`${category.id}: ${tech}`).toBeTrue();
       }
+    }
+  });
+
+  it('has texts in both languages', () => {
+    for (const category of skillCategories) {
+      expect(category.name.pt && category.name.en).withContext(category.id).toBeTruthy();
+      expect(category.experience.pt && category.experience.en).withContext(category.id).toBeTruthy();
+      category.applications.forEach((a) => expect(a.pt && a.en).toBeTruthy());
     }
   });
 

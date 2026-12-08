@@ -1,7 +1,7 @@
 import { Routes } from '@angular/router';
-import { profile } from '../data/profile';
 import { ExploreShellComponent } from './explore-shell/explore-shell.component';
 
+/** Títulos por página (o SeoService compõe "<título> · Joshua Maia Rodrigues") */
 export const EXPLORE_ROUTES: Routes = [
   {
     path: '',
@@ -10,40 +10,34 @@ export const EXPLORE_ROUTES: Routes = [
       { path: '', pathMatch: 'full', redirectTo: 'architecture' },
       {
         path: 'architecture',
-        title: `Architecture Explorer · ${profile.name}`,
+        data: { seoTitle: { pt: 'Architecture Explorer', en: 'Architecture Explorer' } },
         loadComponent: () =>
-          import('./architecture/architecture-explorer.component').then(
-            (m) => m.ArchitectureExplorerComponent,
-          ),
+          import('./architecture/architecture-explorer.component').then((m) => m.ArchitectureExplorerComponent),
       },
       {
         path: 'challenges',
-        title: `Engineering Challenges · ${profile.name}`,
-        loadComponent: () =>
-          import('./challenges/challenge-list.component').then((m) => m.ChallengeListComponent),
+        data: { seoTitle: { pt: 'Engineering Challenges', en: 'Engineering Challenges' } },
+        loadComponent: () => import('./challenges/challenge-list.component').then((m) => m.ChallengeListComponent),
       },
       {
         path: 'challenges/:id',
-        title: `Engineering Challenges · ${profile.name}`,
-        loadComponent: () =>
-          import('./challenges/challenge-detail.component').then((m) => m.ChallengeDetailComponent),
+        data: { seoTitle: { pt: 'Engineering Challenges', en: 'Engineering Challenges' } },
+        loadComponent: () => import('./challenges/challenge-detail.component').then((m) => m.ChallengeDetailComponent),
       },
       {
         path: 'skills',
-        title: `Interactive Skills Map · ${profile.name}`,
+        data: { seoTitle: { pt: 'Mapa de competências', en: 'Interactive Skills Map' } },
         loadComponent: () => import('./skills/skills-map.component').then((m) => m.SkillsMapComponent),
       },
       {
         path: 'timeline',
-        title: `Career Timeline · ${profile.name}`,
-        loadComponent: () =>
-          import('./timeline/career-timeline.component').then((m) => m.CareerTimelineComponent),
+        data: { seoTitle: { pt: 'Linha do tempo profissional', en: 'Career Timeline' } },
+        loadComponent: () => import('./timeline/career-timeline.component').then((m) => m.CareerTimelineComponent),
       },
       {
         path: 'resume',
-        title: `Tailored Resume · ${profile.name}`,
-        loadComponent: () =>
-          import('./resume/tailored-resume.component').then((m) => m.TailoredResumeComponent),
+        data: { seoTitle: { pt: 'Currículo direcionado', en: 'Tailored Resume' } },
+        loadComponent: () => import('./resume/tailored-resume.component').then((m) => m.TailoredResumeComponent),
       },
     ],
   },

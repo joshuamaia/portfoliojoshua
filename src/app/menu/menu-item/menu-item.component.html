@@ -1,13 +1,11 @@
-<li class="nav-item-x">
-  <a
-    class="nav-link-x"
-    [routerLink]="menuItem.routerLink"
-    routerLinkActive="active"
-    ariaCurrentWhenActive="page"
-    [routerLinkActiveOptions]="{ exact: menuItem.exact ?? true }"
-    (click)="navigate.emit()"
-  >
-    <fa-icon [icon]="menuItem.icon"></fa-icon>
-    <span>{{ menuItem.title }}</span>
-  </a>
-</li>
+<a
+  class="nav-link-x"
+  [routerLink]="menuItem.routerLink"
+  routerLinkActive="active"
+  ariaCurrentWhenActive="page"
+  [routerLinkActiveOptions]="{ exact: menuItem.exact ?? true }"
+  (click)="navigate.emit()"
+>
+  <fa-icon [icon]="menuItem.icon"></fa-icon>
+  <span>{{ i18n.ui().nav[menuItem.key] }}</span>
+</a>

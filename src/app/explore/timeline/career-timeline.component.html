@@ -1,16 +1,17 @@
+@let ui = i18n.ui().timeline;
 <section aria-labelledby="tl-title">
   <header class="tl-head">
-    <h2 id="tl-title" class="section-title">Career Timeline</h2>
-    <p class="tl-sub">My professional journey through software engineering, technologies, and enterprise solutions.</p>
+    <h2 id="tl-title" class="section-title">{{ ui.title }}</h2>
+    <p class="tl-sub">{{ ui.subtitle }}</p>
   </header>
 
   <dl class="tl-stats">
-    <div><dt>Years of experience</dt><dd>{{ years }}+</dd></div>
-    <div><dt>Companies</dt><dd>{{ stats.companies }}</dd></div>
-    <div><dt>Technologies used</dt><dd>{{ stats.technologies }}</dd></div>
+    <div><dt>{{ ui.statYears }}</dt><dd>{{ years }}+</dd></div>
+    <div><dt>{{ ui.statCompanies }}</dt><dd>{{ stats.companies }}</dd></div>
+    <div><dt>{{ ui.statTechnologies }}</dt><dd>{{ stats.technologies }}</dd></div>
   </dl>
 
-  <div class="card-x tl-chart" role="group" aria-label="Timeline overview. Select a period to open its details.">
+  <div class="card-x tl-chart" role="group" [attr.aria-label]="ui.chartLabel">
     <div class="tl-axis" aria-hidden="true">
       @for (tick of ticks; track tick.year) {
         <span class="tl-tick" [style.left.%]="tick.left">{{ tick.year }}</span>
@@ -29,8 +30,8 @@
             [class.is-current]="!entry.job.end"
             [style.left.%]="entry.bar.left"
             [style.width.%]="entry.bar.width"
-            [attr.aria-label]="entry.job.company + ', ' + entry.period + ', ' + entry.duration"
-            [title]="entry.period + ' · ' + entry.duration"
+            [attr.aria-label]="entry.job.company + ', ' + period(entry.job) + ', ' + duration(entry.job)"
+            [title]="period(entry.job) + ' · ' + duration(entry.job)"
             (click)="focusEntry(entry.key)"
           ></button>
         </div>
@@ -39,10 +40,10 @@
   </div>
 
   <div class="tl-filter">
-    <h3 class="label" id="tl-filter-title">Filter by technology</h3>
+    <h3 class="label" id="tl-filter-title">{{ ui.filter }}</h3>
     <div class="tl-filter-chips" role="group" aria-labelledby="tl-filter-title">
       <button type="button" class="tl-chip" [class.active]="!filter()" [attr.aria-pressed]="!filter()" (click)="setFilter(null)">
-        All
+        {{ ui.all }}
       </button>
       @for (tech of visibleTechnologies(); track tech.name) {
         <button
@@ -56,12 +57,12 @@
         </button>
       }
       <button type="button" class="link-btn" (click)="showAllTechnologies.set(!showAllTechnologies())">
-        {{ showAllTechnologies() ? 'Show fewer' : 'Show all ' + technologies.length }}
+        {{ showAllTechnologies() ? ui.showFewer : ui.showAll(technologies.length) }}
       </button>
     </div>
     <p class="tl-result" aria-live="polite">
       @if (filter(); as tech) {
-        {{ visibleEntries().length }} of {{ entries.length }} experiences use <strong>{{ tech }}</strong>.
+        {{ ui.result(visibleEntries().length, entries.length, tech) }}
       }
     </p>
   </div>
@@ -82,18 +83,18 @@
             <span class="tl-id">
               <strong class="tl-company">{{ entry.job.company }}</strong>
               @if (entry.job.role) {
-                <span class="tl-role">{{ entry.job.role }}</span>
+                <span class="tl-role">{{ i18n.t(entry.job.role) }}</span>
               }
               @if (entry.job.client) {
-                <span class="tl-client"><fa-icon [icon]="['fas', 'building']"></fa-icon> Client: {{ entry.job.client }}</span>
+                <span class="tl-client"><fa-icon [icon]="['fas', 'building']"></fa-icon> {{ i18n.t(entry.job.client) }}</span>
               }
             </span>
             <span class="tl-meta">
               @if (!entry.job.end) {
-                <span class="badge-x badge-live"><span class="pulse"></span> Current</span>
+                <span class="badge-x badge-live"><span class="pulse" aria-hidden="true"></span> {{ i18n.ui().common.current }}</span>
               }
-              <span class="tl-period"><fa-icon [icon]="['fas', 'calendar']"></fa-icon> {{ entry.period }}</span>
-              <span class="tl-duration">{{ entry.duration }}</span>
+              <span class="tl-period"><fa-icon [icon]="['fas', 'calendar']"></fa-icon> {{ period(entry.job) }}</span>
+              <span class="tl-duration">{{ duration(entry.job) }}</span>
             </span>
             <fa-icon class="tl-chevron" [class.rotated]="open" [icon]="['fas', 'chevron-down']"></fa-icon>
           </button>
@@ -106,17 +107,17 @@
 
           @if (open) {
             <div class="tl-body" [id]="'tl-body-' + entry.key">
-              <h4 class="label">Responsibilities</h4>
+              <h4 class="label">{{ ui.responsibilities }}</h4>
               <ul class="bullets tl-bullets">
-                @for (activity of entry.job.activities; track activity) {
-                  <li>{{ activity }}</li>
+                @for (activity of entry.job.activities; track $index) {
+                  <li>{{ i18n.t(activity) }}</li>
                 }
               </ul>
               @if (entry.job.highlights?.length) {
-                <h4 class="label">Professional highlights</h4>
+                <h4 class="label">{{ ui.highlights }}</h4>
                 <ul class="bullets tl-bullets">
-                  @for (item of entry.job.highlights; track item) {
-                    <li>{{ item }}</li>
+                  @for (item of entry.job.highlights; track $index) {
+                    <li>{{ i18n.t(item) }}</li>
                   }
                 </ul>
               }
@@ -129,7 +130,6 @@
 
   <p class="tl-note">
     <fa-icon [icon]="['fas', 'circle-info']"></fa-icon>
-    Built from the same data as the
-    <a routerLink="/trabalhos">Work Experience</a> page.
+    {{ ui.note }} <a routerLink="/trabalhos">{{ ui.notePage }}</a>.
   </p>
 </section>

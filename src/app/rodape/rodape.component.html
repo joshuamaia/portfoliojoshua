@@ -1,23 +1,26 @@
+@let ui = i18n.ui();
 <footer class="site-footer">
   <div class="container-x footer-inner">
     <div class="footer-brand">
       <span class="footer-name">{{ profile.name }}</span>
-      <span class="text-soft">{{ profile.role }}</span>
+      <span class="text-soft">{{ i18n.t(profile.shortTitle) }}</span>
     </div>
-    <div class="social">
-      <a class="icon-btn" [href]="profile.links.linkedin" target="_blank" rel="noopener" aria-label="LinkedIn">
-        <fa-icon [icon]="['fab', 'linkedin']"></fa-icon>
-      </a>
-      <a class="icon-btn" [href]="profile.links.github" target="_blank" rel="noopener" aria-label="GitHub">
-        <fa-icon [icon]="['fab', 'github']"></fa-icon>
-      </a>
-      <a class="icon-btn" [href]="profile.links.website" target="_blank" rel="noopener" aria-label="Website">
-        <fa-icon [icon]="['fas', 'globe']"></fa-icon>
-      </a>
-    </div>
+    <ul class="social" [attr.aria-label]="ui.footer.contact">
+      <li>
+        <a class="icon-btn" [href]="profile.links.linkedin" target="_blank" rel="noopener noreferrer" [attr.aria-label]="'LinkedIn (' + ui.common.openInNewTab + ')'">
+          <fa-icon [icon]="['fab', 'linkedin']"></fa-icon>
+        </a>
+      </li>
+      <li>
+        <a class="icon-btn" [href]="profile.links.github" target="_blank" rel="noopener noreferrer" [attr.aria-label]="'GitHub (' + ui.common.openInNewTab + ')'">
+          <fa-icon [icon]="['fab', 'github']"></fa-icon>
+        </a>
+      </li>
+    </ul>
   </div>
   <div class="container-x footer-bottom">
-    <span>© {{ year }} {{ profile.name }}</span>
-    <span>Built with Angular</span>
+    <span>© {{ year }} {{ profile.name }}. {{ ui.footer.rights }}</span>
+    <a routerLink="/acessibilidade">{{ ui.footer.accessibility }}</a>
+    <span>{{ ui.footer.builtWith }}</span>
   </div>
 </footer>
