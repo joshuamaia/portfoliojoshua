@@ -3,7 +3,7 @@ import { UiStrings } from '../../i18n/ui-strings';
 
 export interface MenuItem {
   /** Chave do texto em UiStrings['nav'] */
-  key: keyof Pick<UiStrings['nav'], 'home' | 'experience' | 'projects' | 'education' | 'certificates' | 'explore'>;
+  key: keyof Pick<UiStrings['nav'], 'home' | 'experience' | 'projects' | 'education' | 'certificates' | 'explore' | 'playground'>;
   icon: [IconPrefix, IconName];
   routerLink: string;
   /** false mantém o item ativo também nas rotas filhas (padrão: true) */

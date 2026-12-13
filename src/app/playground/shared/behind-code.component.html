@@ -1,0 +1,89 @@
+@let pg = this.pg();
+@let b = behind();
+<details class="pg-details bc">
+  <summary>{{ pg.behind.title }}</summary>
+  <div class="pg-details-body bc-body">
+    <section>
+      <h2 class="bc-title">{{ pg.behind.objective }}</h2>
+      <p>{{ i18n.t(b.objective) }}</p>
+    </section>
+
+    <section>
+      <h2 class="bc-title">{{ pg.behind.technologies }}</h2>
+      <ul class="chips bc-list-reset">
+        @for (tech of b.technologies; track tech) {
+          <li class="chip">{{ tech }}</li>
+        }
+      </ul>
+    </section>
+
+    <div class="bc-grid">
+      <section>
+        <h2 class="bc-title">{{ pg.behind.algorithms }}</h2>
+        <ul class="bullets">
+          @for (item of b.algorithms; track $index) {
+            <li>{{ i18n.t(item) }}</li>
+          }
+        </ul>
+      </section>
+      <section>
+        <h2 class="bc-title">{{ pg.behind.dataStructures }}</h2>
+        <ul class="bullets">
+          @for (item of b.dataStructures; track $index) {
+            <li>{{ i18n.t(item) }}</li>
+          }
+        </ul>
+      </section>
+    </div>
+
+    <section>
+      <h2 class="bc-title">{{ pg.behind.challenges }}</h2>
+      <ul class="bullets">
+        @for (item of b.challenges; track $index) {
+          <li>{{ i18n.t(item) }}</li>
+        }
+      </ul>
+    </section>
+
+    <section>
+      <h2 class="bc-title">{{ pg.behind.architecture }}</h2>
+      <p>{{ i18n.t(b.architecture) }}</p>
+    </section>
+
+    @if (b.complexity.length) {
+      <section>
+        <h2 class="bc-title">{{ pg.behind.complexity }}</h2>
+        <table class="bc-table">
+          <thead>
+            <tr>
+              <th scope="col">{{ pg.behind.operation }}</th>
+              <th scope="col">{{ pg.behind.cost }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of b.complexity; track $index) {
+              <tr>
+                <td>{{ i18n.t(row.operation) }}</td>
+                <td><code>{{ row.cost }}</code></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </section>
+    }
+
+    <section>
+      <h2 class="bc-title">{{ pg.behind.code }}</h2>
+      <p class="pg-hint">{{ pg.behind.codeNote }}</p>
+      @for (snippet of code(); track snippet.id) {
+        <figure class="bc-code">
+          <figcaption>
+            <strong>{{ i18n.t(snippet.title) }}</strong>
+            <span class="bc-file">{{ pg.behind.source }}: {{ snippet.file }}</span>
+          </figcaption>
+          <pre tabindex="0"><code>@for (token of snippet.tokens; track $index) {<span [class]="'tk-' + token.kind">{{ token.text }}</span>}</code></pre>
+        </figure>
+      }
+    </section>
+  </div>
+</details>

@@ -1,0 +1,53 @@
+@let t = this.t();
+@let pg = this.pg();
+<app-game-page game="tic-tac-toe" [content]="content" [snippets]="snippets">
+  <div class="pg-layout">
+    <div class="pg-stage">
+      <p class="pg-status" role="status">{{ status() }}</p>
+      <div class="ttt-board" role="group" [attr.aria-label]="t.board" (keydown)="onKeydown($event)" [attr.aria-busy]="thinking()">
+        @for (cell of state().board; track $index) {
+          <button
+            #cell
+            type="button"
+            class="ttt-cell"
+            [class.is-win]="winCells().has($index)"
+            [class.is-x]="cell === 'X'"
+            [class.is-o]="cell === 'O'"
+            [attr.tabindex]="focusIndex() === $index ? 0 : -1"
+            [attr.aria-disabled]="!canPlay($index)"
+            [attr.aria-label]="cellLabel($index)"
+            (focus)="focusIndex.set($index)"
+            (click)="onCell($index)"
+          >
+            @if (cell === 'X') {
+              <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M10 10l20 20M30 10L10 30" /></svg>
+            } @else if (cell === 'O') {
+              <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="11" /></svg>
+            }
+          </button>
+        }
+      </div>
+    </div>
+
+    <aside class="pg-panel" [attr.aria-label]="pg.controlsLabel">
+      <app-option-picker [label]="t.mode" [options]="modeOptions()" [value]="mode()" (valueChange)="setMode($event)"></app-option-picker>
+      @if (mode() === 'cpu') {
+        <app-option-picker [label]="pg.difficulty" [options]="levelOptions()" [value]="level()" (valueChange)="setLevel($event)"></app-option-picker>
+      }
+      <app-game-stats [items]="scoreItems()"></app-game-stats>
+      <div class="pg-toolbar">
+        <button type="button" class="btn-x btn-primary-x" (click)="restart(true)">{{ pg.restart }}</button>
+        <button type="button" class="btn-x btn-ghost-x" (click)="resetScore()">{{ t.resetScore }}</button>
+      </div>
+    </aside>
+  </div>
+
+  <app-result-dialog
+    [open]="!!result()"
+    [kind]="result()?.kind ?? 'draw'"
+    [heading]="result()?.heading ?? ''"
+    [message]="result()?.message ?? ''"
+    (playAgain)="restart(true)"
+    (closed)="finished.set(null)"
+  ></app-result-dialog>
+</app-game-page>

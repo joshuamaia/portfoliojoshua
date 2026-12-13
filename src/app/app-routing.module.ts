@@ -44,6 +44,11 @@ const routes: Routes = [
     data: { seo: 'explore' },
     loadChildren: () => import('./explore/explore.routes').then((m) => m.EXPLORE_ROUTES),
   },
+  {
+    path: 'playground',
+    data: { seo: 'playground' },
+    loadChildren: () => import('./playground/playground.routes').then((m) => m.PLAYGROUND_ROUTES),
+  },
   { path: '**', redirectTo: '' },
 ];
 

@@ -1,0 +1,40 @@
+@let pg = this.pg();
+<section class="container-x page">
+  <app-page-header [eyebrow]="pg.eyebrow" [title]="pg.title" [subtitle]="pg.subtitle"></app-page-header>
+
+  <div class="ph-intro">
+    <p>{{ pg.intro }}</p>
+    <p class="pg-note">{{ pg.localOnly }}</p>
+  </div>
+
+  <ul class="ph-grid">
+    @for (card of cards(); track card.game.id; let i = $index) {
+      @let game = card.game;
+      @let name = i18n.t(game.name);
+      <li class="card-x ph-card" [style.--delay]="i * 40 + 'ms'">
+        <div class="ph-top">
+          <app-game-icon [game]="game.id"></app-game-icon>
+          <span [class]="'badge-x ph-level ph-' + game.complexity">
+            <span class="visually-hidden">{{ pg.complexityLabel }}: </span>{{ pg.complexity[game.complexity] }}
+          </span>
+        </div>
+        <h2 class="card-title ph-title">{{ name }}</h2>
+        <p class="ph-desc">{{ i18n.t(game.description) }}</p>
+        <p class="visually-hidden">{{ pg.highlightsLabel }}:</p>
+        <ul class="chips ph-chips">
+          @for (item of game.highlights; track $index) {
+            <li class="chip">{{ i18n.t(item) }}</li>
+          }
+        </ul>
+        <p class="ph-record">
+          <span class="ph-record-label">{{ pg.recordsLabel }}</span>
+          <span>{{ card.record }}</span>
+        </p>
+        <a class="btn-x btn-primary-x ph-play" [routerLink]="['/playground', game.id]" [attr.aria-label]="pg.playGame(name)">
+          <fa-icon [icon]="faPlay"></fa-icon>
+          {{ pg.play }}
+        </a>
+      </li>
+    }
+  </ul>
+</section>

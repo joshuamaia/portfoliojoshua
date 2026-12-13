@@ -1,0 +1,92 @@
+.mem-board {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
+  gap: 10px;
+  width: min(100%, calc(var(--cols, 4) * 104px));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mem-card {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  padding: 0;
+  border: 0;
+  background: none;
+  perspective: 600px;
+  cursor: pointer;
+  border-radius: 14px;
+}
+
+.mem-card[aria-disabled='true'] {
+  cursor: default;
+}
+
+.mem-card:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.mem-inner {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.45s var(--ease);
+}
+
+.is-up .mem-inner {
+  transform: rotateY(180deg);
+}
+
+.mem-face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  border: 1px solid var(--border-strong);
+  backface-visibility: hidden;
+  font-size: clamp(1.1rem, 4vw, 1.9rem);
+  box-shadow: var(--shadow-sm);
+}
+
+.mem-back {
+  background: var(--gradient);
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.mem-card:not([aria-disabled='true']):hover .mem-back {
+  filter: brightness(1.08);
+}
+
+.mem-front {
+  background: #fff;
+  transform: rotateY(180deg);
+}
+
+.is-matched .mem-front {
+  border-color: var(--success);
+  box-shadow: 0 0 0 2px var(--success-soft);
+  opacity: 0.85;
+}
+
+/* Movimento reduzido: troca de face sem giro */
+@media (prefers-reduced-motion: reduce) {
+  .mem-inner {
+    transition: none;
+  }
+}
+
+:host-context(html.a11y-reduce-motion) .mem-inner {
+  transition: none;
+}
+
+:host-context(html[data-contrast='high']) .mem-front {
+  background: #000;
+  color: #fff !important;
+  border-color: #fff;
+}

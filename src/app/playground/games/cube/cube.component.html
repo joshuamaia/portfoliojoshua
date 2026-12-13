@@ -1,0 +1,100 @@
+@let t = this.t();
+@let pg = this.pg();
+<app-game-page game="cube" [content]="content" [snippets]="snippets">
+  @if (view() === 'no-webgl') {
+    <p class="pg-alert" role="note">{{ pg.webglMissing }}</p>
+  } @else if (view() === 'error') {
+    <p class="pg-alert" role="note">{{ t.loadError }}</p>
+  }
+
+  <div class="pg-layout">
+    <div class="pg-stage">
+      <p class="pg-status" role="status">{{ status() }}</p>
+      <div
+        #host
+        class="pg-focus cube-view"
+        [class.is-hidden]="view() === 'no-webgl' || view() === 'error'"
+        tabindex="0"
+        role="group"
+        [attr.aria-label]="t.view"
+        aria-describedby="cube-hint cube-summary"
+        (keydown)="onKeydown($event)"
+      >
+        @if (view() === 'loading') {
+          <div class="pg-overlay">{{ t.loading }}</div>
+        }
+      </div>
+      <p id="cube-hint" class="pg-hint pg-desktop">{{ t.focusHint }}</p>
+      <p id="cube-summary" class="cube-sr" aria-live="polite">{{ summary() }}</p>
+
+      <div class="cube-moves" role="group" [attr.aria-label]="t.movesGroup">
+        @for (face of faces; track face) {
+          @for (tt of turns; track tt) {
+            <button type="button" class="cube-move" [title]="moveTitle(face, tt)" [disabled]="demoRunning()" (click)="turn({ face, turns: tt })">
+              {{ moveText(face, tt) }}
+            </button>
+          }
+        }
+      </div>
+      <div class="cube-moves is-slices" role="group" [attr.aria-label]="t.slicesGroup">
+        @for (face of slices; track face) {
+          @for (tt of turns; track tt) {
+            <button type="button" class="cube-move" [title]="moveTitle(face, tt)" [disabled]="demoRunning()" (click)="turn({ face, turns: tt })">
+              {{ moveText(face, tt) }}
+            </button>
+          }
+        }
+      </div>
+    </div>
+
+    <aside class="pg-panel" [attr.aria-label]="pg.controlsLabel">
+      <app-game-stats [items]="stats()"></app-game-stats>
+      <div class="pg-toolbar">
+        <button type="button" class="btn-x btn-primary-x" (click)="newScramble()">{{ t.scramble }}</button>
+        <button type="button" class="btn-x btn-ghost-x" (click)="reset()">{{ t.reset }}</button>
+      </div>
+      <div class="pg-toolbar">
+        <button type="button" class="btn-x btn-ghost-x" [disabled]="!undoStack().length || demoRunning()" (click)="undo()">{{ t.undo }}</button>
+        <button type="button" class="btn-x btn-ghost-x" [disabled]="!redoStack().length || demoRunning()" (click)="redo()">{{ t.redo }}</button>
+        @if (view() === 'ready') {
+          <button type="button" class="btn-x btn-ghost-x" (click)="resetView()">{{ t.resetView }}</button>
+        }
+      </div>
+
+      @if (scrambleText()) {
+        <p class="cube-scramble">
+          <span class="cube-label">{{ t.scrambleLabel }}</span>
+          <code>{{ scrambleText() }}</code>
+        </p>
+      }
+
+      <figure class="cube-net-wrap">
+        <figcaption class="cube-label">{{ t.net }}</figcaption>
+        <div class="cube-net" role="img" [attr.aria-label]="t.netLabel + '. ' + t.faces(solvedCount())">
+          @for (face of netOrder; track face) {
+            <div [class]="'cube-net-face at-' + face">
+              @for (i of nine; track i) {
+                <span [class]="'cube-sticker c-' + sticker(face, i)"></span>
+              }
+            </div>
+          }
+        </div>
+      </figure>
+
+      <div class="cube-demo">
+        <button type="button" class="btn-x btn-ghost-x" [disabled]="!canDemo()" (click)="demo()">{{ t.demoButton }}</button>
+        <p class="pg-hint">{{ t.demoNote }}</p>
+      </div>
+    </aside>
+  </div>
+
+  <app-result-dialog
+    [open]="showResult()"
+    kind="win"
+    [heading]="t.solved"
+    [message]="resultMessage()"
+    [newRecord]="newRecord()"
+    (playAgain)="newScramble()"
+    (closed)="showResult.set(false)"
+  ></app-result-dialog>
+</app-game-page>

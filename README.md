@@ -9,22 +9,23 @@ Currículo profissional e portfólio de **Joshua Maia Rodrigues** — Tech Lead,
 ## Sumário
 
 1. [Visão geral](#visão-geral)
-2. [Arquitetura](#arquitetura)
-3. [Tecnologias](#tecnologias)
-4. [Estrutura de diretórios](#estrutura-de-diretórios)
-5. [Instalação e execução](#instalação-e-execução)
-6. [Como atualizar o currículo](#como-atualizar-o-currículo)
-7. [Geração do PDF](#geração-do-pdf)
-8. [Acessibilidade](#acessibilidade)
-9. [Temas](#temas)
-10. [Internacionalização](#internacionalização)
-11. [SEO e dados estruturados](#seo-e-dados-estruturados)
-12. [Segurança e privacidade](#segurança-e-privacidade)
-13. [Testes](#testes)
-14. [Resultados obtidos](#resultados-obtidos)
-15. [Limitações conhecidas](#limitações-conhecidas)
-16. [Informações a confirmar](#informações-a-confirmar)
-17. [Publicação](#publicação)
+2. [Dev Playground](#dev-playground)
+3. [Arquitetura](#arquitetura)
+4. [Tecnologias](#tecnologias)
+5. [Estrutura de diretórios](#estrutura-de-diretórios)
+6. [Instalação e execução](#instalação-e-execução)
+7. [Como atualizar o currículo](#como-atualizar-o-currículo)
+8. [Geração do PDF](#geração-do-pdf)
+9. [Acessibilidade](#acessibilidade)
+10. [Temas](#temas)
+11. [Internacionalização](#internacionalização)
+12. [SEO e dados estruturados](#seo-e-dados-estruturados)
+13. [Segurança e privacidade](#segurança-e-privacidade)
+14. [Testes](#testes)
+15. [Resultados obtidos](#resultados-obtidos)
+16. [Limitações conhecidas](#limitações-conhecidas)
+17. [Informações a confirmar](#informações-a-confirmar)
+18. [Publicação](#publicação)
 
 ---
 
@@ -39,8 +40,49 @@ Currículo profissional e portfólio de **Joshua Maia Rodrigues** — Tech Lead,
 | **Cursos** (`/escolaridades/extra`) | Cursos complementares e certificados digitalizados |
 | **Certificações** (`/certificados`) | Certificações profissionais e cursos certificados, com espaço para links de validação |
 | **Explorar** (`/explore`) | Architecture Explorer, Engineering Challenges, mapa de competências, linha do tempo interativa e currículo direcionado |
+| **Dev Playground** (`/playground`) | Oito jogos que rodam no navegador para demonstrar algoritmos, estruturas de dados e tecnologias web ([detalhes](#dev-playground)) |
 | **Acessibilidade** (`/acessibilidade`) | Declaração de acessibilidade |
 | **Currículo em PDF** | Versão visual e versão ATS, em português e inglês, geradas a partir dos mesmos dados do site |
+
+---
+
+## Dev Playground
+
+*Explorando algoritmos, estruturas de dados e tecnologias web por meio de experiências interativas.*
+
+Seção em `/playground` com oito jogos completos, executados só no navegador: sem backend, sem APIs externas e sem coleta de dados. Cada jogo tem instruções, controles por teclado, mouse e toque, textos em português e inglês, temas claro, escuro e de alto contraste, recordes locais e a seção **"Por trás do código"**, que explica objetivo, algoritmos, estruturas de dados, desafios, arquitetura e complexidade, com trechos reais do código-fonte e destaque de sintaxe.
+
+![Página do Dev Playground com os oito jogos](readme/playground/home.png)
+
+| Jogo | Destaques técnicos |
+|---|---|
+| **Jogo da Velha** | Dois jogadores ou contra o computador em três níveis; no difícil, Minimax com poda alfa-beta (nunca perde) |
+| **Jogo da Memória** | Embaralhamento Fisher-Yates, três tamanhos de tabuleiro e pontuação por tempo e tentativas |
+| **Snake** | Game loop com passo fixo (`requestAnimationFrame`), fila de direções e Canvas |
+| **Fusão de Números** | Mecânica do 2048 com animação de deslizamento, desfazer e detecção de fim de jogo |
+| **Queda de Blocos** | Mecânica do Tetris com rotação SRS (wall kicks), sorteio 7-bag, peça fantasma, reserva e níveis |
+| **Campo Minado** | Primeiro clique sempre seguro, abertura em BFS iterativa, *chord* e modo bandeira para celular |
+| **Sudoku** | Geração com solução única por backtracking (MRV) em Web Worker, dificuldade definida pelas técnicas lógicas exigidas, anotações, dicas e verificação de erros |
+| **Cubo Mágico 3D** | Three.js/WebGL sobre um modelo matemático real (matrizes de rotação inteiras), notação U D L R F B e camadas do meio M E S, desfazer/refazer, cronômetro, invariantes de solvabilidade e demonstração da sequência inversa |
+
+| | |
+|---|---|
+| ![Jogo da Velha](readme/playground/tic-tac-toe.png) | ![Jogo da Memória](readme/playground/memory.png) |
+| ![Snake](readme/playground/snake.png) | ![Fusão de Números](readme/playground/number-merge.png) |
+| ![Queda de Blocos](readme/playground/block-drop.png) | ![Campo Minado](readme/playground/minesweeper.png) |
+| ![Sudoku](readme/playground/sudoku.png) | ![Cubo Mágico 3D](readme/playground/cube.png) |
+
+**Arquitetura** (`src/app/playground/`)
+
+- `games/<jogo>/`: `*.logic.ts` com as regras em funções puras e imutáveis, testáveis sem Angular; `*.component.*` com a apresentação (standalone, Signals, `OnPush`); `*.content.ts` com textos pt/en e a explicação técnica.
+- `core/`: aleatoriedade com semente (testes determinísticos), game loop, cronômetro, persistência e destaque de sintaxe.
+- `shared/`: página do jogo, instruções, "Por trás do código", placar, diálogo de resultado, direcional e gestos de toque.
+- Cada jogo é uma rota com *lazy loading*. O Three.js (cerca de 140 KB com gzip) é baixado só ao abrir o cubo, e apenas se o navegador tiver WebGL; sem WebGL, aparece um aviso e o cubo continua utilizável pelos botões e pela planificação 2D.
+- Os trechos de "Por trás do código" são extraídos do fonte real (marcadores `// #region snippet:<id>`) por `scripts/generate-snippets.mjs`, que roda no build e nos testes. Os exemplos nunca divergem da implementação.
+- Recordes e preferências ficam só no `localStorage`, com chaves versionadas (`devPlayground:v1:<jogo>:<nome>`) e validação dos dados lidos. Se o armazenamento estiver indisponível, os jogos continuam funcionando e um aviso é exibido.
+- Recursos liberados ao sair de cada jogo: timers, `requestAnimationFrame`, Web Worker, geometrias, materiais e contexto WebGL.
+
+"Queda de Blocos" e "Fusão de Números" são implementações próprias das mecânicas de Tetris e 2048, sem nomes, logotipos ou visual oficiais. Os ícones dos cards são SVGs próprios.
 
 ---
 
@@ -75,10 +117,11 @@ Currículo profissional e portfólio de **Joshua Maia Rodrigues** — Tech Lead,
 | Interface | CSS próprio com tokens de tema, subconjunto do Bootstrap 5 (reboot e modal), ng-bootstrap (modais), Font Awesome 7 |
 | Fontes | Inter, JetBrains Mono e Atkinson Hyperlegible, hospedadas no próprio site |
 | PDF | jsPDF (geração), ng2-pdf-viewer/pdf.js (visualização, carregado sob demanda) |
+| Dev Playground | Canvas 2D, Web Worker, Three.js (WebGL, carregado só na rota do cubo) |
 | Testes | Jasmine + Karma (unitários), Playwright + axe-core (e2e e acessibilidade), Lighthouse |
 | Build e publicação | @angular/build (esbuild), scripts Node (geração estática e pré-renderização), GitHub Pages |
 
-Dependências adicionadas nesta versão: `@playwright/test` e `@axe-core/playwright` (somente desenvolvimento, para os testes de acessibilidade). Nenhuma dependência de produção nova: o jsPDF já era usado.
+Dependências adicionadas: `@playwright/test` e `@axe-core/playwright` (somente desenvolvimento, para os testes de acessibilidade). Para o Dev Playground: `three` (produção, carregada só na rota do cubo) e `@types/three` (desenvolvimento).
 
 ---
 
@@ -96,6 +139,7 @@ src/
 │   ├── projetos/             # Página e card de projetos autorais
 │   ├── acessibilidade/       # Declaração de acessibilidade
 │   ├── explore/              # Architecture Explorer, Challenges, mapa, timeline, currículo direcionado
+│   ├── playground/           # Dev Playground: core/, shared/, home/ e games/<jogo>/
 │   ├── home/ trabalho/ escolaridades/ certificados/   # Páginas do currículo
 │   ├── menu/ topo/ rodape/ shared/                     # Navegação, cabeçalho, rodapé, componentes comuns
 │   └── testing/              # Utilitários dos testes unitários
@@ -107,7 +151,8 @@ src/
 ├── styles.css                # Tokens de tema, alto contraste, preferências de acessibilidade
 ├── index.html                # Metadados e script inicial (tema, idioma, acessibilidade)
 └── sitemap.xml, robots.txt, llms.txt, structured-data.json   # Gerados
-scripts/                      # generate-static, prerender, generate-og-image, lighthouse, serve-docs
+scripts/                      # generate-static, generate-snippets, prerender, generate-og-image, lighthouse, serve-docs
+readme/                       # Imagens usadas neste README
 e2e/                          # Testes Playwright + axe-core
 docs/                         # Build publicado no GitHub Pages
 ```
@@ -126,7 +171,8 @@ npm start                 # http://localhost:4200
 | Script | O que faz |
 |---|---|
 | `npm start` | Servidor de desenvolvimento |
-| `npm run static` | Gera PDFs, sitemap, robots, llms.txt e JSON-LD a partir dos dados |
+| `npm run static` | Gera os trechos do Dev Playground, PDFs, sitemap, robots, llms.txt e JSON-LD a partir dos dados |
+| `npm run snippets` | Só regera os trechos de "Por trás do código" do Dev Playground |
 | `npm run build` | `static` + build de produção em `docs/` + pré-renderização |
 | `npm run test:ci` | Testes unitários (Karma, ChromeHeadless) |
 | `npm run e2e` | Testes e2e e de acessibilidade sobre `docs/` (rode o build antes) |
@@ -253,28 +299,32 @@ npm run lighthouse   # Lighthouse mobile e desktop
 ```
 
 - **Unitários (Karma/Jasmine)**: dados (consistência, traduções, origem das competências, projetos e certificações), idioma, SEO, preferências e painel de acessibilidade, currículo e PDF, além dos recursos interativos.
+- **Dev Playground (unitários, aleatoriedade com semente)**: regras de cada jogo (vitória, empate, Minimax que nunca perde, Fisher-Yates, colisões, fusões, rotação SRS e 7-bag, primeiro clique seguro e abertura em BFS, solução única e classificação do Sudoku), persistência versionada e, no cubo, 4 giros de 90° restauram, movimento + inverso restauram, embaralhamentos são solucionáveis e estados impossíveis são detectados.
 - **E2E (Playwright + axe-core)** sobre o build servido como no GitHub Pages:
-  - **Varredura axe** (WCAG 2.0/2.1/2.2 A e AA) em 13 páginas × 4 combinações (pt-BR claro, en escuro, alto contraste claro e escuro) × desktop e celular.
+  - **Varredura axe** (WCAG 2.0/2.1/2.2 A e AA) em 22 páginas (incluindo o Dev Playground e os 8 jogos) × 4 combinações (pt-BR claro, en escuro, alto contraste claro e escuro) × desktop e celular.
   - **Teclado**: atalho para o conteúdo, foco visível, diálogo modal com Escape e retorno do foco, abas com setas e menu móvel.
   - **Funcionais**: navegação, idioma e tema persistentes, preferências restauradas, PDFs, visualizador carregado sob demanda, links externos, páginas sem JavaScript, sitemap, robots e llms.txt.
   - **Responsividade**: 320 px em todas as páginas, texto em 200%, espaçamentos da WCAG 1.4.12, orientação horizontal e áreas de toque.
+  - **Dev Playground**: cards e rotas diretas dos 8 jogos, "Por trás do código", jogada e reinício, troca de idioma e de tema sem reiniciar a partida, preferência salva, Sudoku pelo teclado e cubo (movimento + inverso, solução após embaralhar e recorde exibido no card).
 
 ---
 
 ## Resultados obtidos
 
-Medições de 07/12/2026, sobre o build de produção servido localmente com gzip.
+Testes de 13/12/2026, após o Dev Playground. Lighthouse e Core Web Vitals medidos em 07/12/2026, antes do Dev Playground, sobre o build de produção servido localmente com gzip (não foram medidos de novo).
 
 | Verificação | Resultado |
 |---|---|
-| Testes unitários | **153 aprovados** |
-| Testes e2e e de acessibilidade | **174 aprovados** |
-| axe-core | **0 violações** (de qualquer nível) em 104 varreduras |
+| Testes unitários | **257 aprovados** (104 do Dev Playground) |
+| Testes e2e e de acessibilidade | **280 aprovados** |
+| axe-core | **0 violações** (de qualquer nível) em 176 varreduras |
 | Lighthouse desktop | Desempenho **99–100**, Acessibilidade **100**, Boas práticas **100**, SEO **100** |
 | Lighthouse mobile (simulação de 4G lento) | Desempenho **89–91**, Acessibilidade **100**, Boas práticas **100**, SEO **100** |
 | Core Web Vitals (laboratório) | Desktop: LCP 0,7–0,8 s, CLS 0, TBT 0 ms. Mobile: LCP 3,0–3,3 s, CLS ≤ 0,01, TBT 60–150 ms |
 
 **Antes × depois (Lighthouse mobile, página inicial):** CSS inicial de 253 KB para 54 KB, JavaScript inicial de 705 KB para 328 KB e CLS de 0,29 para 0. Também saíram as requisições ao Google Fonts e ao jsDelivr.
+
+**Impacto do Dev Playground no carregamento inicial:** +4 KB de JavaScript com gzip (item de menu, rota e textos); os jogos ficam em chunks próprios (11–12 KB com gzip cada, no máximo) e o Three.js só é baixado na rota do cubo.
 
 Pontuações automáticas **não comprovam** conformidade com a WCAG: ver limitações e avaliação manual.
 
@@ -288,6 +338,7 @@ Pontuações automáticas **não comprovam** conformidade com a WCAG: ver limita
 - **Idiomas:** Architecture Explorer e Engineering Challenges estão apenas em inglês. A versão em inglês usa `?lang=en`, sem páginas pré-renderizadas próprias.
 - **VLibras:** é um serviço externo; disponibilidade, acessibilidade e privacidade dependem dele. A CSP libera `vlibras.gov.br` e o caminho `cdn.jsdelivr.net/gh/spbgovbr-vlibras/`, para onde o serviço redireciona.
 - **Segurança:** a CSP via `<meta>` exige `style-src 'unsafe-inline'` (estilos de componentes do Angular). `frame-ancestors` e HSTS dependem de cabeçalhos HTTP, indisponíveis no GitHub Pages.
+- **Dev Playground:** o cubo precisa de WebGL para a visão 3D (sem ele, há aviso, botões e planificação 2D). A demonstração do cubo apenas reproduz o inverso dos movimentos feitos; não há resolvedor para posições arbitrárias. No Sudoku, o nível difícil exige pares ocultos, X-Wing ou técnicas além delas, conforme informado na tela. Recordes ficam só no navegador do visitante.
 - **Antes da inicialização:** o HTML pré-renderizado é exibido antes do JavaScript, mas os botões só respondem depois que o Angular inicia (poucas centenas de milissegundos em conexões comuns).
 
 ---

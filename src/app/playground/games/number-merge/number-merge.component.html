@@ -1,0 +1,57 @@
+@let t = this.t();
+@let pg = this.pg();
+<app-game-page game="number-merge" [content]="content" [snippets]="snippets">
+  <div class="pg-layout">
+    <div class="pg-stage">
+      <p class="pg-status" role="status">{{ status() }}</p>
+      <div
+        class="pg-focus nm-board"
+        [class.is-bumped]="bumped()"
+        tabindex="0"
+        role="group"
+        [attr.aria-label]="t.board"
+        aria-describedby="nm-description"
+        (keydown)="onKeydown($event)"
+        (appSwipe)="play($event)"
+      >
+        @for (cell of cells; track cell) {
+          <div class="nm-cell" [style.--r]="(cell - (cell % 4)) / 4" [style.--c]="cell % 4" aria-hidden="true"></div>
+        }
+        <!-- Uma única lista por id: a mesma peça mantém o elemento e a transição CSS anima o deslize -->
+        @for (tile of renderTiles(); track tile.id) {
+          <div
+            class="nm-tile"
+            [class.is-consumed]="tile.consumed"
+            [class.is-merged]="tile.merged"
+            [class.is-fresh]="tile.fresh"
+            [class.is-big]="tile.value >= 1024"
+            [style]="tileStyle(tile)"
+            aria-hidden="true"
+          >
+            {{ tile.value }}
+          </div>
+        }
+      </div>
+      <p id="nm-description" class="visually-hidden">{{ description() }}</p>
+      <p class="pg-hint pg-desktop">{{ pg.focusHint }}</p>
+    </div>
+
+    <aside class="pg-panel" [attr.aria-label]="pg.controlsLabel">
+      <app-game-stats [items]="stats()"></app-game-stats>
+      <div class="pg-toolbar">
+        <button type="button" class="btn-x btn-ghost-x" [disabled]="!previous() || state().over" (click)="undo()">{{ t.undo }}</button>
+        <button type="button" class="btn-x btn-primary-x" (click)="restart()">{{ pg.restart }}</button>
+      </div>
+    </aside>
+  </div>
+
+  <app-result-dialog
+    [open]="dialog() !== null"
+    [kind]="dialog() === 'reached' ? 'win' : 'lose'"
+    [heading]="dialog() === 'reached' ? t.reachedTitle : ''"
+    [message]="dialogMessage()"
+    [newRecord]="dialog() === 'over' && newRecord()"
+    (playAgain)="restart()"
+    (closed)="dialog.set(null)"
+  ></app-result-dialog>
+</app-game-page>

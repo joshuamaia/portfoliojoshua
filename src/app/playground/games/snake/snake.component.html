@@ -1,0 +1,66 @@
+@let t = this.t();
+@let pg = this.pg();
+<app-game-page game="snake" [content]="content" [snippets]="snippets">
+  <div class="pg-layout">
+    <div class="pg-stage">
+      <p class="pg-status" role="status">{{ status() }}</p>
+      <div
+        #board
+        class="pg-focus snake-board"
+        tabindex="0"
+        role="group"
+        [attr.aria-label]="t.canvas(state().score, state().snake.length)"
+        [attr.aria-describedby]="'snake-hint'"
+        (keydown)="onKeydown($event)"
+        (appSwipe)="turn($event)"
+        (tap)="togglePause()"
+      >
+        <canvas #canvas class="pg-canvas" [style.aspect-ratio]="width + ' / ' + height" aria-hidden="true"></canvas>
+        @if (phase() === 'ready' || phase() === 'paused') {
+          <div class="pg-overlay">
+            @if (phase() === 'paused') {
+              <span>{{ pg.paused }}</span>
+            }
+            <button type="button" class="btn-x btn-primary-x" tabindex="-1" (click)="start(); $event.stopPropagation()">
+              {{ phase() === 'paused' ? pg.resume : pg.start }}
+            </button>
+          </div>
+        }
+      </div>
+      <p id="snake-hint" class="pg-hint pg-desktop">{{ pg.focusHint }}</p>
+      <app-direction-pad class="pg-touch" (move)="turn($event)">
+        <button type="button" class="dp-mid" (click)="togglePause()" [attr.aria-label]="phase() === 'running' ? pg.pause : pg.resume">
+          {{ phase() === 'running' ? 'II' : '▶' }}
+        </button>
+      </app-direction-pad>
+    </div>
+
+    <aside class="pg-panel" [attr.aria-label]="pg.controlsLabel">
+      <app-option-picker
+        [label]="pg.difficulty"
+        [options]="levelOptions()"
+        [value]="level()"
+        [disabled]="phase() === 'running'"
+        (valueChange)="setLevel($event)"
+      ></app-option-picker>
+      <app-game-stats [items]="stats()"></app-game-stats>
+      <div class="pg-toolbar">
+        @if (phase() === 'running') {
+          <button type="button" class="btn-x btn-ghost-x" (click)="pause()">{{ pg.pause }}</button>
+        } @else if (phase() !== 'over') {
+          <button type="button" class="btn-x btn-ghost-x" (click)="start()">{{ phase() === 'paused' ? pg.resume : pg.start }}</button>
+        }
+        <button type="button" class="btn-x btn-primary-x" (click)="restart()">{{ pg.restart }}</button>
+      </div>
+    </aside>
+  </div>
+
+  <app-result-dialog
+    [open]="showResult()"
+    [kind]="state().won ? 'win' : 'lose'"
+    [message]="t.overMessage(state().score, state().snake.length)"
+    [newRecord]="newRecord()"
+    (playAgain)="restart()"
+    (closed)="showResult.set(false)"
+  ></app-result-dialog>
+</app-game-page>

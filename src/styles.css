@@ -606,6 +606,7 @@ img {
   color: var(--text-soft);
   font-size: 0.9rem;
   font-weight: 500;
+  white-space: nowrap;
   transition: color 0.2s ease, background-color 0.2s ease;
 }
 
@@ -647,17 +648,17 @@ img {
 }
 
 /* Menu em linha: só rótulos (em pt-BR eles são longos); os ícones aparecem no menu móvel */
-@media (min-width: 1101px) {
+@media (min-width: 1241px) {
   .nav-link-x fa-icon {
     display: none;
   }
 
   .nav-link-x {
-    padding-inline: 11px;
+    padding-inline: 9px;
   }
 }
 
-@media (max-width: 1100px) {
+@media (max-width: 1240px) {
   .nav-toggle {
     display: inline-grid;
   }

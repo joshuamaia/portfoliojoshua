@@ -14,6 +14,7 @@ This file follows the experimental llms.txt convention. It summarizes public pro
 - [Education](https://joshuamr.com.br/escolaridades/) and [courses](https://joshuamr.com.br/escolaridades/extra/)
 - [Certifications](https://joshuamr.com.br/certificados/)
 - [Accessibility statement](https://joshuamr.com.br/acessibilidade/)
+- [Dev Playground](https://joshuamr.com.br/playground/): browser games that demonstrate algorithms and data structures (Tic-Tac-Toe, Memory Game, Snake, Number Merge, Block Drop, Minesweeper, Sudoku, 3D Magic Cube)
 - English version of any page: add `?lang=en` to the URL
 
 ## Resume (PDF)

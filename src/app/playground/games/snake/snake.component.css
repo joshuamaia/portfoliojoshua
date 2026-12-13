@@ -1,0 +1,20 @@
+.snake-board {
+  position: relative;
+  width: min(100%, 440px);
+  touch-action: none;
+}
+
+.snake-board .pg-canvas {
+  width: 100%;
+}
+
+.dp-mid {
+  width: 100%;
+  height: 100%;
+  border: 1px solid var(--accent-border);
+  border-radius: 14px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 800;
+  cursor: pointer;
+}

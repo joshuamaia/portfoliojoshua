@@ -1,0 +1,95 @@
+.nm-board {
+  --gap: 10px;
+  position: relative;
+  width: min(100%, 420px);
+  aspect-ratio: 1;
+  padding: var(--gap);
+  border-radius: 18px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  touch-action: none;
+  user-select: none;
+}
+
+.nm-board.is-bumped {
+  animation: nm-bump 0.2s ease;
+}
+
+@keyframes nm-bump {
+  50% {
+    transform: scale(0.985);
+  }
+}
+
+.nm-cell,
+.nm-tile {
+  position: absolute;
+  top: var(--gap);
+  left: var(--gap);
+  width: calc((100% - 5 * var(--gap)) / 4);
+  height: calc((100% - 5 * var(--gap)) / 4);
+  border-radius: 12px;
+  transform: translate(calc(var(--c) * (100% + var(--gap))), calc(var(--r) * (100% + var(--gap))));
+}
+
+.nm-cell {
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.nm-tile {
+  display: grid;
+  place-items: center;
+  font: 800 clamp(1.2rem, 6vw, 2rem) / 1 var(--font);
+  font-variant-numeric: tabular-nums;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.12s ease-out;
+  z-index: 1;
+}
+
+.nm-tile.is-big {
+  font-size: clamp(1rem, 4.6vw, 1.55rem);
+}
+
+.nm-tile.is-consumed {
+  z-index: 0;
+}
+
+.nm-tile.is-fresh {
+  animation: nm-appear 0.2s ease 0.1s both;
+}
+
+.nm-tile.is-merged {
+  z-index: 2;
+  animation: nm-pop 0.2s ease 0.1s both;
+}
+
+@keyframes nm-appear {
+  from {
+    opacity: 0;
+    scale: 0.4;
+  }
+}
+
+@keyframes nm-pop {
+  0% {
+    scale: 0.8;
+  }
+  50% {
+    scale: 1.12;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nm-tile,
+  .nm-board.is-bumped {
+    transition: none;
+    animation: none !important;
+  }
+}
+
+:host-context(html[data-contrast='high']) .nm-tile {
+  background: #000 !important;
+  color: #fff !important;
+  border: 2px solid #fff;
+}

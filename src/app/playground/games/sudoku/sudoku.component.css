@@ -1,0 +1,182 @@
+.sd-wrap {
+  position: relative;
+  width: min(100%, 468px);
+  min-height: 200px;
+}
+
+.sd-grid {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  aspect-ratio: 1;
+  border: 2px solid var(--heading);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.sd-cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-right: 1px solid var(--border-strong);
+  border-bottom: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--accent);
+  font: 600 clamp(1rem, 4.6vw, 1.5rem) var(--font);
+  cursor: pointer;
+}
+
+/* Bordas grossas entre as regiões 3×3 */
+.sd-cell:nth-child(3n):not(:nth-child(9n)) {
+  border-right: 2px solid var(--heading);
+}
+
+.sd-cell:nth-child(9n) {
+  border-right: 0;
+}
+
+.sd-cell:nth-child(n + 19):nth-child(-n + 27),
+.sd-cell:nth-child(n + 46):nth-child(-n + 54) {
+  border-bottom: 2px solid var(--heading);
+}
+
+.sd-cell:nth-child(n + 73) {
+  border-bottom: 0;
+}
+
+.sd-cell.is-given {
+  color: var(--heading);
+  font-weight: 800;
+}
+
+.sd-cell.is-related {
+  background: var(--surface-2);
+}
+
+.sd-cell.is-same {
+  background: var(--accent-soft);
+}
+
+.sd-cell.is-selected {
+  background: color-mix(in srgb, var(--accent) 22%, var(--surface));
+}
+
+.sd-cell:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+  z-index: 1;
+}
+
+.sd-cell.is-wrong,
+.sd-cell.is-conflict {
+  color: var(--danger);
+}
+
+.sd-cell.is-conflict {
+  background: var(--danger-soft);
+}
+
+.sd-notes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  width: 100%;
+  height: 100%;
+  padding: 2px;
+  font: 600 clamp(0.5rem, 1.9vw, 0.68rem) / 1 var(--font-mono);
+  color: var(--text-soft);
+  place-items: center;
+}
+
+.sd-keypad {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 6px;
+  width: min(100%, 468px);
+}
+
+.sd-key {
+  display: grid;
+  place-items: center;
+  min-height: 46px;
+  padding: 4px 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--heading);
+  font: 700 1.15rem var(--font);
+  cursor: pointer;
+}
+
+.sd-key-wrap {
+  position: relative;
+  display: grid;
+}
+
+.sd-key-wrap .sd-key {
+  padding-bottom: 14px;
+}
+
+.sd-key-wrap small {
+  position: absolute;
+  inset: auto 0 5px;
+  text-align: center;
+  font: 500 0.62rem var(--font-mono);
+  color: var(--text-soft);
+  pointer-events: none;
+}
+
+.sd-key-wrap.is-done small {
+  opacity: 0.45;
+}
+
+.sd-key:hover:not(:disabled) {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+}
+
+.sd-key:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.sd-wide {
+  grid-column: span 4;
+  font-size: 0.92rem;
+}
+
+.sd-wide:last-child {
+  grid-column: span 5;
+}
+
+.sd-grade {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--heading);
+}
+
+.sd-grade-label {
+  font: 500 0.7rem var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+}
+
+.sd-spinner {
+  width: 32px;
+  height: 32px;
+  border: 3px solid var(--accent-soft);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: sd-spin 0.8s linear infinite;
+}
+
+@keyframes sd-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

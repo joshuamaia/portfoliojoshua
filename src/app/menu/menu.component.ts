@@ -23,6 +23,7 @@ export class MenuComponent {
     { key: 'education', icon: ['fas', 'graduation-cap'], routerLink: '/escolaridades', exact: false },
     { key: 'certificates', icon: ['fas', 'certificate'], routerLink: '/certificados' },
     { key: 'explore', icon: ['fas', 'compass'], routerLink: '/explore', exact: false },
+    { key: 'playground', icon: ['fas', 'gamepad'], routerLink: '/playground', exact: false },
   ];
 
   toggleTheme(): void {

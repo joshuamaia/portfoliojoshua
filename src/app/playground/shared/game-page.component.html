@@ -1,0 +1,24 @@
+@let pg = this.pg();
+<div class="container-x page pg-page">
+  <a routerLink="/playground" class="pg-back">
+    <fa-icon [icon]="faArrowLeft"></fa-icon>
+    <span>{{ pg.back }}</span>
+  </a>
+
+  <header class="pg-head">
+    <span class="eyebrow">{{ pg.eyebrow }} · {{ pg.complexityLabel }}: {{ pg.complexity[info().complexity] }}</span>
+    <h1 class="page-title">{{ i18n.t(info().name) }}</h1>
+    <p class="page-subtitle">{{ i18n.t(info().description) }}</p>
+  </header>
+
+  @if (!storageAvailable) {
+    <p class="pg-alert" role="note">{{ pg.storageUnavailable }}</p>
+  }
+
+  <ng-content></ng-content>
+
+  <div class="pg-info">
+    <app-game-instructions [instructions]="content().instructions"></app-game-instructions>
+    <app-behind-code [behind]="content().behind" [snippets]="snippets()"></app-behind-code>
+  </div>
+</div>

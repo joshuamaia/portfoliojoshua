@@ -87,6 +87,8 @@ function cleanSnapshot(html) {
       .replace(/class="([^"]*\breveal\b[^"]*)"/g, (_, cls) => `class="${cls.includes('is-visible') ? cls : `${cls} is-visible`}"`)
       // Elementos criados apenas em tempo de execução
       .replace(/<div vw=""[\s\S]*?<\/div>\s*<\/div>\s*<\/div>/g, '')
+      // Canvas WebGL do cubo (Dev Playground): recriado pelo Three.js no navegador
+      .replace(/<canvas data-engine="three\.js[^>]*><\/canvas>/g, '')
   );
 }
 

@@ -9,6 +9,7 @@ import { profile } from '../src/app/data/profile';
 import { projects } from '../src/app/data/projects';
 import { allSkillNames } from '../src/app/data/skills';
 import { challenges } from '../src/app/data/challenges';
+import { GAMES } from '../src/app/playground/games.catalog';
 import { Lang } from '../src/app/i18n/i18n';
 import { UI } from '../src/app/i18n/ui-strings';
 import { buildResume } from '../src/app/resume/resume-document';
@@ -41,6 +42,8 @@ export const ROUTES: { path: string; seo: keyof (typeof UI)['pt-BR']['meta'] }[]
   { path: '/explore/skills', seo: 'explore' },
   { path: '/explore/timeline', seo: 'explore' },
   { path: '/explore/resume', seo: 'explore' },
+  { path: '/playground', seo: 'playground' },
+  ...GAMES.map((g) => ({ path: `/playground/${g.id}`, seo: 'playground' as const })),
 ];
 
 export function metaFor(seo: keyof (typeof UI)['pt-BR']['meta'], lang: Lang) {
@@ -163,6 +166,7 @@ This file follows the experimental llms.txt convention. It summarizes public pro
 - [Education](${SITE_URL}/escolaridades/) and [courses](${SITE_URL}/escolaridades/extra/)
 - [Certifications](${SITE_URL}/certificados/)
 - [Accessibility statement](${SITE_URL}/acessibilidade/)
+- [Dev Playground](${SITE_URL}/playground/): browser games that demonstrate algorithms and data structures (${GAMES.map((g) => g.name.en).join(', ')})
 - English version of any page: add \`?lang=en\` to the URL
 
 ## Resume (PDF)

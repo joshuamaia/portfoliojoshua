@@ -1,0 +1,213 @@
+/* Estilos compartilhados pelos jogos (ViewEncapsulation.None, prefixo .pg-) */
+
+.pg-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 20px;
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+
+.pg-head {
+  max-width: 760px;
+  margin-bottom: 28px;
+}
+
+.pg-alert {
+  margin-bottom: 20px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--warning);
+  background: var(--warning-soft);
+  color: var(--warning);
+  font-weight: 600;
+}
+
+/* Área do jogo: tabuleiro + painel lateral */
+.pg-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 300px);
+  gap: 24px;
+  align-items: start;
+}
+
+@media (max-width: 860px) {
+  .pg-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.pg-panel {
+  display: grid;
+  gap: 16px;
+  padding: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+}
+
+.pg-stage {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.pg-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pg-toolbar .btn-x {
+  flex: 1 1 auto;
+}
+
+/* Painel lateral estreito: rótulos longos quebram linha em vez de estourar a borda */
+.pg-panel > * {
+  min-width: 0;
+}
+
+.pg-panel .btn-x {
+  max-width: 100%;
+  height: auto;
+  min-height: 44px;
+  padding: 10px 14px;
+  line-height: 1.2;
+  white-space: normal;
+  text-align: center;
+}
+
+.pg-btn-active {
+  color: var(--accent) !important;
+  border-color: var(--accent) !important;
+  background: var(--accent-soft) !important;
+}
+
+.pg-status {
+  margin: 0;
+  min-height: 1.6em;
+  font-weight: 600;
+  color: var(--heading);
+  text-align: center;
+}
+
+.pg-hint {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-soft);
+}
+
+/* Elemento que recebe o foco do teclado durante o jogo */
+.pg-focus {
+  border-radius: var(--radius);
+  outline: none;
+}
+
+.pg-focus:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.pg-canvas {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2);
+  touch-action: none;
+}
+
+/* Sobreposição (pausado, iniciar) */
+.pg-overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  backdrop-filter: blur(2px);
+  text-align: center;
+  color: var(--heading);
+  font-weight: 700;
+}
+
+.pg-info {
+  display: grid;
+  gap: 16px;
+  margin-top: 36px;
+}
+
+.pg-details {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.pg-details > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--heading);
+  cursor: pointer;
+  list-style: none;
+}
+
+.pg-details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.pg-details > summary::after {
+  content: '+';
+  font-family: var(--font-mono);
+  color: var(--accent);
+}
+
+.pg-details[open] > summary::after {
+  content: '−';
+}
+
+.pg-details-body {
+  padding: 0 20px 20px;
+}
+
+.pg-kbd {
+  display: inline-block;
+  padding: 1px 7px;
+  border: 1px solid var(--border-strong);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  background: var(--surface-2);
+  font: 600 0.8rem var(--font-mono);
+  color: var(--heading);
+}
+
+
+/* Controles de toque: só em telas de toque ou estreitas */
+.pg-touch {
+  display: none;
+}
+
+@media (pointer: coarse), (max-width: 860px) {
+  .pg-touch {
+    display: block;
+  }
+}
+
+@media (pointer: coarse) {
+  .pg-desktop {
+    display: none;
+  }
+}

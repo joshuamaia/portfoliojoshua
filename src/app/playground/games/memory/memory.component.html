@@ -1,0 +1,49 @@
+@let t = this.t();
+@let pg = this.pg();
+<app-game-page game="memory" [content]="content" [snippets]="snippets">
+  <div class="pg-layout">
+    <div class="pg-stage">
+      <p class="pg-status" role="status">{{ message() }}</p>
+      <ul class="mem-board" [style.--cols]="columns()" [attr.aria-label]="t.board" [attr.aria-busy]="locked()">
+        @for (card of state().cards; track card.id) {
+          @let symbol = symbols[card.symbol];
+          <li>
+            <button
+              type="button"
+              class="mem-card"
+              [class.is-up]="card.faceUp || card.matched"
+              [class.is-matched]="card.matched"
+              [attr.aria-disabled]="card.faceUp || card.matched || locked()"
+              [attr.aria-label]="cardLabel($index)"
+              (click)="onCard($index)"
+            >
+              <span class="mem-inner" aria-hidden="true">
+                <span class="mem-face mem-back"><fa-icon [icon]="faCode"></fa-icon></span>
+                <span class="mem-face mem-front" [style.color]="symbol.color">
+                  <fa-icon [icon]="symbol.icon"></fa-icon>
+                </span>
+              </span>
+            </button>
+          </li>
+        }
+      </ul>
+    </div>
+
+    <aside class="pg-panel" [attr.aria-label]="pg.controlsLabel">
+      <app-option-picker [label]="pg.difficulty" [options]="levelOptions()" [value]="level()" (valueChange)="setLevel($event)"></app-option-picker>
+      <app-game-stats [items]="stats()"></app-game-stats>
+      <div class="pg-toolbar">
+        <button type="button" class="btn-x btn-primary-x" (click)="restart()">{{ pg.restart }}</button>
+      </div>
+    </aside>
+  </div>
+
+  <app-result-dialog
+    [open]="showResult()"
+    kind="win"
+    [message]="resultMessage()"
+    [newRecord]="newRecord()"
+    (playAgain)="restart()"
+    (closed)="showResult.set(false)"
+  ></app-result-dialog>
+</app-game-page>

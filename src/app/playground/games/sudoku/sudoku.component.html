@@ -1,0 +1,100 @@
+@let t = this.t();
+@let pg = this.pg();
+@let p = play();
+<app-game-page game="sudoku" [content]="content" [snippets]="snippets">
+  <div class="pg-layout">
+    <div class="pg-stage">
+      <p class="pg-status" role="status">{{ status() }}</p>
+      <div class="sd-wrap" [attr.aria-busy]="loading()">
+        @if (p) {
+          <div #grid class="sd-grid" role="group" [attr.aria-label]="t.board" (keydown)="onKeydown($event)">
+            @for (index of cells; track index) {
+              @let value = p.values[index];
+              <button
+                type="button"
+                class="sd-cell"
+                [class.is-given]="isGiven(index)"
+                [class.is-selected]="selected() === index"
+                [class.is-related]="isRelated(index)"
+                [class.is-same]="value !== 0 && value === selectedValue()"
+                [class.is-conflict]="conflicts().has(index)"
+                [class.is-wrong]="isWrong(index)"
+                [attr.tabindex]="selected() === index ? 0 : -1"
+                [attr.aria-label]="cellLabel(index)"
+                [attr.aria-current]="selected() === index ? 'true' : null"
+                (focus)="select(index)"
+                (click)="select(index)"
+              >
+                @if (value) {
+                  {{ value }}
+                } @else if (p.notes[index]) {
+                  <span class="sd-notes" aria-hidden="true">
+                    @for (d of digits; track d) {
+                      <span>{{ hasNote(index, d) ? d : '' }}</span>
+                    }
+                  </span>
+                }
+              </button>
+            }
+          </div>
+        }
+        @if (loading()) {
+          <div class="pg-overlay">
+            <span class="sd-spinner" aria-hidden="true"></span>
+            <span>{{ t.generating }}</span>
+          </div>
+        }
+      </div>
+
+      <div class="sd-keypad" role="group" [attr.aria-label]="t.keypad">
+        @for (d of digits; track d) {
+          <!-- O contador fica fora do botão: o nome acessível ("1 (faltam 6)") contém o texto visível ("1") -->
+          <span class="sd-key-wrap" [class.is-done]="left()[d] === 0">
+            <button type="button" class="sd-key" [disabled]="!p || left()[d] === 0" [attr.aria-label]="t.digit(d, left()[d])" (click)="input(d)">
+              {{ d }}
+            </button>
+            <small aria-hidden="true">{{ left()[d] }}</small>
+          </span>
+        }
+        <button type="button" class="sd-key sd-wide" [disabled]="!p" (click)="clear()">{{ t.erase }}</button>
+        <button
+          type="button"
+          class="sd-key sd-wide"
+          [class.pg-btn-active]="notesMode()"
+          [attr.aria-pressed]="notesMode()"
+          [disabled]="!p"
+          (click)="notesMode.set(!notesMode())"
+        >
+          {{ t.notes }}
+        </button>
+      </div>
+    </div>
+
+    <aside class="pg-panel" [attr.aria-label]="pg.controlsLabel">
+      <app-option-picker [label]="pg.difficulty" [options]="levelOptions()" [value]="level()" [disabled]="loading()" (valueChange)="setLevel($event)"></app-option-picker>
+      @if (p && !loading()) {
+        <p class="sd-grade">
+          <span class="sd-grade-label">{{ t.gradeLabel }}</span>
+          {{ t.grades[p.puzzle.grade] }} · {{ t.clues(p.puzzle.clues) }}
+        </p>
+      }
+      <app-game-stats [items]="stats()"></app-game-stats>
+      <div class="pg-toolbar">
+        <button type="button" class="btn-x btn-ghost-x" [disabled]="!p || p.won || p.revealed" (click)="askHint()">{{ t.hint }}</button>
+        <button type="button" class="btn-x btn-ghost-x" [disabled]="!p || loading()" (click)="restart()">{{ pg.restart }}</button>
+        <button type="button" class="btn-x btn-ghost-x" [disabled]="!p || p.won || p.revealed" (click)="showSolution()">{{ t.showSolution }}</button>
+        <button type="button" class="btn-x btn-primary-x" [disabled]="loading()" (click)="newPuzzle()">{{ t.newPuzzle }}</button>
+      </div>
+    </aside>
+  </div>
+
+  <app-result-dialog
+    [open]="showResult()"
+    kind="win"
+    [heading]="t.won"
+    [message]="resultMessage()"
+    [newRecord]="newRecord()"
+    (playAgain)="newPuzzle()"
+    (closed)="showResult.set(false)"
+  ></app-result-dialog>
+</app-game-page>

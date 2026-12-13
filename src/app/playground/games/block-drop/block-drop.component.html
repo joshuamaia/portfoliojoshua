@@ -1,0 +1,102 @@
+@let t = this.t();
+@let pg = this.pg();
+@let s = state();
+<app-game-page game="block-drop" [content]="content" [snippets]="snippets">
+  <div class="pg-layout">
+    <div class="pg-stage">
+      <p class="pg-status" role="status">{{ status() }}</p>
+      <div class="bd-area">
+        <div class="bd-side">
+          <section class="bd-box" [attr.aria-label]="t.hold + ': ' + pieceName(s.hold)">
+            <h2 class="bd-box-title" aria-hidden="true">{{ t.hold }}</h2>
+            <div class="bd-mini" [class.is-dim]="!s.canHold" aria-hidden="true">
+              @if (s.hold) {
+                @for (row of preview(s.hold); track $index) {
+                  <div class="bd-mini-row">
+                    @for (filled of row; track $index) {
+                      <span class="bd-mini-cell" [style.background]="filled ? colors[s.hold] : 'transparent'"></span>
+                    }
+                  </div>
+                }
+              }
+            </div>
+          </section>
+        </div>
+
+        <div
+          #board
+          class="pg-focus bd-board"
+          tabindex="0"
+          role="group"
+          [attr.aria-label]="t.board(s.score, s.level, s.lines)"
+          (keydown)="onKeydown($event)"
+          (appSwipe)="onSwipe($event)"
+          (tap)="rotateTap()"
+        >
+          <canvas #canvas class="pg-canvas" [style.aspect-ratio]="width + ' / ' + height" aria-hidden="true"></canvas>
+          @if (phase() === 'ready' || phase() === 'paused') {
+            <div class="pg-overlay">
+              @if (phase() === 'paused') {
+              <span>{{ pg.paused }}</span>
+            }
+              <button type="button" class="btn-x btn-primary-x" tabindex="-1" (click)="start(); $event.stopPropagation()">
+                {{ phase() === 'paused' ? pg.resume : pg.start }}
+              </button>
+            </div>
+          }
+        </div>
+
+        <div class="bd-side">
+          <section class="bd-box" [attr.aria-label]="nextLabel()">
+            <h2 class="bd-box-title" aria-hidden="true">{{ t.next }}</h2>
+            @for (type of next(); track $index) {
+              <div class="bd-mini" aria-hidden="true">
+                @for (row of preview(type); track $index) {
+                  <div class="bd-mini-row">
+                    @for (filled of row; track $index) {
+                      <span class="bd-mini-cell" [style.background]="filled ? colors[type] : 'transparent'"></span>
+                    }
+                  </div>
+                }
+              </div>
+            }
+          </section>
+        </div>
+      </div>
+      <p class="pg-hint pg-desktop">{{ pg.focusHint }}</p>
+
+      <div class="bd-touch">
+        <app-direction-pad [labels]="padLabels()" (move)="onPad($event)">
+          <button type="button" class="bd-mid" (click)="hardDropButton()" [attr.aria-label]="t.hardDrop">⤓</button>
+        </app-direction-pad>
+        <div class="bd-touch-actions">
+          <button type="button" class="btn-x btn-ghost-x btn-sm-x" (click)="holdButton()">{{ t.holdAction }}</button>
+          <button type="button" class="btn-x btn-ghost-x btn-sm-x" (click)="togglePause()">
+            {{ phase() === 'running' ? pg.pause : phase() === 'paused' ? pg.resume : pg.start }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <aside class="pg-panel" [attr.aria-label]="pg.controlsLabel">
+      <app-game-stats [items]="stats()"></app-game-stats>
+      <div class="pg-toolbar">
+        @if (phase() === 'running') {
+          <button type="button" class="btn-x btn-ghost-x" (click)="pause()">{{ pg.pause }}</button>
+        } @else if (phase() !== 'over') {
+          <button type="button" class="btn-x btn-ghost-x" (click)="start()">{{ phase() === 'paused' ? pg.resume : pg.start }}</button>
+        }
+        <button type="button" class="btn-x btn-primary-x" (click)="restart()">{{ pg.restart }}</button>
+      </div>
+    </aside>
+  </div>
+
+  <app-result-dialog
+    [open]="showResult()"
+    kind="lose"
+    [message]="t.overMessage(s.score, s.lines, s.level)"
+    [newRecord]="newRecord()"
+    (playAgain)="restart()"
+    (closed)="showResult.set(false)"
+  ></app-result-dialog>
+</app-game-page>

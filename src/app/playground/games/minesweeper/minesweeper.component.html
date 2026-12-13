@@ -1,0 +1,62 @@
+@let t = this.t();
+@let pg = this.pg();
+@let s = state();
+<app-game-page game="minesweeper" [content]="content" [snippets]="snippets">
+  <div class="ms-top">
+    <p class="pg-status" role="status">{{ status() }}</p>
+    <app-game-stats [items]="stats()"></app-game-stats>
+  </div>
+
+  <div class="ms-scroll">
+    <div
+      #grid
+      class="ms-grid"
+      [class.is-over]="s.status === 'won' || s.status === 'lost'"
+      [style.--cols]="s.cols"
+      role="group"
+      [attr.aria-label]="t.board(s.rows, s.cols)"
+      (keydown)="onKeydown($event)"
+    >
+      @for (cell of s.cells; track $index) {
+        <button
+          type="button"
+          class="ms-cell"
+          [class.is-open]="cell.revealed"
+          [class.is-mine]="cell.revealed && cell.mine"
+          [class.is-exploded]="s.exploded === $index"
+          [class.is-wrong]="s.status === 'lost' && cell.flagged && !cell.mine"
+          [attr.data-n]="cell.revealed && !cell.mine ? cell.adjacent : null"
+          [attr.tabindex]="focusIndex() === $index ? 0 : -1"
+          [attr.aria-label]="cellLabel($index)"
+          (focus)="focusIndex.set($index)"
+          (click)="onCell($index)"
+          (contextmenu)="onContextMenu($event, $index)"
+        >
+          @if (cell.revealed && cell.mine) {
+            <fa-icon [icon]="icons.mine"></fa-icon>
+          } @else if (cell.flagged) {
+            <fa-icon [icon]="icons.flag" class="ms-flag"></fa-icon>
+          } @else if (cell.revealed && cell.adjacent) {
+            {{ cell.adjacent }}
+          }
+        </button>
+      }
+    </div>
+  </div>
+
+  <div class="ms-controls">
+    <app-option-picker [label]="pg.difficulty" [options]="levelOptions()" [value]="level()" (valueChange)="setLevel($event)"></app-option-picker>
+    <app-option-picker [label]="t.mode" [options]="modeOptions()" [value]="mode()" (valueChange)="mode.set($event)"></app-option-picker>
+    <button type="button" class="btn-x btn-primary-x" (click)="restart()">{{ pg.restart }}</button>
+  </div>
+
+  <app-result-dialog
+    [open]="showResult()"
+    [kind]="s.status === 'won' ? 'win' : 'lose'"
+    [heading]="s.status === 'won' ? t.won : t.lost"
+    [message]="resultMessage()"
+    [newRecord]="newRecord()"
+    (playAgain)="restart()"
+    (closed)="showResult.set(false)"
+  ></app-result-dialog>
+</app-game-page>

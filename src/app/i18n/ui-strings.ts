@@ -27,6 +27,7 @@ const pt = {
     education: 'Formação',
     certificates: 'Certificações',
     explore: 'Explorar',
+    playground: 'Dev Playground',
     toggleMenu: 'Abrir ou fechar o menu',
     language: 'Idioma',
     switchLanguage: 'Switch to English',
@@ -286,6 +287,11 @@ const pt = {
       title: 'Explorar · Joshua Maia Rodrigues',
       description: 'Ferramentas interativas sobre arquitetura de software, desafios de engenharia, competências e trajetória profissional.',
     },
+    playground: {
+      title: 'Dev Playground · Joshua Maia Rodrigues',
+      description:
+        'Oito jogos interativos feitos com Angular, TypeScript, Canvas e Three.js, com explicações técnicas de algoritmos como Minimax, Flood Fill, Backtracking e permutações do cubo 3D.',
+    },
   },
 };
 
@@ -313,6 +319,7 @@ const en: UiStrings = {
     education: 'Education',
     certificates: 'Certificates',
     explore: 'Explore',
+    playground: 'Dev Playground',
     toggleMenu: 'Open or close the menu',
     language: 'Language',
     switchLanguage: 'Mudar para português',
@@ -568,6 +575,11 @@ const en: UiStrings = {
     explore: {
       title: 'Explore · Joshua Maia Rodrigues',
       description: 'Interactive tools about software architecture, engineering challenges, skills and career.',
+    },
+    playground: {
+      title: 'Dev Playground · Joshua Maia Rodrigues',
+      description:
+        'Eight interactive games built with Angular, TypeScript, Canvas and Three.js, with technical write-ups of algorithms such as Minimax, Flood Fill, Backtracking and 3D cube permutations.',
     },
   },
 };
