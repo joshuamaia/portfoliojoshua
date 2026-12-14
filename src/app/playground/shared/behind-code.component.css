@@ -122,3 +122,13 @@ html[data-contrast='high'] .bc-code pre {
   background: #000;
   color: #fff;
 }
+
+.bc-note {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--heading);
+  font-weight: 600;
+}

@@ -9,7 +9,9 @@ export type GameId =
   | 'block-drop'
   | 'minesweeper'
   | 'sudoku'
-  | 'cube';
+  | 'cube'
+  | 'maze-chase'
+  | 'neural-flight';
 
 export type Complexity = 'basic' | 'intermediate' | 'advanced';
 
@@ -26,6 +28,8 @@ export interface GameInfo {
   /** Principais tecnologias e algoritmos (exibidos como chips) */
   highlights: Text[];
   record: RecordSummary;
+  /** O jogo oferece Modo Desenvolvedor (visualização da IA, métricas e controles de execução) */
+  devMode?: boolean;
 }
 
 /** Instruções de uso exibidas em "Como jogar" */
@@ -49,6 +53,10 @@ export interface BehindTheCode {
   architecture: L;
   complexity: { operation: L; cost: string }[];
   snippets: SnippetRef[];
+  /** Limitações conhecidas da implementação */
+  limitations?: L[];
+  /** Observação destacada (ex.: "sem IA generativa nem APIs externas") */
+  note?: L;
 }
 
 export interface GameContent {

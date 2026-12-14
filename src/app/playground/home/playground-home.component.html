@@ -20,6 +20,9 @@
         </div>
         <h2 class="card-title ph-title">{{ name }}</h2>
         <p class="ph-desc">{{ i18n.t(game.description) }}</p>
+        @if (game.devMode) {
+          <p class="ph-dev"><span aria-hidden="true">&lt;/&gt;</span> {{ pg.devMode }}</p>
+        }
         <p class="visually-hidden">{{ pg.highlightsLabel }}:</p>
         <ul class="chips ph-chips">
           @for (item of game.highlights; track $index) {

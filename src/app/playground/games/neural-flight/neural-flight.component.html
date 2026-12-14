@@ -1,0 +1,277 @@
+@let t = this.t();
+@let pg = this.pg();
+@let mode = this.mode();
+<app-game-page game="neural-flight" [content]="content" [snippets]="snippets">
+  <div class="pg-layout">
+    <div class="pg-stage">
+      <p class="pg-status" role="status">{{ status() }}</p>
+      <div
+        #board
+        class="pg-focus nf-board"
+        tabindex="0"
+        role="group"
+        [attr.aria-label]="t.canvas(t.modes[mode], hud().score)"
+        aria-describedby="nf-hint"
+        (keydown)="onKeydown($event)"
+        (pointerdown)="onPointerDown($event)"
+      >
+        <canvas #canvas class="pg-canvas" [style.aspect-ratio]="width + ' / ' + height" aria-hidden="true"></canvas>
+        @if ((phase() === 'ready' || phase() === 'paused') && !accelerated()) {
+          <div class="pg-overlay" [class.nf-overlay-dev]="devMode() && phase() === 'paused'">
+            @if (phase() === 'paused') {
+              <span>{{ pg.paused }}</span>
+            }
+            @if (mode === 'demo' && !demoAvailable()) {
+              <span class="nf-overlay-text">{{ t.noNetwork }}</span>
+            } @else {
+              <button type="button" class="btn-x btn-primary-x" tabindex="-1" (click)="start(); $event.stopPropagation()">
+                {{ phase() === 'paused' ? pg.resume : pg.start }}
+              </button>
+            }
+          </div>
+        }
+      </div>
+      <p id="nf-hint" class="pg-hint pg-desktop">{{ pg.focusHint }}</p>
+      @if (mode === 'classic') {
+        <button type="button" class="btn-x btn-primary-x nf-flap pg-touch" (click)="flap()">{{ t.flap }}</button>
+      }
+    </div>
+
+    <aside class="pg-panel" [attr.aria-label]="pg.controlsLabel">
+      <app-option-picker [label]="t.mode" [options]="modeOptions()" [value]="mode" (valueChange)="setMode($event)"></app-option-picker>
+      <app-game-stats [items]="stats()"></app-game-stats>
+      @if (mode === 'demo') {
+        @if (demoSource(); as source) {
+          <p class="nf-note">{{ t.networkSource }}: <strong>{{ t.sources[source] }}</strong></p>
+        }
+        <p class="nf-note">{{ t.comparisonText(humanBest(), aiBest()) }}</p>
+      }
+      @if (mode !== 'classic') {
+        <app-option-picker [label]="t.speed" [options]="speedOptions" [value]="speedKey()" [disabled]="accelerated()" (valueChange)="setSpeed($event)"></app-option-picker>
+      }
+      <div class="pg-toolbar">
+        @if (phase() === 'running') {
+          <button type="button" class="btn-x btn-ghost-x" (click)="pause()">{{ pg.pause }}</button>
+        } @else if (phase() !== 'over' && !accelerated()) {
+          <button type="button" class="btn-x btn-ghost-x" [disabled]="mode === 'demo' && !demoAvailable()" (click)="start()">
+            {{ phase() === 'paused' ? pg.resume : pg.start }}
+          </button>
+        }
+        @if (mode === 'training') {
+          <button type="button" class="btn-x btn-primary-x" (click)="restartTraining()">{{ t.restartTraining }}</button>
+        } @else {
+          <button type="button" class="btn-x btn-primary-x" [disabled]="mode === 'demo' && !demoAvailable()" (click)="restart()">{{ pg.restart }}</button>
+        }
+      </div>
+      <button
+        type="button"
+        class="btn-x btn-ghost-x nf-dev-toggle"
+        [class.pg-btn-active]="devMode()"
+        [attr.aria-pressed]="devMode()"
+        (click)="toggleDev()"
+      >
+        &lt;/&gt; {{ devMode() ? t.devOff : t.devOn }}
+      </button>
+    </aside>
+  </div>
+
+  @if (devMode()) {
+    <section id="nf-dev" class="nf-dev" [attr.aria-label]="t.devTitle">
+      <header class="nf-dev-head">
+        <h2>{{ t.devTitle }}</h2>
+        <p>{{ t.devIntro }}</p>
+      </header>
+
+      <div class="nf-grid">
+        @if (mode !== 'classic') {
+          <section class="nf-card">
+            <h3>{{ t.network }}</h3>
+            <app-network-view
+              [snapshot]="network()"
+              [inputLabels]="t.inputs"
+              [outputLabel]="t.output"
+              [positiveLabel]="t.positive"
+              [negativeLabel]="t.negative"
+              [description]="t.networkDescription"
+            ></app-network-view>
+          </section>
+        }
+
+        <section class="nf-card">
+          <h3>{{ t.sensorsTitle }}</h3>
+          <dl class="nf-sensors">
+            @for (value of sensorValues(); track $index; let i = $index) {
+              <div>
+                <dt>{{ t.inputs[i] }}</dt>
+                <dd>{{ value.toFixed(3) }}</dd>
+              </div>
+            }
+          </dl>
+          <h3>{{ t.display }}</h3>
+          <ul class="nf-checks">
+            @if (mode === 'training') {
+              <li><label><input type="checkbox" [checked]="showAll()" (change)="toggleDisplay('showAll')" /> {{ t.showAll }}</label></li>
+            }
+            <li><label><input type="checkbox" [checked]="showSensors()" (change)="toggleDisplay('sensors')" /> {{ t.sensors }}</label></li>
+            <li><label><input type="checkbox" [checked]="showHitboxes()" (change)="toggleDisplay('hitboxes')" /> {{ t.hitboxes }}</label></li>
+          </ul>
+        </section>
+
+        @if (mode !== 'classic') {
+          <section class="nf-card">
+            <h3>{{ t.training }}</h3>
+            <div class="pg-toolbar">
+              <button type="button" class="btn-x btn-ghost-x" [disabled]="phase() === 'running' || phase() === 'over' || accelerated()" (click)="stepOnce()">
+                {{ t.step }}
+              </button>
+              @if (mode === 'training') {
+                <button type="button" class="btn-x btn-ghost-x" [disabled]="phase() === 'running' || phase() === 'over' || accelerated()" (click)="finishGeneration()">
+                  {{ t.nextGeneration }}
+                </button>
+              }
+            </div>
+            @if (mode === 'training') {
+              <button type="button" class="btn-x btn-ghost-x" [class.pg-btn-active]="accelerated()" [attr.aria-pressed]="accelerated()" [disabled]="phase() === 'over'" (click)="toggleAccelerated()">
+                {{ accelerated() ? t.acceleratedOff : t.acceleratedOn }}
+              </button>
+              <p class="pg-hint">{{ t.acceleratedNote(usesWorker()) }}</p>
+              <fieldset class="nf-agent">
+                <legend>{{ t.agent }}</legend>
+                <label class="nf-inline"><input type="checkbox" [checked]="selected() === null" (change)="follow()" /> {{ t.followBest }}</label>
+                <div class="nf-agent-row">
+                  <button type="button" class="btn-x btn-ghost-x" (click)="selectAgent(highlight() - 1)">{{ t.previous }}</button>
+                  <label class="nf-number">
+                    <span class="visually-hidden">{{ t.agentNumber }}</span>
+                    <input type="number" min="1" [max]="hud().population" [value]="highlight() + 1" (change)="selectAgent($any($event.target).valueAsNumber - 1)" />
+                  </label>
+                  <button type="button" class="btn-x btn-ghost-x" (click)="selectAgent(highlight() + 1)">{{ t.next }}</button>
+                </div>
+                @if (!highlightAlive()) {
+                  <p class="pg-hint">#{{ highlight() + 1 }}: {{ t.dead }}</p>
+                }
+                <p class="pg-hint">{{ t.leaderNote }}</p>
+              </fieldset>
+            }
+          </section>
+        }
+      </div>
+
+      @if (mode === 'training') {
+        <section class="nf-card">
+          <h3>{{ t.charts }}</h3>
+          <div class="nf-charts">
+            <app-evolution-chart
+              [title]="t.chartFitness"
+              [series]="fitnessSeries()"
+              [labels]="generations()"
+              [xLabel]="t.generationAxis"
+              [emptyText]="t.chartEmpty"
+              [tableLabel]="t.chartTable"
+              [hint]="t.chartHint"
+            ></app-evolution-chart>
+            <app-evolution-chart
+              [title]="t.chartScore"
+              [series]="scoreSeries()"
+              [labels]="generations()"
+              [xLabel]="t.generationAxis"
+              [emptyText]="t.chartEmpty"
+              [tableLabel]="t.chartTable"
+              [hint]="t.chartHint"
+            ></app-evolution-chart>
+            <app-evolution-chart
+              [title]="t.chartDiversity"
+              [series]="diversitySeries()"
+              [labels]="generations()"
+              [xLabel]="t.generationAxis"
+              [emptyText]="t.chartEmpty"
+              [tableLabel]="t.chartTable"
+              [hint]="t.chartHint"
+            ></app-evolution-chart>
+          </div>
+          <p class="pg-hint">{{ t.diversityNote }}</p>
+        </section>
+
+        <section class="nf-card">
+          <h3>{{ t.config }}</h3>
+          @let d = draft();
+          <div class="nf-config">
+            @for (key of configKeys; track key) {
+              <label class="nf-field">
+                <span>{{ t.configField[key] }}</span>
+                <input
+                  type="number"
+                  [min]="limits[key].min"
+                  [max]="limits[key].max"
+                  [step]="limits[key].integer ? 1 : 0.01"
+                  [value]="d[key]"
+                  (input)="updateDraft(key, $any($event.target).value)"
+                />
+              </label>
+            }
+            <app-option-picker
+              [label]="t.configField.selection"
+              [options]="selectionOptions()"
+              [value]="d.selection"
+              (valueChange)="updateDraft('selection', $event)"
+            ></app-option-picker>
+          </div>
+          <div class="pg-toolbar">
+            <button type="button" class="btn-x btn-primary-x" [disabled]="accelerated()" (click)="applyConfig()">{{ t.apply }}</button>
+            <button type="button" class="btn-x btn-ghost-x" (click)="restoreDefaults()">{{ t.restoreDefaults }}</button>
+          </div>
+          @switch (configMessage()) {
+            @case ('applied') {
+              <p class="nf-msg" role="status">{{ t.applied }}</p>
+            }
+            @case ('invalid') {
+              <p class="nf-msg nf-error" role="alert">{{ t.invalidConfig }}</p>
+            }
+            @case ('restart') {
+              <div class="nf-msg nf-warn" role="alert">
+                <p>{{ t.restartNeeded }}</p>
+                <div class="pg-toolbar">
+                  <button type="button" class="btn-x btn-primary-x" (click)="confirmRestart()">{{ t.confirmRestart }}</button>
+                  <button type="button" class="btn-x btn-ghost-x" (click)="cancelRestart()">{{ t.cancel }}</button>
+                </div>
+              </div>
+            }
+          }
+        </section>
+      }
+
+      @if (mode !== 'classic') {
+        <section class="nf-card">
+          <h3>{{ t.files }}</h3>
+          @if (fileInfo(); as info) {
+            <p>
+              <strong>{{ t.sources[info.source] }}</strong> — {{ t.bestInfo(info.fitness, info.score, info.generation) }}
+            </p>
+          } @else {
+            <p class="pg-hint">{{ t.noBest }}</p>
+          }
+          <div class="pg-toolbar">
+            <button type="button" class="btn-x btn-ghost-x" [disabled]="!hasBest()" (click)="saveBest()">{{ t.save }}</button>
+            <button type="button" class="btn-x btn-ghost-x" (click)="loadSaved()">{{ t.load }}</button>
+            <button type="button" class="btn-x btn-ghost-x" [disabled]="!hasBest()" (click)="exportBest()">{{ t.export }}</button>
+            <label class="btn-x btn-ghost-x nf-file">
+              {{ t.import }}
+              <input type="file" accept="application/json,.json" class="visually-hidden" (change)="importFile($event)" />
+            </label>
+          </div>
+          @if (fileMessage(); as message) {
+            <p class="nf-msg" [class.nf-error]="fileError()" [attr.role]="fileError() ? 'alert' : 'status'">{{ message }}</p>
+          }
+        </section>
+      }
+    </section>
+  }
+
+  <app-result-dialog
+    [open]="showResult()"
+    kind="lose"
+    [message]="t.overMessage(hud().score)"
+    [newRecord]="newRecord()"
+    (playAgain)="restart()"
+    (closed)="showResult.set(false)"
+  ></app-result-dialog>
+</app-game-page>

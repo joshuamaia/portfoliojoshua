@@ -15,7 +15,7 @@ export const ROUTES = [
   '/explore/timeline/',
   '/explore/resume/',
   '/playground/',
-  ...['tic-tac-toe', 'memory', 'snake', 'number-merge', 'block-drop', 'minesweeper', 'sudoku', 'cube'].map((id) => `/playground/${id}/`),
+  ...['tic-tac-toe', 'memory', 'snake', 'number-merge', 'block-drop', 'minesweeper', 'sudoku', 'cube', 'maze-chase', 'neural-flight'].map((id) => `/playground/${id}/`),
 ];
 
 export interface Prefs {

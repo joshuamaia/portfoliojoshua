@@ -1,0 +1,193 @@
+.mc-board {
+  position: relative;
+  width: min(100%, 460px);
+  touch-action: none;
+}
+
+.mc-board .pg-canvas {
+  width: 100%;
+}
+
+.dp-mid {
+  width: 100%;
+  height: 100%;
+  border: 1px solid var(--accent-border);
+  border-radius: 14px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.mc-sound {
+  display: grid;
+  gap: 10px;
+}
+
+.mc-volume {
+  display: grid;
+  gap: 4px;
+  font: 500 0.75rem var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+}
+
+.mc-volume input {
+  width: 100%;
+  accent-color: var(--accent);
+}
+
+.mc-dev-toggle {
+  font-family: var(--font-mono);
+}
+
+.mc-dev {
+  display: grid;
+  gap: 16px;
+  margin-top: 24px;
+  padding: 18px;
+  border: 1px dashed var(--accent-border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.mc-dev-head h2 {
+  margin: 0 0 4px;
+  font: 700 1.05rem var(--font-mono);
+  color: var(--heading);
+}
+
+.mc-dev-head p {
+  margin: 0;
+  color: var(--text-soft);
+}
+
+.mc-dev-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+.mc-card {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+
+.mc-card h3 {
+  margin: 0;
+  font: 600 0.8rem var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--heading);
+}
+
+.mc-card .pg-hint {
+  margin: 0;
+}
+
+.mc-assisted {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--warning);
+  color: var(--heading);
+  font-size: 0.85rem;
+}
+
+.mc-checks {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mc-checks label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.mc-checks input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}
+
+.mc-perf {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+
+.mc-perf div {
+  display: grid;
+  gap: 2px;
+}
+
+.mc-perf dt {
+  font-size: 0.75rem;
+  color: var(--text-soft);
+}
+
+.mc-perf dd {
+  margin: 0;
+  font: 600 0.95rem var(--font-mono);
+  color: var(--heading);
+}
+
+.mc-table-wrap {
+  overflow-x: auto;
+}
+
+.mc-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.mc-table th,
+.mc-table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.mc-table td {
+  font-family: var(--font-mono);
+}
+
+.mc-table thead th {
+  font: 600 0.72rem var(--font-mono);
+  text-transform: uppercase;
+  color: var(--text-soft);
+}
+
+.mc-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border-radius: 3px;
+}
+
+/* No Modo Desenvolvedor, a pausa não esconde o labirinto: é preciso inspecionar as camadas */
+.mc-board .pg-overlay.mc-overlay-dev {
+  inset: auto 8px 8px auto;
+  grid-auto-flow: column;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  backdrop-filter: none;
+  font-size: 0.85rem;
+}

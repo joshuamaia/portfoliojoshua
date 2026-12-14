@@ -1,0 +1,198 @@
+@let t = this.t();
+@let pg = this.pg();
+@let hud = this.hud();
+<app-game-page game="maze-chase" [content]="content" [snippets]="snippets">
+  <div class="pg-layout">
+    <div class="pg-stage">
+      <p class="pg-status" role="status">{{ status() }}</p>
+      <div
+        #board
+        class="pg-focus mc-board"
+        tabindex="0"
+        role="group"
+        [attr.aria-label]="t.canvas(hud.score, hud.lives, hud.level, hud.left)"
+        aria-describedby="mc-hint"
+        (keydown)="onKeydown($event)"
+        (appSwipe)="move($event)"
+        (tap)="togglePause()"
+      >
+        <canvas #canvas class="pg-canvas" [style.aspect-ratio]="width() + ' / ' + height()" aria-hidden="true"></canvas>
+        @if (phase() === 'ready' || phase() === 'paused') {
+          <div class="pg-overlay" [class.mc-overlay-dev]="devMode()">
+            @if (phase() === 'paused') {
+              <span>{{ pg.paused }}</span>
+            }
+            <button type="button" class="btn-x btn-primary-x" tabindex="-1" (click)="start(); $event.stopPropagation()">
+              {{ phase() === 'paused' ? pg.resume : pg.start }}
+            </button>
+          </div>
+        }
+      </div>
+      <p id="mc-hint" class="pg-hint pg-desktop">{{ pg.focusHint }}</p>
+      <app-direction-pad class="pg-touch" (move)="move($event)">
+        <button type="button" class="dp-mid" (click)="togglePause()" [attr.aria-label]="phase() === 'running' ? pg.pause : pg.resume">
+          {{ phase() === 'running' ? 'II' : '▶' }}
+        </button>
+      </app-direction-pad>
+    </div>
+
+    <aside class="pg-panel" [attr.aria-label]="pg.controlsLabel">
+      <app-option-picker
+        [label]="pg.difficulty"
+        [options]="levelOptions()"
+        [value]="level()"
+        [disabled]="phase() === 'running'"
+        (valueChange)="setLevel($event)"
+      ></app-option-picker>
+      <app-game-stats [items]="stats()"></app-game-stats>
+      <div class="pg-toolbar">
+        @if (phase() === 'running') {
+          <button type="button" class="btn-x btn-ghost-x" (click)="pause()">{{ pg.pause }}</button>
+        } @else if (phase() !== 'over') {
+          <button type="button" class="btn-x btn-ghost-x" (click)="start()">{{ phase() === 'paused' ? pg.resume : pg.start }}</button>
+        }
+        <button type="button" class="btn-x btn-primary-x" (click)="restart()">{{ pg.restart }}</button>
+      </div>
+
+      <div class="mc-sound">
+        <button type="button" class="btn-x btn-ghost-x" [attr.aria-pressed]="soundOn()" (click)="toggleSound()">
+          {{ t.sound }}: {{ soundOn() ? t.soundOn : t.soundOff }}
+        </button>
+        <label class="mc-volume">
+          <span>{{ t.volume }}</span>
+          <input
+            type="range"
+            min="0"
+            max="100"
+            step="5"
+            [value]="volume() * 100"
+            [disabled]="!soundOn()"
+            (input)="setVolume($any($event.target).valueAsNumber)"
+          />
+        </label>
+      </div>
+
+      <button
+        type="button"
+        class="btn-x btn-ghost-x mc-dev-toggle"
+        [class.pg-btn-active]="devMode()"
+        [attr.aria-pressed]="devMode()"
+        (click)="toggleDev()"
+      >
+        &lt;/&gt; {{ devMode() ? t.devOff : t.devOn }}
+      </button>
+    </aside>
+  </div>
+
+  @if (devMode()) {
+    @let perf = this.perf();
+    <section id="mc-dev" class="mc-dev" [attr.aria-label]="t.devTitle">
+      <header class="mc-dev-head">
+        <h2>{{ t.devTitle }}</h2>
+        <p>{{ t.devIntro }}</p>
+      </header>
+
+      <div class="mc-dev-grid">
+        <section class="mc-card">
+          <h3>{{ t.execution }}</h3>
+          <div class="pg-toolbar">
+            @if (phase() === 'running') {
+              <button type="button" class="btn-x btn-ghost-x" (click)="pause()">{{ pg.pause }}</button>
+            } @else if (phase() !== 'over') {
+              <button type="button" class="btn-x btn-ghost-x" (click)="start()">{{ phase() === 'paused' ? pg.resume : pg.start }}</button>
+            }
+            <button type="button" class="btn-x btn-ghost-x" [disabled]="phase() === 'running' || phase() === 'over'" (click)="stepOnce()">
+              {{ t.step }}
+            </button>
+          </div>
+          <app-option-picker [label]="t.speed" [options]="speedOptions" [value]="speed()" (valueChange)="setSpeed($event)"></app-option-picker>
+          <app-option-picker
+            [label]="t.algorithm"
+            [options]="algorithmOptions()"
+            [value]="algorithm()"
+            (valueChange)="setAlgorithm($event)"
+          ></app-option-picker>
+          <p class="pg-hint">{{ t.algorithmNote }}</p>
+          @if (assisted()) {
+            <p class="mc-assisted">{{ t.assisted }}</p>
+          }
+        </section>
+
+        <section class="mc-card">
+          <h3>{{ t.overlays }}</h3>
+          <ul class="mc-checks">
+            @for (key of overlayKeys; track key) {
+              <li>
+                <label>
+                  <input type="checkbox" [checked]="overlay()[key]" (change)="toggleOverlay(key)" />
+                  {{ t.overlay[key] }}
+                </label>
+              </li>
+            }
+          </ul>
+        </section>
+
+        <section class="mc-card">
+          <h3>{{ t.performance }}</h3>
+          <dl class="mc-perf">
+            <div><dt>{{ t.perf.fps }}</dt><dd>{{ perf.fps }}</dd></div>
+            <div><dt>{{ t.perf.update }}</dt><dd>{{ perf.updateMs }}</dd></div>
+            <div><dt>{{ t.perf.render }}</dt><dd>{{ perf.renderMs }}</dd></div>
+            <div><dt>{{ t.perf.ai }}</dt><dd>{{ perf.aiMs }}</dd></div>
+            <div><dt>{{ t.perf.searchesPerSecond }}</dt><dd>{{ perf.searchesPerSecond }}</dd></div>
+            <div><dt>{{ t.perf.searches }}</dt><dd>{{ perf.searches }}</dd></div>
+            <div><dt>{{ t.perf.visited }}</dt><dd>{{ perf.visited }}</dd></div>
+            <div><dt>{{ t.perf.avgVisited }}</dt><dd>{{ perf.avgVisited }}</dd></div>
+          </dl>
+          <p class="pg-hint">{{ t.perfNote }}</p>
+        </section>
+      </div>
+
+      <section class="mc-card mc-ai">
+        <h3>{{ t.aiPanel }}</h3>
+        <div class="mc-table-wrap" tabindex="0" role="region" [attr.aria-label]="t.aiCaption">
+          <table class="mc-table">
+            <caption class="visually-hidden">{{ t.aiCaption }}</caption>
+            <thead>
+              <tr>
+                <th scope="col">{{ t.col.sentinel }}</th>
+                <th scope="col">{{ t.col.strategy }}</th>
+                <th scope="col">{{ t.col.mode }}</th>
+                <th scope="col">{{ t.col.target }}</th>
+                <th scope="col">{{ t.col.intent }}</th>
+                <th scope="col">{{ t.col.path }}</th>
+                <th scope="col">{{ t.col.visited }}</th>
+                <th scope="col">{{ t.col.cost }}</th>
+                <th scope="col">{{ t.col.ms }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of ghostRows(); track row.id) {
+                <tr>
+                  <th scope="row"><span class="mc-swatch" [style.background]="row.color" aria-hidden="true"></span>{{ t.ghost[row.id] }}</th>
+                  <td>{{ t.strategy[row.id] }}</td>
+                  <td>{{ t.mode[row.mode] }}</td>
+                  <td>{{ row.target }}</td>
+                  <td>{{ row.intent ? t.intent[row.intent] : t.none }}</td>
+                  <td>{{ row.path }}</td>
+                  <td>{{ row.visited }}</td>
+                  <td>{{ row.cost }}</td>
+                  <td>{{ row.ms }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+  }
+
+  <app-result-dialog
+    [open]="showResult()"
+    kind="lose"
+    [message]="t.over(hud.score, hud.level) + (assisted() ? ' ' + t.assistedOver : '')"
+    [newRecord]="newRecord()"
+    (playAgain)="restart()"
+    (closed)="showResult.set(false)"
+  ></app-result-dialog>
+</app-game-page>

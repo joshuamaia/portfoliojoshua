@@ -10,7 +10,7 @@ const pt = {
   title: 'Dev Playground',
   subtitle: 'Explorando algoritmos, estruturas de dados e tecnologias web por meio de experiências interativas.',
   intro:
-    'Oito jogos completos, feitos com Angular, TypeScript, Canvas e Three.js. Cada um traz a seção “Por trás do código”, com os algoritmos, as estruturas de dados e trechos reais da implementação.',
+    'Dez jogos completos, feitos com Angular, TypeScript, Canvas e Three.js, dois deles com IA comportamental e evolutiva implementada do zero. Cada um traz a seção “Por trás do código”, com os algoritmos, as estruturas de dados e trechos reais da implementação.',
   localOnly: 'Recordes e preferências ficam só neste navegador (localStorage). Nenhum dado é enviado a servidores.',
   storageUnavailable: 'O armazenamento local está indisponível: o jogo funciona normalmente, mas os recordes não serão salvos.',
   play: 'Jogar',
@@ -21,6 +21,7 @@ const pt = {
   highlightsLabel: 'Tecnologias e algoritmos',
   recordsLabel: 'Recorde local',
   noRecord: 'Nenhum recorde ainda',
+  devMode: 'Modo Desenvolvedor disponível',
   gamesPlayed: (n: number) => (n === 1 ? '1 partida jogada' : `${n} partidas jogadas`),
   difficulty: 'Dificuldade',
   levels: { easy: 'Fácil', medium: 'Médio', hard: 'Difícil' },
@@ -73,6 +74,7 @@ const pt = {
     code: 'Trechos da implementação',
     source: 'Arquivo',
     codeNote: 'Os trechos abaixo são extraídos automaticamente do código-fonte do jogo durante o build.',
+    limitations: 'Limitações conhecidas',
   },
   webglMissing: 'Este navegador não oferece WebGL, necessário para o cubo 3D. Os demais jogos continuam disponíveis.',
 };
@@ -84,7 +86,7 @@ const en: PlaygroundStrings = {
   title: 'Dev Playground',
   subtitle: 'Exploring algorithms, data structures, and web technologies through interactive experiences.',
   intro:
-    'Eight complete games built with Angular, TypeScript, Canvas and Three.js. Each one includes a “Behind the Code” section with the algorithms, data structures and real excerpts from the implementation.',
+    'Ten complete games built with Angular, TypeScript, Canvas and Three.js, two of them with behavioral and evolutionary AI implemented from scratch. Each one includes a “Behind the Code” section with the algorithms, data structures and real excerpts from the implementation.',
   localOnly: 'Records and preferences stay in this browser only (localStorage). No data is sent to any server.',
   storageUnavailable: 'Local storage is unavailable: the game works normally, but records will not be saved.',
   play: 'Play',
@@ -95,6 +97,7 @@ const en: PlaygroundStrings = {
   highlightsLabel: 'Technologies and algorithms',
   recordsLabel: 'Local record',
   noRecord: 'No record yet',
+  devMode: 'Developer Mode available',
   gamesPlayed: (n: number) => (n === 1 ? '1 game played' : `${n} games played`),
   difficulty: 'Difficulty',
   levels: { easy: 'Easy', medium: 'Medium', hard: 'Hard' },
@@ -147,6 +150,7 @@ const en: PlaygroundStrings = {
     code: 'Implementation excerpts',
     source: 'File',
     codeNote: 'The excerpts below are extracted automatically from the game source code at build time.',
+    limitations: 'Known limitations',
   },
   webglMissing: 'This browser does not provide WebGL, which the 3D cube needs. The other games are still available.',
 };

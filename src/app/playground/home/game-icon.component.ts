@@ -58,6 +58,22 @@ import { GameId } from '../game.model';
           <path d="M32 30v28L10 44V18z" class="gi-fill-b" />
           <path d="M17.3 14l22 12M24.7 10l22 12M46.7 14l-22 12M39.3 10l-22 12M17.3 22.7v26M24.7 26.7v26M32 30l22-12M32 39.3l22-12M32 48.7l22-12M41.3 24.7v26M46.7 22v26" class="gi-thin" />
         }
+        @case ('maze-chase') {
+          <rect x=6 y=6 width=52 height=52 rx=6 class="gi-card" />
+          <path d="M18 6v16M6 34h14M32 20v14h12M46 6v8M58 46H44v12M30 58V46" class="gi-line" />
+          <path d="M12 52V40h12V28h14v-8h14" class="gi-path" />
+          <circle cx="12" cy="52" r="4" class="gi-fill-a" />
+          <rect x="47" y="15" width="10" height="10" rx="3" class="gi-fill-b" />
+        }
+        @case ('neural-flight') {
+          <path d="M12 14L32 22M12 14L32 42M12 32L32 22M12 32L32 42M12 50L32 22M12 50L32 42M32 22L52 32M32 42L52 32" class="gi-thin" />
+          <circle cx="12" cy="14" r="5" class="gi-card" />
+          <circle cx="12" cy="32" r="5" class="gi-card" />
+          <circle cx="12" cy="50" r="5" class="gi-card" />
+          <circle cx="32" cy="22" r="5" class="gi-fill-b" />
+          <circle cx="32" cy="42" r="5" class="gi-fill-b" />
+          <path d="M44 26l14 6-14 6 4-6z" class="gi-fill-a" />
+        }
       }
     </svg>
   `,
@@ -103,6 +119,13 @@ import { GameId } from '../game.model';
     .gi-snake {
       stroke: var(--accent);
       stroke-width: 8;
+    }
+    .gi-path {
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 3;
+      stroke-dasharray: 4 4;
+      stroke-linecap: round;
     }
     .gi-flag {
       stroke: var(--danger);

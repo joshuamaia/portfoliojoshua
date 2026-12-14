@@ -123,3 +123,16 @@ app-game-icon {
 .ph-play {
   align-self: stretch;
 }
+
+.ph-dev {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  margin: 0;
+  padding: 3px 10px;
+  border: 1px dashed var(--accent-border);
+  border-radius: 999px;
+  font: 600 0.74rem var(--font-mono);
+  color: var(--accent);
+}

@@ -40,7 +40,7 @@ Currículo profissional e portfólio de **Joshua Maia Rodrigues** — Tech Lead,
 | **Cursos** (`/escolaridades/extra`) | Cursos complementares e certificados digitalizados |
 | **Certificações** (`/certificados`) | Certificações profissionais e cursos certificados, com espaço para links de validação |
 | **Explorar** (`/explore`) | Architecture Explorer, Engineering Challenges, mapa de competências, linha do tempo interativa e currículo direcionado |
-| **Dev Playground** (`/playground`) | Oito jogos que rodam no navegador para demonstrar algoritmos, estruturas de dados e tecnologias web ([detalhes](#dev-playground)) |
+| **Dev Playground** (`/playground`) | Dez jogos que rodam no navegador para demonstrar algoritmos, estruturas de dados e tecnologias web, dois deles com IA comportamental e evolutiva implementada do zero ([detalhes](#dev-playground)) |
 | **Acessibilidade** (`/acessibilidade`) | Declaração de acessibilidade |
 | **Currículo em PDF** | Versão visual e versão ATS, em português e inglês, geradas a partir dos mesmos dados do site |
 
@@ -50,9 +50,9 @@ Currículo profissional e portfólio de **Joshua Maia Rodrigues** — Tech Lead,
 
 *Explorando algoritmos, estruturas de dados e tecnologias web por meio de experiências interativas.*
 
-Seção em `/playground` com oito jogos completos, executados só no navegador: sem backend, sem APIs externas e sem coleta de dados. Cada jogo tem instruções, controles por teclado, mouse e toque, textos em português e inglês, temas claro, escuro e de alto contraste, recordes locais e a seção **"Por trás do código"**, que explica objetivo, algoritmos, estruturas de dados, desafios, arquitetura e complexidade, com trechos reais do código-fonte e destaque de sintaxe.
+Seção em `/playground` com dez jogos completos, executados só no navegador: sem backend, sem APIs externas e sem coleta de dados. Cada jogo tem instruções, controles por teclado, mouse e toque, textos em português e inglês, temas claro, escuro e de alto contraste, recordes locais e a seção **"Por trás do código"**, que explica objetivo, algoritmos, estruturas de dados, desafios, arquitetura e complexidade, com trechos reais do código-fonte e destaque de sintaxe.
 
-![Página do Dev Playground com os oito jogos](readme/playground/home.png)
+![Página do Dev Playground com os dez jogos](readme/playground/home.png)
 
 | Jogo | Destaques técnicos |
 |---|---|
@@ -64,6 +64,8 @@ Seção em `/playground` com oito jogos completos, executados só no navegador: 
 | **Campo Minado** | Primeiro clique sempre seguro, abertura em BFS iterativa, *chord* e modo bandeira para celular |
 | **Sudoku** | Geração com solução única por backtracking (MRV) em Web Worker, dificuldade definida pelas técnicas lógicas exigidas, anotações, dicas e verificação de erros |
 | **Cubo Mágico 3D** | Three.js/WebGL sobre um modelo matemático real (matrizes de rotação inteiras), notação U D L R F B e camadas do meio M E S, desfazer/refazer, cronômetro, invariantes de solvabilidade e demonstração da sequência inversa |
+| **Caça no Labirinto** (IA comportamental) | Quatro sentinelas com Strategy Pattern (perseguidora, emboscadora, estrategista e errante), máquina de estados (dispersão, perseguição, vulnerável, capturada, na base), BFS e A* implementados do zero e alternáveis durante a partida, três labirintos próprios validados por BFS, túneis, buffer de entrada e Modo Desenvolvedor |
+| **Voo Neural** (IA evolutiva) | Rede neural 5 → 8 → 1 (tanh/sigmoide) e algoritmo genético próprios (torneio ou roleta, cruzamento uniforme, mutação gaussiana, elitismo de 5%), 100 agentes nos mesmos portais, semente reproduzível, gráficos da evolução, modo acelerado em Web Worker e exportação/importação da rede em JSON |
 
 | | |
 |---|---|
@@ -71,6 +73,7 @@ Seção em `/playground` com oito jogos completos, executados só no navegador: 
 | ![Snake](readme/playground/snake.png) | ![Fusão de Números](readme/playground/number-merge.png) |
 | ![Queda de Blocos](readme/playground/block-drop.png) | ![Campo Minado](readme/playground/minesweeper.png) |
 | ![Sudoku](readme/playground/sudoku.png) | ![Cubo Mágico 3D](readme/playground/cube.png) |
+| ![Caça no Labirinto com caminhos e nós visitados do Modo Desenvolvedor](readme/playground/maze-chase.png) | ![Voo Neural treinando 100 agentes, com sensores do agente em destaque](readme/playground/neural-flight.png) |
 
 **Arquitetura** (`src/app/playground/`)
 
@@ -82,7 +85,62 @@ Seção em `/playground` com oito jogos completos, executados só no navegador: 
 - Recordes e preferências ficam só no `localStorage`, com chaves versionadas (`devPlayground:v1:<jogo>:<nome>`) e validação dos dados lidos. Se o armazenamento estiver indisponível, os jogos continuam funcionando e um aviso é exibido.
 - Recursos liberados ao sair de cada jogo: timers, `requestAnimationFrame`, Web Worker, geometrias, materiais e contexto WebGL.
 
-"Queda de Blocos" e "Fusão de Números" são implementações próprias das mecânicas de Tetris e 2048, sem nomes, logotipos ou visual oficiais. Os ícones dos cards são SVGs próprios.
+"Queda de Blocos" e "Fusão de Números" são implementações próprias das mecânicas de Tetris e 2048, sem nomes, logotipos ou visual oficiais. Da mesma forma, "Caça no Labirinto" e "Voo Neural" são jogos originais dos gêneros de perseguição em labirinto e de voo entre obstáculos: não usam nomes, personagens, labirintos, sprites, sons ou visual de jogos existentes. Os ícones dos cards são SVGs próprios.
+
+### IA comportamental e evolutiva
+
+Nos dois jogos, "IA" significa IA clássica de jogos e neuroevolução: algoritmos escritos em TypeScript e executados no navegador. **Não há IA generativa, APIs de IA, bibliotecas de aprendizado de máquina (TensorFlow.js etc.), backend nem envio de dados.** Os cards desses jogos indicam "Modo Desenvolvedor disponível".
+
+**Caça no Labirinto** (`games/maze-chase/`)
+
+- Labirinto como grafo implícito sobre uma matriz; conectividade validada por BFS (nenhum núcleo inalcançável, base acessível, sem becos).
+- BFS com fila própria e A* com heap binário e heurística de Manhattan que considera o túnel (admissível); caminho reconstruído pelos predecessores; nenhuma meia-volta no primeiro passo.
+- Strategy Pattern para as quatro sentinelas; máquina de estados pura com cronograma de dispersão/perseguição por dificuldade; pontuação, tempos e velocidades centralizados em `maze-chase.config.ts`.
+- Modo Desenvolvedor: camadas de grade, coordenadas, hitboxes e direção, caminhos com alvo e ponto de interceptação, nós visitados e regiões de dispersão; tabela por sentinela (estado, alvo, intenção, tamanho do caminho, nós visitados, custo e tempo da última busca); desempenho (FPS, update e render médios, IA por tick, buscas/s); pausa, passo a passo e velocidades 0,25×, 0,5×, 1× e 2×. Partidas com velocidade diferente de 1× ou passo a passo não contam como recorde.
+- Som sintetizado com Web Audio (sem arquivos de áudio), desligado por padrão, com volume.
+
+![Modo Desenvolvedor da Caça no Labirinto](readme/playground/maze-chase-dev.png)
+
+Experimento controlado (todas as combinações origem → destino de cada labirinto, mesmo custo nos dois algoritmos):
+
+| Labirinto | Casas | Buscas | BFS (nós visitados/busca) | A* (nós visitados/busca) | Redução |
+|---|---|---|---|---|---|
+| circuit | 185 | 34 225 | 93,0 | 29,4 | 68,4% |
+| grid | 188 | 35 344 | 94,5 | 28,3 | 70,1% |
+| twin-tunnels | 184 | 33 856 | 92,5 | 24,9 | 73,1% |
+
+**Voo Neural** (`games/neural-flight/`)
+
+- Três modos: **Clássico** (humano), **Treinar IA** (100 redes ao mesmo tempo) e **Demonstração** (a melhor rede voa sem ser alterada, comparada ao recorde humano). Recordes humanos e resultados da IA ficam separados.
+- Rede 5 → 8 → 1 em `Float64Array` (57 parâmetros), inicialização Xavier, tanh na camada oculta, sigmoide na saída, impulso quando a saída passa de 0,5 e intervalo mínimo entre impulsos. Entradas normalizadas: altura, velocidade vertical, distância até o próximo portal e distâncias até o topo e a base da abertura.
+- Algoritmo genético sem retropropagação: aptidão `1·tempo(s) + 0,01·distância(px) + 25·portais + 5·alinhamento` (pesos em `neural-flight.config.ts`), torneio (padrão) ou roleta (zeros e valores inválidos tratados), cruzamento uniforme, mutação gaussiana limitada a ±4 e elitismo de 5% sem mutação. Diversidade = média, nos 57 genes, do desvio-padrão de cada gene na população.
+- Física de passo fixo (1/60 s); todos os agentes de uma geração enfrentam os mesmos portais. Gerador Mulberry32 com fluxos separados para obstáculos (derivado da semente e da geração) e evolução: nenhum `Math.random` na lógica reproduzível.
+- Modo Desenvolvedor: sensores sobre o canvas, rede ao vivo em SVG (azul = peso positivo, vermelho = negativo, espessura = |peso|, preenchimento = ativação), seleção de agente ou "seguir o melhor vivo", gráficos reais por geração (aptidão melhor/média, portais melhor/média, diversidade) com tabela de dados, configuração do GA (aplicada na geração seguinte; mudar a semente pede confirmação para reiniciar), passo a passo, concluir geração, velocidades 1×, 2×, 5×, 10× e 20× e **modo acelerado** em Web Worker (mensagens tipadas, encerrado ao sair da página, com alternativa na thread principal).
+
+![Modo Desenvolvedor do Voo Neural](readme/playground/neural-flight-dev.png)
+
+![Gráficos reais de evolução do Voo Neural](readme/playground/neural-flight-charts.png)
+
+**Como reproduzir um experimento:** em "Treinar IA", abra o Modo Desenvolvedor, defina a semente e os parâmetros em "Configuração do algoritmo genético" e reinicie o treino. A mesma semente e a mesma configuração produzem exatamente o mesmo histórico, no modo visual ou no acelerado (verificado em teste). Para comparar seleções, repita só trocando "Torneio" por "Roleta".
+
+Resultados medidos (população 100, mutação 0,1 / 0,5, elitismo 5%, limite de 60 portais por geração, 50 gerações; "1ª geração no limite" = primeira geração em que algum agente atingiu 60 portais):
+
+| Seleção | Semente | Melhor na geração 1 (portais) | 1ª geração no limite | Média de portais (gerações 41–50) |
+|---|---|---|---|---|
+| Torneio (k = 3) | 1 | 5 | 19 | 17,5 |
+| Torneio (k = 3) | 7 | 1 | 16 | 19,9 |
+| Torneio (k = 3) | 42 | 1 | 14 | 19,3 |
+| Torneio (k = 3) | 2026 | 1 | 13 | 7,2 |
+| Torneio (k = 3) | 31337 | 6 | 24 | 19,7 |
+| Roleta | 1 | 5 | 9 | 22,7 |
+| Roleta | 7 | 1 | 7 | 25,2 |
+| Roleta | 42 | 1 | 7 | 25,6 |
+| Roleta | 2026 | 1 | 11 | 25,0 |
+| Roleta | 31337 | 6 | 4 | 24,3 |
+
+Nesta configuração, a roleta convergiu mais rápido que o torneio com k = 3 em todas as cinco sementes. A média fica bem abaixo do melhor porque 95% da população é mutada a cada geração.
+
+**Exportar, importar e executar uma rede:** no Modo Desenvolvedor ("Melhor rede"), "Exportar JSON" baixa a melhor rede com versão do formato, arquitetura, pesos, vieses, configuração, aptidão, portais, geração, semente e data. "Importar JSON" aceita arquivos de até 100 KB, lidos só com `JSON.parse` (nunca executados) e validados quanto a formato, versão, arquitetura 5 → 8 → 1, dimensões, número de parâmetros, tipos, valores finitos e metadados. Depois de importar, o modo "Demonstração" executa a rede. "Salvar no navegador" guarda a melhor rede no `localStorage`, e "Carregar rede salva" a recupera.
 
 ---
 
@@ -117,7 +175,7 @@ Seção em `/playground` com oito jogos completos, executados só no navegador: 
 | Interface | CSS próprio com tokens de tema, subconjunto do Bootstrap 5 (reboot e modal), ng-bootstrap (modais), Font Awesome 7 |
 | Fontes | Inter, JetBrains Mono e Atkinson Hyperlegible, hospedadas no próprio site |
 | PDF | jsPDF (geração), ng2-pdf-viewer/pdf.js (visualização, carregado sob demanda) |
-| Dev Playground | Canvas 2D, Web Worker, Three.js (WebGL, carregado só na rota do cubo) |
+| Dev Playground | Canvas 2D, SVG, Web Worker, Web Audio, Three.js (WebGL, carregado só na rota do cubo) |
 | Testes | Jasmine + Karma (unitários), Playwright + axe-core (e2e e acessibilidade), Lighthouse |
 | Build e publicação | @angular/build (esbuild), scripts Node (geração estática e pré-renderização), GitHub Pages |
 
@@ -300,31 +358,32 @@ npm run lighthouse   # Lighthouse mobile e desktop
 
 - **Unitários (Karma/Jasmine)**: dados (consistência, traduções, origem das competências, projetos e certificações), idioma, SEO, preferências e painel de acessibilidade, currículo e PDF, além dos recursos interativos.
 - **Dev Playground (unitários, aleatoriedade com semente)**: regras de cada jogo (vitória, empate, Minimax que nunca perde, Fisher-Yates, colisões, fusões, rotação SRS e 7-bag, primeiro clique seguro e abertura em BFS, solução única e classificação do Sudoku), persistência versionada e, no cubo, 4 giros de 90° restauram, movimento + inverso restauram, embaralhamentos são solucionáveis e estados impossíveis são detectados.
+- **IA do Dev Playground (unitários)**: na Caça no Labirinto, conectividade e simetria dos labirintos, fila e heap, BFS e A* com o mesmo custo em 450 pares de casas e A* visitando menos nós, heurística admissível, ausência de meia-volta, transições da máquina de estados, estratégias distintas, buffer de entrada, túnel, colisões, vidas, conclusão de fase, determinismo e nenhuma sentinela atravessando paredes em 4.000 ticks. No Voo Neural: operações matriciais, forward, Xavier, serialização, torneio, roleta com zeros e inválidos, cruzamento, mutação limitada, gaussiana, elitismo, diversidade, portais reproduzíveis, física, colisão, sensores, histórico idêntico com a mesma semente, retomada pelo snapshot (Web Worker) igual à execução direta, limites de geração, aprendizado real (semente 2026) e validação de cada tipo de arquivo inválido.
 - **E2E (Playwright + axe-core)** sobre o build servido como no GitHub Pages:
-  - **Varredura axe** (WCAG 2.0/2.1/2.2 A e AA) em 22 páginas (incluindo o Dev Playground e os 8 jogos) × 4 combinações (pt-BR claro, en escuro, alto contraste claro e escuro) × desktop e celular.
+  - **Varredura axe** (WCAG 2.0/2.1/2.2 A e AA) em 24 páginas (incluindo o Dev Playground e os 10 jogos) × 4 combinações (pt-BR claro, en escuro, alto contraste claro e escuro) × desktop e celular.
   - **Teclado**: atalho para o conteúdo, foco visível, diálogo modal com Escape e retorno do foco, abas com setas e menu móvel.
   - **Funcionais**: navegação, idioma e tema persistentes, preferências restauradas, PDFs, visualizador carregado sob demanda, links externos, páginas sem JavaScript, sitemap, robots e llms.txt.
   - **Responsividade**: 320 px em todas as páginas, texto em 200%, espaçamentos da WCAG 1.4.12, orientação horizontal e áreas de toque.
-  - **Dev Playground**: cards e rotas diretas dos 8 jogos, "Por trás do código", jogada e reinício, troca de idioma e de tema sem reiniciar a partida, preferência salva, Sudoku pelo teclado e cubo (movimento + inverso, solução após embaralhar e recorde exibido no card).
+  - **Dev Playground**: cards e rotas diretas dos 10 jogos, indicador de Modo Desenvolvedor, "Por trás do código", jogada e reinício, troca de idioma e de tema sem reiniciar a partida, preferência salva, Sudoku pelo teclado, cubo (movimento + inverso, solução após embaralhar e recorde exibido no card), Caça no Labirinto (pausa, Modo Desenvolvedor, passo a passo, BFS/A*, camadas, idioma sem reiniciar) e Voo Neural (modo clássico, gerações com gráficos, exportação, importação válida e inválida, demonstração e modo acelerado em Web Worker).
 
 ---
 
 ## Resultados obtidos
 
-Testes de 13/12/2026, após o Dev Playground. Lighthouse e Core Web Vitals medidos em 07/12/2026, antes do Dev Playground, sobre o build de produção servido localmente com gzip (não foram medidos de novo).
+Testes de 14/12/2026, após a expansão do Dev Playground com IA (jogos 9 e 10). Lighthouse e Core Web Vitals medidos em 07/12/2026, antes do Dev Playground, sobre o build de produção servido localmente com gzip (não foram medidos de novo).
 
 | Verificação | Resultado |
 |---|---|
-| Testes unitários | **257 aprovados** (104 do Dev Playground) |
-| Testes e2e e de acessibilidade | **280 aprovados** |
-| axe-core | **0 violações** (de qualquer nível) em 176 varreduras |
+| Testes unitários | **332 aprovados** (179 do Dev Playground) |
+| Testes e2e e de acessibilidade | **306 aprovados** |
+| axe-core | **0 violações** (de qualquer nível) em 192 varreduras |
 | Lighthouse desktop | Desempenho **99–100**, Acessibilidade **100**, Boas práticas **100**, SEO **100** |
 | Lighthouse mobile (simulação de 4G lento) | Desempenho **89–91**, Acessibilidade **100**, Boas práticas **100**, SEO **100** |
 | Core Web Vitals (laboratório) | Desktop: LCP 0,7–0,8 s, CLS 0, TBT 0 ms. Mobile: LCP 3,0–3,3 s, CLS ≤ 0,01, TBT 60–150 ms |
 
 **Antes × depois (Lighthouse mobile, página inicial):** CSS inicial de 253 KB para 54 KB, JavaScript inicial de 705 KB para 328 KB e CLS de 0,29 para 0. Também saíram as requisições ao Google Fonts e ao jsDelivr.
 
-**Impacto do Dev Playground no carregamento inicial:** +4 KB de JavaScript com gzip (item de menu, rota e textos); os jogos ficam em chunks próprios (11–12 KB com gzip cada, no máximo) e o Three.js só é baixado na rota do cubo.
+**Impacto do Dev Playground no carregamento inicial:** +4 KB de JavaScript com gzip (item de menu, rota e textos); os jogos ficam em chunks próprios (11–12 KB com gzip cada, no máximo) e o Three.js só é baixado na rota do cubo. Os dois jogos com IA não alteram o JavaScript inicial: nenhum dos seus textos ou códigos entra nos chunks iniciais (verificado no build). Seus chunks *lazy* têm 23,9 KB (Caça no Labirinto) e 30,5 KB (Voo Neural) com gzip, mais 3,6 KB do Web Worker de treino, baixado só ao ativar o modo acelerado.
 
 Pontuações automáticas **não comprovam** conformidade com a WCAG: ver limitações e avaliação manual.
 
@@ -338,7 +397,7 @@ Pontuações automáticas **não comprovam** conformidade com a WCAG: ver limita
 - **Idiomas:** Architecture Explorer e Engineering Challenges estão apenas em inglês. A versão em inglês usa `?lang=en`, sem páginas pré-renderizadas próprias.
 - **VLibras:** é um serviço externo; disponibilidade, acessibilidade e privacidade dependem dele. A CSP libera `vlibras.gov.br` e o caminho `cdn.jsdelivr.net/gh/spbgovbr-vlibras/`, para onde o serviço redireciona.
 - **Segurança:** a CSP via `<meta>` exige `style-src 'unsafe-inline'` (estilos de componentes do Angular). `frame-ancestors` e HSTS dependem de cabeçalhos HTTP, indisponíveis no GitHub Pages.
-- **Dev Playground:** o cubo precisa de WebGL para a visão 3D (sem ele, há aviso, botões e planificação 2D). A demonstração do cubo apenas reproduz o inverso dos movimentos feitos; não há resolvedor para posições arbitrárias. No Sudoku, o nível difícil exige pares ocultos, X-Wing ou técnicas além delas, conforme informado na tela. Recordes ficam só no navegador do visitante.
+- **Dev Playground:** o cubo precisa de WebGL para a visão 3D (sem ele, há aviso, botões e planificação 2D). A demonstração do cubo apenas reproduz o inverso dos movimentos feitos; não há resolvedor para posições arbitrárias. No Sudoku, o nível difícil exige pares ocultos, X-Wing ou técnicas além delas, conforme informado na tela. Recordes ficam só no navegador do visitante. Na Caça no Labirinto, os labirintos são fixos (três layouts escritos à mão), e o tempo das buscas depende do dispositivo. No Voo Neural, a rede só enxerga o próximo portal, a aptidão é medida em um único percurso por geração e não há checkpoint do treino completo: só a melhor rede é salva, e o treino recomeça ao recarregar a página. Os jogos com IA não foram testados em aparelhos físicos, só em emulação de celular no Playwright.
 - **Antes da inicialização:** o HTML pré-renderizado é exibido antes do JavaScript, mas os botões só respondem depois que o Angular inicia (poucas centenas de milissegundos em conexões comuns).
 
 ---

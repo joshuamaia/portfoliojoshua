@@ -1,0 +1,223 @@
+.nf-board {
+  position: relative;
+  width: min(100%, 380px);
+  touch-action: manipulation;
+  user-select: none;
+}
+
+.nf-board .pg-canvas {
+  width: 100%;
+}
+
+.nf-board .pg-overlay.nf-overlay-dev {
+  inset: auto 8px 8px auto;
+  grid-auto-flow: column;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  backdrop-filter: none;
+  font-size: 0.85rem;
+}
+
+.nf-overlay-text {
+  max-width: 280px;
+  font-weight: 600;
+}
+
+.nf-flap {
+  width: min(100%, 380px);
+  min-height: 56px;
+}
+
+.nf-note {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--text);
+}
+
+.nf-dev-toggle {
+  font-family: var(--font-mono);
+}
+
+.nf-dev {
+  display: grid;
+  gap: 16px;
+  margin-top: 24px;
+  padding: 18px;
+  border: 1px dashed var(--accent-border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.nf-dev-head h2 {
+  margin: 0 0 4px;
+  font: 700 1.05rem var(--font-mono);
+  color: var(--heading);
+}
+
+.nf-dev-head p {
+  margin: 0;
+  color: var(--text-soft);
+}
+
+.nf-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.nf-card {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+
+.nf-card h3 {
+  margin: 0;
+  font: 600 0.8rem var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--heading);
+}
+
+.nf-card p {
+  margin: 0;
+}
+
+.nf-sensors {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+}
+
+.nf-sensors div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.85rem;
+}
+
+.nf-sensors dd {
+  margin: 0;
+  font: 600 0.85rem var(--font-mono);
+  color: var(--heading);
+}
+
+.nf-checks {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nf-checks label,
+.nf-inline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.nf-checks input,
+.nf-inline input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}
+
+.nf-agent {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  min-width: 0;
+}
+
+.nf-agent legend {
+  float: none;
+  width: auto;
+  margin: 0;
+  padding: 0 4px;
+  font: 500 0.75rem var(--font-mono);
+  text-transform: uppercase;
+  color: var(--text-soft);
+}
+
+.nf-agent-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.nf-number input,
+.nf-field input {
+  width: 100%;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--heading);
+  font: 0.9rem var(--font-mono);
+}
+
+.nf-number input {
+  width: 80px;
+}
+
+.nf-charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 20px;
+}
+
+.nf-config {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+  align-items: end;
+}
+
+.nf-field {
+  display: grid;
+  gap: 4px;
+  font-size: 0.82rem;
+  color: var(--text);
+}
+
+.nf-msg {
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--accent-border);
+  font-size: 0.88rem;
+  color: var(--heading);
+}
+
+.nf-warn,
+.nf-error {
+  border-color: var(--warning);
+}
+
+.nf-warn {
+  display: grid;
+  gap: 8px;
+}
+
+.nf-file {
+  position: relative;
+  cursor: pointer;
+}
+
+.nf-file:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}

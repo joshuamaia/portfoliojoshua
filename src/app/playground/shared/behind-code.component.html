@@ -72,6 +72,21 @@
       </section>
     }
 
+    @if (b.limitations?.length) {
+      <section>
+        <h2 class="bc-title">{{ pg.behind.limitations }}</h2>
+        <ul class="bullets">
+          @for (item of b.limitations; track $index) {
+            <li>{{ i18n.t(item) }}</li>
+          }
+        </ul>
+      </section>
+    }
+
+    @if (b.note) {
+      <p class="pg-alert bc-note">{{ i18n.t(b.note) }}</p>
+    }
+
     <section>
       <h2 class="bc-title">{{ pg.behind.code }}</h2>
       <p class="pg-hint">{{ pg.behind.codeNote }}</p>

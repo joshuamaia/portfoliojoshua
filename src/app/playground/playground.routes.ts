@@ -59,4 +59,14 @@ export const PLAYGROUND_ROUTES: Routes = [
     data: { seoTitle: title('cube') },
     loadComponent: () => import('./games/cube/cube.component').then((m) => m.CubeComponent),
   },
+  {
+    path: 'maze-chase',
+    data: { seoTitle: title('maze-chase') },
+    loadComponent: () => import('./games/maze-chase/maze-chase.component').then((m) => m.MazeChaseComponent),
+  },
+  {
+    path: 'neural-flight',
+    data: { seoTitle: title('neural-flight') },
+    loadComponent: () => import('./games/neural-flight/neural-flight.component').then((m) => m.NeuralFlightComponent),
+  },
 ];

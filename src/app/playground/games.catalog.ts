@@ -93,6 +93,30 @@ export const GAMES: readonly GameInfo[] = [
     highlights: ['Three.js', 'WebGL', { pt: 'Permutações', en: 'Permutations' }, 'Quaternions'],
     record: { type: 'best', mode: 'min', format: 'time', slots: ['3x3'] },
   },
+  {
+    id: 'maze-chase',
+    name: { pt: 'Caça no Labirinto', en: 'Maze Chase' },
+    description: {
+      pt: 'Colete os núcleos de dados fugindo de quatro sentinelas com IA própria: BFS ou A*, Strategy Pattern e máquina de estados.',
+      en: 'Collect the data cores while escaping four sentinels with their own AI: BFS or A*, the Strategy Pattern and a state machine.',
+    },
+    complexity: 'advanced',
+    highlights: ['BFS', 'A*', 'Strategy Pattern', { pt: 'Máquina de estados', en: 'State machine' }],
+    record: { type: 'best', mode: 'max', format: 'score', slots: ['easy', 'medium', 'hard'] },
+    devMode: true,
+  },
+  {
+    id: 'neural-flight',
+    name: { pt: 'Voo Neural', en: 'Neural Flight' },
+    description: {
+      pt: 'Voe por portais de energia ou veja 100 redes neurais aprenderem a voar por um algoritmo genético, tudo calculado no navegador.',
+      en: 'Fly through energy gates or watch 100 neural networks learn to fly through a genetic algorithm, all computed in the browser.',
+    },
+    complexity: 'advanced',
+    highlights: [{ pt: 'Rede neural', en: 'Neural network' }, { pt: 'Algoritmo genético', en: 'Genetic algorithm' }, 'Web Worker', 'Canvas + SVG'],
+    record: { type: 'best', mode: 'max', format: 'score', slots: ['classic'] },
+    devMode: true,
+  },
 ];
 
 export function gameInfo(id: GameId): GameInfo {
