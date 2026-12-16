@@ -10,7 +10,7 @@ const pt = {
   title: 'Dev Playground',
   subtitle: 'Explorando algoritmos, estruturas de dados e tecnologias web por meio de experiências interativas.',
   intro:
-    'Dez jogos completos, feitos com Angular, TypeScript, Canvas e Three.js, dois deles com IA comportamental e evolutiva implementada do zero. Cada um traz a seção “Por trás do código”, com os algoritmos, as estruturas de dados e trechos reais da implementação.',
+    'Doze jogos completos, feitos com Angular, TypeScript, Canvas e Three.js, com IA comportamental e evolutiva, geração procedural e um motor de xadrez implementados do zero. Cada um traz a seção “Por trás do código”, com os algoritmos, as estruturas de dados e trechos reais da implementação.',
   localOnly: 'Recordes e preferências ficam só neste navegador (localStorage). Nenhum dado é enviado a servidores.',
   storageUnavailable: 'O armazenamento local está indisponível: o jogo funciona normalmente, mas os recordes não serão salvos.',
   play: 'Jogar',
@@ -86,7 +86,7 @@ const en: PlaygroundStrings = {
   title: 'Dev Playground',
   subtitle: 'Exploring algorithms, data structures, and web technologies through interactive experiences.',
   intro:
-    'Ten complete games built with Angular, TypeScript, Canvas and Three.js, two of them with behavioral and evolutionary AI implemented from scratch. Each one includes a “Behind the Code” section with the algorithms, data structures and real excerpts from the implementation.',
+    'Twelve complete games built with Angular, TypeScript, Canvas and Three.js, with behavioral and evolutionary AI, procedural generation and a chess engine implemented from scratch. Each one includes a “Behind the Code” section with the algorithms, data structures and real excerpts from the implementation.',
   localOnly: 'Records and preferences stay in this browser only (localStorage). No data is sent to any server.',
   storageUnavailable: 'Local storage is unavailable: the game works normally, but records will not be saved.',
   play: 'Play',

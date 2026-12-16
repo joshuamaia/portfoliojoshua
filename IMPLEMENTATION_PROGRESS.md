@@ -241,3 +241,129 @@ A validação no navegador (build de desenvolvimento + Playwright) confirmou:
 - Checkpoints do treino completo (opcionais na especificação) não foram implementados; só a melhor rede é salva.
 - Testes em aparelhos físicos não foram feitos (apenas emulação de celular no Playwright).
 - Lighthouse e Core Web Vitals não foram medidos de novo após a expansão.
+
+## Expansão — Expedição Pixel e Xadrez (jogos 11 e 12)
+
+Objetivo: levar o playground a doze jogos com um jogo de plataforma e um xadrez completos, ambos com
+Modo Desenvolvedor, algoritmos próprios, métricas reais, i18n, persistência local e testes.
+Nenhuma engine ou biblioteca externa (sem Phaser, Matter.js, Chess.js, Stockfish etc.).
+
+Decisão de propriedade intelectual: "Super Mario" é marca da Nintendo. O jogo de plataforma é
+original: **Expedição Pixel / Pixel Expedition** (`pixel-expedition`), com a exploradora-robô Pip,
+mundos, inimigos e chefes próprios, desenhados por código no canvas. O card a apresenta como
+implementação educacional independente inspirada em plataformas clássicos.
+
+| Etapa | Situação |
+|---|---|
+| 1. Análise do projeto e preparação (`RecordsService.remove/removeBest`) | Concluída |
+| 2. Expedição Pixel — física, colisões, jogador, poderes | Concluída |
+| 3. Expedição Pixel — inimigos (6 estratégias + FSM), 4 chefes, 12 fases | Concluída |
+| 4. Expedição Pixel — modo infinito procedural com validação por grafo + BFS | Concluída |
+| 5. Expedição Pixel — Modo Desenvolvedor, persistência, testes, e2e | Concluída |
+| 6. Xadrez — tabuleiro 0x88, regras, perft | Concluída |
+| 7. Xadrez — avaliação, buscas, 6 níveis, Web Worker | Concluída |
+| 8. Xadrez — modos, relógio, FEN/SAN/PGN, análise | Concluída |
+| 9. Xadrez — Modo Desenvolvedor (árvore, comparador, gráficos) | Concluída |
+| 10. Revisão final (testes, build, README, relatório) | Concluída |
+
+### Etapas 2 a 5 — Expedição Pixel
+
+Arquivos em `src/app/playground/games/pixel-expedition/` (planos, um módulo por responsabilidade):
+
+- `config`: constantes de física, pontuação, mecanismos e chunks, todas documentadas.
+- `vector`: `Vector2D` e utilitários de retângulo.
+- `tiles` e `tilemap`: 29 tipos de tile, `GridMap`, `ChunkedMap` (carrega/descarrega por chunk) e `CollisionWorld`, que inclui plataformas móveis e blocos alternados.
+- `physics`: integração Semi-Implicit Euler com passo fixo de 1/60 s e colisão AABB separada por eixo em subpassos de até 7 px (sem tunelamento). Também tiles de passagem única, pouso em plataformas móveis e hitboxes reduzidas de espinhos e lava, compartilhadas com o validador.
+- `player`: coyote time (6 ticks), buffer de pulo (7 ticks), altura variável (corte de 0,45), atrito normal e de gelo, vento, 4 poderes (escudo, super pulo, velocidade, invencibilidade) e previsão de trajetória.
+- `enemies`: FSM com tabela de transições válidas e histórico. Seis estratégias: patrulheiro, perseguidor, saltador, voador, atirador e guardião.
+- `bosses`: chefes descritos por dados, com um único motor de estados. O Arquiteto Sombrio tem 3 estágios; o piso vira lava e depois volta.
+- `level-format` e `levels`: parser que valida as fases e as 12 fases em 4 mundos (Floresta, Cavernas, Gelo, Castelo). A 4-2 é uma torre vertical.
+- `validator`: grafo de alcançabilidade construído por simulação de trajetórias com a física real (caminhar, cair, pular com 4 durações × 3 direções × com/sem impulso) e BFS. Trata fases de blocos alternados e alavanca em duas passadas.
+- `generator`: chunks de 32 colunas gerados por `hash(semente, índice, versão)`. Cada segmento proposto passa por regras e pela BFS; o rejeitado é registrado com o motivo, e após 6 tentativas entra um segmento seguro. Há validação final do chunk inteiro. `ChunkStreamer` mantém no máximo 4 chunks carregados.
+- `camera`: suavização exponencial, antecipação, limites, trava de avanço no modo infinito e culling.
+- `world`: um passo da simulação (mecanismos, jogador, interações, inimigos, chefe, câmera, streaming) com métricas por fase.
+- `renderer`: desenho com culling, parallax, HUD e as 8 camadas do Modo Desenvolvedor.
+- `progress`: desbloqueio sequencial e recordes. Execuções assistidas (velocidade ≠ 1×, passo, visão afastada, semente manual) não geram recorde.
+- `component`: modos Campanha e Infinito, seleção de fases, controles de toque multitoque e Modo Desenvolvedor (execução, camadas, desempenho, física, inspeção, IA, validação da fase, geração procedural).
+
+Validações feitas:
+
+| Verificação | Resultado |
+|---|---|
+| Pulo parado / correndo | 57,5 px (3,6 tiles) / 72,3 px (4,5 tiles) |
+| Validador | vão de 4 tiles passa, 5 falha; degrau de 3 passa, 4 falha |
+| 12 fases | saída e checkpoints alcançáveis; a 4-1 exige a alavanca |
+| 100 sementes × 6 chunks (script) | 0 chunks inválidos; 1330 segmentos rejeitados (unreachable 707, rule-gap 467, rule-spikes 122, rule-step 32, rule-headroom 2); cerca de 4,7 ms de validação por chunk |
+| Determinismo | mesma semente → mesmos chunks |
+| Testes unitários | 79 (física, IA, chefes, fases, gerador, câmera, culling, progresso, componente) |
+| Suíte completa `npm run test:ci` | 411 SUCCESS (332 anteriores + 79) |
+| e2e Playwright (completo) | 318 passed (inclui axe, reflow a 320 px e o fluxo da Expedição Pixel) |
+| Build de produção | sem avisos (o CSS do componente foi enxugado para caber no orçamento de 4 kB) |
+
+Problemas encontrados e corrigidos:
+
+- O gerador construía o segmento duas vezes, gastando o RNG duas vezes, e o terreno aceito podia diferir do validado. Correção: copiar as colunas do teste validado.
+- O nó de saída de um segmento dependia de uma continuação temporária (5 de 600 chunks inválidos). Correção: validar até `end-1` sem continuação.
+- Plataformas verticais (modeladas como tiles de passagem única empilhados) tornavam células intermediárias não ocupáveis. Correção no validador.
+- A hitbox de espinho de célula inteira tornava impossível um vão de 3 espinhos na 4-1. Correção: hitboxes reduzidas compartilhadas por mundo e validador.
+- Contraste insuficiente nas fases bloqueadas (opacidade) e estouro de 44 px a 320 px (controles de toque). Correção: borda tracejada sem opacidade e teclas com `clamp()`.
+
+Limitações conhecidas (documentadas no "Por trás do código"):
+
+- O validador prova que existe uma rota com as entradas simuladas. Não prova que todo cenário seja confortável de jogar, e inimigos não entram no grafo.
+- A memória do heap só aparece em navegadores que expõem `performance.memory`.
+
+### Etapas 6 a 9 — Xadrez
+
+Arquivos em `src/app/playground/games/chess/` (um módulo por responsabilidade). A IA só foi iniciada depois de o perft validar a geração de lances legais.
+
+- `board`: posição 0x88 (`Int8Array(128)`), lances codificados em inteiros, make/unmake com pilha em arrays tipados, Zobrist incremental (hi/lo de 32 bits), ataques, geração pseudo-legal e legal, chave de repetição que ignora en passant sem captura legal e `perft`/`divide`.
+- `fen`, `notation`, `pgn`: FEN com 12 tipos de erro, SAN com desambiguação, PGN (tags, comentários, NAGs, glifos, variantes, SetUp/FEN; até 200 KB, 4.000 lances e 24 níveis de variante) com exportação no formato de sete tags.
+- `rules`: mate, afogamento, posição morta conservadora, quíntupla repetição e 75 lances automáticas, tripla repetição e 50 lances por reivindicação (inclusive com lance anunciado) e queda de bandeira contra quem não pode dar mate.
+- `game`: árvore de lances com variantes, comentários, NAGs, promoção e remoção de variante.
+- `eval`: material, tabelas peça-casa de meio-jogo e final (interpolação pela fase), estrutura de peões, par de bispos, torres em colunas abertas, mobilidade, centro e segurança do rei, com detalhamento por termo.
+- `tt`: tabela de transposição de 1, 4 ou 16 MB (19 bytes por entrada), substituição por idade e profundidade e estatísticas.
+- `search`: aleatório, guloso, minimax e alfa-beta (negamax) com quiescência, TT, aprofundamento iterativo (também no minimax), PV, killers, histórico, MVV-LVA, gestão de tempo, aborto por tempo a cada 1.024 nós, lance de reserva, regra dos 50 lances e repetição dentro da busca e árvore de decisão amostrada.
+- `levels`: os 6 níveis e o orçamento com relógio (tempo restante/25 + 0,75 × incremento).
+- `analysis`: comparador (profundidade fixa e orçamento de tempo, tabelas novas a cada variante) e análise lance a lance com classificação do motor local.
+- `messages`, `engine`, `worker`, `engine-client`: protocolo tipado com ids, progresso, fatias canceláveis, `terminate()` e alternativa na thread principal.
+- `clock`: relógio monotônico com incremento, pausa, queda e restauração.
+- `insight`: mapa de ataques e de controle, cravadas, ameaças e peças capturadas.
+- `persistence`: partida em andamento, 20 partidas salvas, estatísticas por modo e dificuldade e ajustes do Modo Desenvolvedor, todos validados na leitura.
+- `pieces` e `chess-board`: peças em SVG próprias, coordenadas, destaques, setas, animação, clique, arraste, toque, teclado e escolha de promoção.
+- `chess-tree` e `chess-eval-chart`: árvore de decisão expansível e gráfico de avaliação com sinal.
+- `component`: modos, níveis, relógio, desfazer, abandonar, reivindicações, acordo, Análise (editor, FEN, PGN, variantes, análise da partida), partidas salvas e Modo Desenvolvedor.
+- `scripts/chess-perft.mjs` e `npm run perft`: perft até a profundidade 5 nas seis posições de referência.
+
+Validações feitas:
+
+| Verificação | Resultado |
+|---|---|
+| Perft (`npm run perft`) | todas as contagens conferem: inicial d5 4.865.609, Kiwipete d4 4.085.603, posição 3 d5 674.624, posição 4 d4 422.333, posição 5 d4 2.103.487, posição 6 d4 3.894.594 |
+| Níveis (script) | Especialista e Mestre acham o mate em 2 (Nf6+ gxf6 Bxf7#); todos os níveis com busca capturam a dama solta; o Mestre chega à profundidade 7 na posição inicial em 3 s |
+| Comparador, profundidade 4 | inicial: minimax 206.603 nós, alfa-beta 7.723, + ordenação 1.757, + TT 1.671, iterativo 1.996; Kiwipete: 4.185.552 / 36.782 / 6.152 / 5.799 / 9.683; mesmo lance e valor em todas |
+| Comparador, 250 ms (inicial) | profundidades 3 / 4 / 5 / 5 / 6 |
+| Testes unitários do Xadrez | 63 (regras e notação 26, motor 26, componente 11) |
+| Suíte completa `npm run test:ci` | 474 SUCCESS (411 anteriores + 63) |
+| e2e Playwright (completo) | 330 passed (inclui axe nas 26 páginas, reflow a 320 px e o fluxo do Xadrez: clique, arraste, resposta do motor, comparador e importação de PGN) |
+| Build de produção | sem avisos; carregamento inicial +0,6 KB estimados (+2,3 KB sem compressão) em relação ao build com dez jogos; chunk do Xadrez 65,8 KB, da Expedição Pixel 54,7 KB e worker 9,1 KB (estimativa com compressão) |
+
+Problemas encontrados e corrigidos:
+
+- Na busca, a regra dos 50 lances era aplicada antes de verificar mate. Correção: o mate prevalece, como na regra.
+- No minimax, o comprimento da variante principal era zerado no lugar errado, e a PV ficava truncada.
+- O comparador por tempo rodava o minimax em profundidade fixa (4) sem aprofundamento iterativo: com 250 ms ele não concluía nada e mostrava profundidade 0. Correção: aprofundamento iterativo também no minimax, coberto por teste.
+- Os `<select>` com opções geradas por `@for` exibiam a primeira opção em vez do valor em uso (por exemplo, TT de 1 MB quando o motor usava 4 MB). Correção: `[selected]` em cada opção, coberto por teste.
+- Rótulo ARIA em `span` sem papel (peças capturadas), apontado pelo axe. Correção: `role="group"`.
+- O CSS do componente passou do orçamento de 4 kB. Correção: regras consolidadas e reaproveitamento de classes globais (`visually-hidden`, `pg-btn-active`), sem aumentar o orçamento.
+- O computador × computador não mostrava estatísticas por lado. Correção: médias reais de tempo, nós e profundidade das buscas de cada lado, coberto por teste.
+- Código sem uso (lance nulo, utilitários de casa e posição inicial, `isPowerBlock` na Expedição Pixel) removido.
+
+Limitações conhecidas (também no README e em "Por trás do código"):
+
+- Força modesta: sem livro de aberturas, tabelas de finais, extensões ou poda de lance nulo. Os nomes dos níveis não são ratings Elo.
+- Posição morta detectada por material (bloqueios de peões não são reconhecidos); nunca é declarada enquanto existir mate possível.
+- Cancelar uma busca encerra e recria o Web Worker, o que descarta a tabela de transposição.
+- Desfazer um lance não devolve o tempo gasto no relógio.
+- PGN: só a primeira partida do arquivo; tags de relógio (`%clk`) ficam como comentário, sem ser interpretadas.
+- Não testado em aparelhos físicos, só em emulação de celular no Playwright.

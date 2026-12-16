@@ -1,0 +1,476 @@
+@let t = this.t();
+@let pg = this.pg();
+@let hud = this.hud();
+<app-game-page game="pixel-expedition" [content]="content" [snippets]="snippets">
+  <div class="pg-layout">
+    <div class="pg-stage">
+      <p class="pg-status" role="status">{{ status() }}</p>
+      <div
+        #board
+        class="pg-focus px-board"
+        tabindex="0"
+        role="group"
+        [attr.aria-label]="t.canvas(levelLabel(), hud.score, hud.lives, hud.coins)"
+        aria-describedby="px-hint"
+        (keydown)="onKeydown($event)"
+        (keyup)="onKeyup($event)"
+        (blur)="releaseAll()"
+      >
+        <canvas
+          #canvas
+          class="pg-canvas"
+          [style.cursor]="devMode() && phase() !== 'running' ? 'crosshair' : null"
+          [style.aspect-ratio]="viewW + ' / ' + viewH"
+          aria-hidden="true"
+          (click)="inspectAt($event)"
+        ></canvas>
+        @if (result(); as r) {
+          <div class="pg-overlay px-result" role="dialog" aria-modal="false" [attr.aria-label]="r.kind === 'level' ? t.levelComplete : r.kind === 'campaign' ? t.campaignTitle : t.gameOver">
+            @switch (r.kind) {
+              @case ('level') {
+                <strong class="px-result-title">{{ t.levelComplete }}</strong>
+                <p>{{ t.levelSummary(r.score, timeText(r.seconds), r.bonus) }}</p>
+                @if (r.newScore) {
+                  <p class="px-badge">{{ t.newScore }}</p>
+                }
+                @if (r.newTime) {
+                  <p class="px-badge">{{ t.newTime }}</p>
+                }
+                <div class="px-actions">
+                  @if (!r.last) {
+                    <button type="button" class="btn-x btn-primary-x" (click)="nextLevel()">{{ t.nextLevel }}</button>
+                  }
+                  <button type="button" class="btn-x btn-ghost-x" (click)="restart()">{{ t.retry }}</button>
+                </div>
+              }
+              @case ('campaign') {
+                <strong class="px-result-title">{{ t.campaignTitle }}</strong>
+                <p>{{ t.campaignText }}</p>
+                <dl class="px-final" [attr.aria-label]="t.finalStats">
+                  <div><dt>{{ t.finalScore }}</dt><dd>{{ r.score }}</dd></div>
+                  <div><dt>{{ t.finalTime }}</dt><dd>{{ timeText(r.seconds) }}</dd></div>
+                  <div><dt>{{ t.finalCoins }}</dt><dd>{{ r.coins }}</dd></div>
+                  <div><dt>{{ t.finalDeaths }}</dt><dd>{{ r.deaths }}</dd></div>
+                </dl>
+                <div class="px-actions">
+                  <button type="button" class="btn-x btn-primary-x" (click)="restart()">{{ t.retry }}</button>
+                </div>
+              }
+              @case ('lost') {
+                <strong class="px-result-title">{{ t.gameOver }}</strong>
+                <p>{{ t.gameOverText }}</p>
+                <div class="px-actions">
+                  <button type="button" class="btn-x btn-primary-x" (click)="restart()">{{ t.retry }}</button>
+                </div>
+              }
+              @case ('infinite') {
+                <strong class="px-result-title">{{ t.gameOver }}</strong>
+                <p>{{ t.infiniteOver(r.distance, r.score) }}</p>
+                @if (r.newRecord) {
+                  <p class="px-badge">{{ t.newInfinite }}</p>
+                }
+                <div class="px-actions">
+                  <button type="button" class="btn-x btn-primary-x" (click)="newScenario()">{{ t.newScenario }}</button>
+                  <button type="button" class="btn-x btn-ghost-x" (click)="restart()">{{ t.retry }}</button>
+                </div>
+              }
+            }
+            @if (r.assisted) {
+              <p class="px-assisted">{{ t.assistedNote }}</p>
+            }
+          </div>
+        } @else if (phase() === 'ready' || phase() === 'paused') {
+          <div class="pg-overlay" [class.px-overlay-dev]="devMode()">
+            @if (phase() === 'paused') {
+              <span>{{ pg.paused }}</span>
+            } @else if (!devMode()) {
+              <span>{{ levelLabel() }}</span>
+            }
+            <button type="button" class="btn-x btn-primary-x" tabindex="-1" (click)="start(); $event.stopPropagation()">
+              {{ phase() === 'paused' ? pg.resume : pg.start }}
+            </button>
+          </div>
+        }
+      </div>
+      <p id="px-hint" class="pg-hint pg-desktop">{{ pg.focusHint }}</p>
+      <div class="pg-touch px-touch">
+        <div class="px-pad">
+          <button
+            type="button"
+            class="px-key"
+            [attr.aria-label]="t.touch.left"
+            (pointerdown)="press('left', $event)"
+            (pointerup)="release('left')"
+            (pointercancel)="release('left')"
+            (lostpointercapture)="release('left')"
+            (contextmenu)="$event.preventDefault()"
+          >
+            ◀
+          </button>
+          <button
+            type="button"
+            class="px-key"
+            [attr.aria-label]="t.touch.right"
+            (pointerdown)="press('right', $event)"
+            (pointerup)="release('right')"
+            (pointercancel)="release('right')"
+            (lostpointercapture)="release('right')"
+            (contextmenu)="$event.preventDefault()"
+          >
+            ▶
+          </button>
+        </div>
+        <div class="px-pad px-pad-mid">
+          <button type="button" class="px-key px-key-small" (click)="togglePause()" [attr.aria-label]="phase() === 'running' ? pg.pause : pg.resume">
+            {{ phase() === 'running' ? 'II' : '▶' }}
+          </button>
+          <button type="button" class="px-key px-key-small" (click)="restart()" [attr.aria-label]="pg.restart">↺</button>
+        </div>
+        <button
+          type="button"
+          class="px-key px-key-jump"
+          [attr.aria-label]="t.touch.jump"
+          (pointerdown)="press('jump', $event)"
+          (pointerup)="release('jump')"
+          (pointercancel)="release('jump')"
+          (lostpointercapture)="release('jump')"
+          (contextmenu)="$event.preventDefault()"
+        >
+          ▲
+        </button>
+      </div>
+    </div>
+
+    <aside class="pg-panel" [attr.aria-label]="pg.controlsLabel">
+      <app-option-picker
+        [label]="t.modeLabel"
+        [options]="modeOptions()"
+        [value]="mode()"
+        [disabled]="phase() === 'running'"
+        (valueChange)="setMode($event)"
+      ></app-option-picker>
+      <app-game-stats [items]="stats()"></app-game-stats>
+      <div class="pg-toolbar">
+        @if (phase() === 'running') {
+          <button type="button" class="btn-x btn-ghost-x" (click)="pause()">{{ pg.pause }}</button>
+        } @else if (phase() !== 'over') {
+          <button type="button" class="btn-x btn-ghost-x" (click)="start()">{{ phase() === 'paused' ? pg.resume : pg.start }}</button>
+        }
+        <button type="button" class="btn-x btn-primary-x" (click)="restart()">{{ pg.restart }}</button>
+      </div>
+      <button
+        type="button"
+        class="btn-x btn-ghost-x px-dev-toggle"
+        [class.pg-btn-active]="devMode()"
+        [attr.aria-pressed]="devMode()"
+        (click)="toggleDev()"
+      >
+        &lt;/&gt; {{ devMode() ? t.devOff : t.devOn }}
+      </button>
+    </aside>
+  </div>
+
+  @if (mode() === 'campaign') {
+    @let progress = this.progress();
+    <section class="px-levels" [attr.aria-label]="t.selectTitle">
+      <header class="px-levels-head">
+        <h2>{{ t.selectTitle }}</h2>
+        <p>{{ t.selectIntro }}</p>
+        <p class="px-progress">{{ t.progressSummary(progress.completed.length, levels.length, progress.totalCoins) }}</p>
+      </header>
+      <div class="px-worlds">
+        @for (w of worlds(); track w.theme) {
+          <section class="px-world" [attr.data-theme]="w.theme" [attr.aria-label]="t.world(w.number) + ' — ' + worldName(w.theme)">
+            <h3>{{ t.world(w.number) }} · {{ worldName(w.theme) }}</h3>
+            <ul>
+              @for (entry of w.levels; track entry.level.id) {
+                @let unlocked = entry.index < progress.unlocked;
+                @let done = progress.completed.includes(entry.level.id);
+                <li class="px-level" [class.px-current]="entry.index === levelIndex()" [class.px-locked]="!unlocked">
+                  <div class="px-level-head">
+                    <span class="px-level-id">{{ entry.level.id }}</span>
+                    <span class="px-level-name">{{ i18n.t(entry.level.name) }}</span>
+                    @if (done) {
+                      <span class="px-tag">✓ {{ t.completedMark }}</span>
+                    } @else if (!unlocked) {
+                      <span class="px-tag px-tag-locked">{{ t.locked }}</span>
+                    }
+                  </div>
+                  <ul class="px-mechanics">
+                    @for (m of entry.level.mechanics; track $index) {
+                      <li>{{ i18n.t(m) }}</li>
+                    }
+                  </ul>
+                  <p class="px-level-best">
+                    {{ t.bestScore }}: {{ progress.bestScore[entry.level.id] ?? t.none }} · {{ t.bestTime }}:
+                    {{ timeText(progress.bestTime[entry.level.id]) }}
+                  </p>
+                  <button
+                    type="button"
+                    class="btn-x btn-ghost-x"
+                    [disabled]="!unlocked || phase() === 'running'"
+                    [attr.aria-label]="t.play + ' ' + entry.level.id + ' ' + i18n.t(entry.level.name)"
+                    (click)="playLevel(entry.index)"
+                  >
+                    {{ t.play }}
+                  </button>
+                </li>
+              }
+            </ul>
+          </section>
+        }
+      </div>
+      <div class="px-reset">
+        @if (confirmReset()) {
+          <p role="alert">{{ t.resetConfirm }}</p>
+          <div class="pg-toolbar">
+            <button type="button" class="btn-x btn-primary-x" (click)="resetProgress()">{{ t.confirm }}</button>
+            <button type="button" class="btn-x btn-ghost-x" (click)="confirmReset.set(false)">{{ t.cancel }}</button>
+          </div>
+        } @else {
+          <button type="button" class="btn-x btn-ghost-x" (click)="confirmReset.set(true)">{{ t.resetProgress }}</button>
+        }
+      </div>
+    </section>
+  }
+
+  @if (devMode()) {
+    @let perf = this.perf();
+    <section class="px-dev" [attr.aria-label]="t.devTitle">
+      <header class="px-dev-head">
+        <h2>{{ t.devTitle }}</h2>
+        <p>{{ t.devIntro }}</p>
+      </header>
+
+      <div class="px-dev-grid">
+        <section class="px-card">
+          <h3>{{ t.execution }}</h3>
+          <div class="pg-toolbar">
+            @if (phase() === 'running') {
+              <button type="button" class="btn-x btn-ghost-x" (click)="pause()">{{ pg.pause }}</button>
+            } @else if (phase() !== 'over') {
+              <button type="button" class="btn-x btn-ghost-x" (click)="start()">{{ phase() === 'paused' ? pg.resume : pg.start }}</button>
+            }
+            <button type="button" class="btn-x btn-ghost-x" [disabled]="phase() === 'running' || phase() === 'over'" (click)="stepOnce()">
+              {{ t.step }}
+            </button>
+          </div>
+          <app-option-picker [label]="t.speed" [options]="speedOptions" [value]="speedKey()" (valueChange)="setSpeed($event)"></app-option-picker>
+          <div class="px-switches">
+            <button type="button" class="btn-x btn-ghost-x" [attr.aria-pressed]="culling()" (click)="toggleCulling()">
+              {{ t.culling }}: {{ culling() ? t.cullingOn : t.cullingOff }}
+            </button>
+            <button type="button" class="btn-x btn-ghost-x" [attr.aria-pressed]="zoomOut()" (click)="toggleZoom()">{{ t.zoomOut }}</button>
+          </div>
+          <p class="pg-hint">{{ t.cullingNote }}</p>
+          @if (mode() === 'infinite') {
+            <div class="px-seed">
+              <label for="px-seed-input">{{ t.seedLabel }}</label>
+              <div class="px-seed-row">
+                <input
+                  id="px-seed-input"
+                  type="text"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  [value]="seedInput()"
+                  [attr.aria-invalid]="seedError()"
+                  [attr.aria-describedby]="seedError() ? 'px-seed-error' : 'px-seed-note'"
+                  (input)="seedInput.set($any($event.target).value)"
+                  (keydown.enter)="applySeed()"
+                />
+                <button type="button" class="btn-x btn-ghost-x" (click)="applySeed()">{{ t.applySeed }}</button>
+              </div>
+              @if (seedError()) {
+                <p id="px-seed-error" class="px-error">{{ t.seedInvalid }}</p>
+              } @else {
+                <p id="px-seed-note" class="pg-hint">{{ t.seedNote }}</p>
+              }
+              <button type="button" class="btn-x btn-ghost-x" (click)="newScenario()">{{ t.newScenario }}</button>
+            </div>
+          }
+          @if (assisted()) {
+            <p class="px-assisted">{{ t.assistedNote }}</p>
+          }
+        </section>
+
+        <section class="px-card">
+          <h3>{{ t.overlays }}</h3>
+          <ul class="px-checks">
+            @for (key of overlayKeys; track key) {
+              <li>
+                <label>
+                  <input type="checkbox" [checked]="overlays()[key]" (change)="toggleOverlay(key)" />
+                  {{ t.overlay[key] }}
+                </label>
+              </li>
+            }
+          </ul>
+        </section>
+
+        <section class="px-card">
+          <h3>{{ t.performance }}</h3>
+          <dl class="px-perf">
+            <div><dt>{{ t.perf.fps }}</dt><dd>{{ perf.fps }}</dd></div>
+            <div><dt>{{ t.perf.update }}</dt><dd>{{ perf.updateMs }}</dd></div>
+            <div><dt>{{ t.perf.render }}</dt><dd>{{ perf.renderMs }}</dd></div>
+            <div><dt>{{ t.perf.physics }}</dt><dd>{{ perf.physicsMs }}</dd></div>
+            <div><dt>{{ t.perf.ai }}</dt><dd>{{ perf.aiMs }}</dd></div>
+            <div><dt>{{ t.perf.entities }}</dt><dd>{{ perf.entities }}</dd></div>
+            <div><dt>{{ t.perf.active }}</dt><dd>{{ perf.active }} / {{ perf.inactive }}</dd></div>
+            <div><dt>{{ t.perf.tiles }}</dt><dd>{{ perf.tilesDrawn }}</dd></div>
+            <div><dt>{{ t.perf.culled }}</dt><dd>{{ perf.tilesCulled }}</dd></div>
+            <div><dt>{{ t.perf.chunks }}</dt><dd>{{ perf.chunks }}</dd></div>
+            <div><dt>{{ t.perf.checks }}</dt><dd>{{ perf.checks }}</dd></div>
+            <div><dt>{{ t.perf.mapBytes }}</dt><dd>{{ perf.mapBytes }}</dd></div>
+            <div><dt>{{ t.perf.memory }}</dt><dd>{{ perf.memory ?? t.unavailable }}</dd></div>
+          </dl>
+          <p class="pg-hint">{{ t.perfNote }}</p>
+        </section>
+
+        @if (physics(); as ph) {
+          <section class="px-card">
+            <h3>{{ t.physics }}</h3>
+            <dl class="px-perf">
+              <div><dt>{{ t.phys.position }}</dt><dd>{{ ph.position }}</dd></div>
+              <div><dt>{{ t.phys.velocity }}</dt><dd>{{ ph.velocity }}</dd></div>
+              <div><dt>{{ t.phys.acceleration }}</dt><dd>{{ ph.acceleration }}</dd></div>
+              <div><dt>{{ t.phys.ground }}</dt><dd>{{ ph.ground ? t.yes : t.no }}</dd></div>
+              <div><dt>{{ t.phys.surface }}</dt><dd>{{ t.surfaces[ph.surface] }}</dd></div>
+              <div><dt>{{ t.phys.coyote }}</dt><dd>{{ ph.coyote }}</dd></div>
+              <div><dt>{{ t.phys.buffer }}</dt><dd>{{ ph.buffer }}</dd></div>
+              <div><dt>{{ t.phys.jumping }}</dt><dd>{{ ph.jumping ? t.yes : t.no }}</dd></div>
+            </dl>
+            <p class="px-mono">{{ t.phys.forces }}: {{ ph.forces }}</p>
+            <p class="px-mono">
+              {{ t.phys.powers }}:
+              @for (pw of ph.powers; track pw.kind) {
+                <span class="px-power">{{ t.power[pw.kind] }} ({{ pw.seconds }} s)</span>
+              } @empty {
+                {{ t.none }}
+              }
+            </p>
+          </section>
+        }
+
+        <section class="px-card">
+          <h3>{{ t.inspect }}</h3>
+          @if (inspected(); as ins) {
+            <p class="px-mono">{{ ins.label }}</p>
+            <dl class="px-perf">
+              @for (row of ins.rows; track row[0]) {
+                <div><dt>{{ row[0] }}</dt><dd>{{ row[1] }}</dd></div>
+              }
+            </dl>
+          } @else {
+            <p class="pg-hint">{{ t.inspectNone }}</p>
+          }
+          <p class="pg-hint">{{ t.inspectHint }}</p>
+        </section>
+      </div>
+
+      <section class="px-card px-wide">
+        <h3>{{ t.aiPanel }}</h3>
+        @if (bossName(); as name) {
+          <p class="px-mono"><strong>{{ name }}</strong> — {{ bossInfo() }}</p>
+        }
+        @if (enemyRows().length) {
+          <div class="px-table-wrap" tabindex="0" role="region" [attr.aria-label]="t.aiCaption">
+            <table class="px-table">
+              <caption class="visually-hidden">{{ t.aiCaption }}</caption>
+              <thead>
+                <tr>
+                  <th scope="col">{{ t.col.id }}</th>
+                  <th scope="col">{{ t.col.strategy }}</th>
+                  <th scope="col">{{ t.col.state }}</th>
+                  <th scope="col">{{ t.col.region }}</th>
+                  <th scope="col">{{ t.col.detect }}</th>
+                  <th scope="col">{{ t.col.target }}</th>
+                  <th scope="col">{{ t.col.history }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of enemyRows(); track row.id) {
+                  <tr>
+                    <th scope="row">#{{ row.id }}</th>
+                    <td>{{ t.enemy[row.kind] }}</td>
+                    <td>{{ t.enemyState[row.state] }}</td>
+                    <td>{{ row.region }}</td>
+                    <td>{{ row.detect }}</td>
+                    <td>{{ row.target }}</td>
+                    <td>{{ row.history || t.none }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else {
+          <p class="pg-hint">{{ t.noEnemies }}</p>
+        }
+      </section>
+
+      @if (proc(); as pr) {
+        <section class="px-card px-wide">
+          <h3>{{ t.procedural }}</h3>
+          <dl class="px-perf px-perf-wide">
+            <div><dt>{{ t.proc.seed }}</dt><dd>{{ pr.seed }}</dd></div>
+            <div><dt>{{ t.proc.chunk }}</dt><dd>{{ pr.chunk }}</dd></div>
+            <div><dt>{{ t.proc.difficulty }}</dt><dd>{{ pr.difficulty }}</dd></div>
+            <div><dt>{{ t.proc.accepted }}</dt><dd>{{ pr.accepted }}</dd></div>
+            <div><dt>{{ t.proc.rejected }}</dt><dd>{{ pr.rejected }}</dd></div>
+            <div><dt>{{ t.proc.attempts }}</dt><dd>{{ pr.attempts }}</dd></div>
+            <div><dt>{{ t.proc.fallbacks }}</dt><dd>{{ pr.fallbacks }}</dd></div>
+            <div><dt>{{ t.proc.generation }}</dt><dd>{{ pr.generationMs }}</dd></div>
+            <div><dt>{{ t.proc.validation }}</dt><dd>{{ pr.validationMs }}</dd></div>
+            <div><dt>{{ t.proc.nodes }}</dt><dd>{{ pr.reachable }} / {{ pr.nodes }}</dd></div>
+            <div><dt>{{ t.proc.path }}</dt><dd>{{ pr.path }}</dd></div>
+            <div><dt>{{ t.proc.simulations }}</dt><dd>{{ pr.simulations }}</dd></div>
+            <div><dt>{{ t.proc.generated }}</dt><dd>{{ pr.generated }} / {{ pr.unloaded }}</dd></div>
+          </dl>
+          <div class="px-table-wrap" tabindex="0" role="region" [attr.aria-label]="t.segmentsCaption">
+            <table class="px-table">
+              <caption class="visually-hidden">{{ t.segmentsCaption }}</caption>
+              <thead>
+                <tr>
+                  <th scope="col">{{ t.segCol.kind }}</th>
+                  <th scope="col">{{ t.segCol.cols }}</th>
+                  <th scope="col">{{ t.segCol.params }}</th>
+                  <th scope="col">{{ t.segCol.attempt }}</th>
+                  <th scope="col">{{ t.segCol.result }}</th>
+                  <th scope="col">{{ t.segCol.nodes }}</th>
+                  <th scope="col">{{ t.segCol.sims }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (seg of pr.segments; track $index) {
+                  <tr [class.px-rejected]="!seg.accepted">
+                    <th scope="row">{{ t.segment[seg.kind] }}</th>
+                    <td>{{ seg.c0 }}–{{ seg.c1 }}</td>
+                    <td>{{ seg.params }}</td>
+                    <td>{{ seg.attempt || t.none }}</td>
+                    <td>{{ seg.accepted ? '✓ ' + t.acceptedMark : '✗ ' + t.reason[seg.reason!] }}</td>
+                    <td>{{ seg.nodes || t.none }}</td>
+                    <td>{{ seg.simulations || t.none }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </section>
+      }
+
+      @if (levelReport(); as rep) {
+        <section class="px-card px-wide">
+          <h3>{{ t.levelGraph }}</h3>
+          <dl class="px-perf px-perf-wide">
+            <div><dt>{{ t.proc.exit }}</dt><dd>{{ rep.exitReachable ? t.yes : t.no }}</dd></div>
+            <div><dt>{{ t.proc.lever }}</dt><dd>{{ rep.usedLever ? t.yes : t.no }}</dd></div>
+            <div><dt>{{ t.proc.nodes }}</dt><dd>{{ rep.reachableNodes }} / {{ rep.nodes }}</dd></div>
+            <div><dt>{{ t.proc.path }}</dt><dd>{{ rep.path.length }}</dd></div>
+            <div><dt>{{ t.proc.simulations }}</dt><dd>{{ rep.simulations }}</dd></div>
+            <div><dt>{{ t.proc.validation }}</dt><dd>{{ rep.ms.toFixed(1) }}</dd></div>
+          </dl>
+        </section>
+      }
+    </section>
+  }
+</app-game-page>

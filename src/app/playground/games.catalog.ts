@@ -117,6 +117,30 @@ export const GAMES: readonly GameInfo[] = [
     record: { type: 'best', mode: 'max', format: 'score', slots: ['classic'] },
     devMode: true,
   },
+  {
+    id: 'pixel-expedition',
+    name: { pt: 'Expedição Pixel', en: 'Pixel Expedition' },
+    description: {
+      pt: 'Plataforma com 12 fases em 4 mundos, 4 chefes e modo infinito procedural validado por simulação. Implementação educacional independente inspirada em plataformas clássicos.',
+      en: 'A platformer with 12 levels across 4 worlds, 4 bosses and a procedural infinite mode validated by simulation. An independent educational implementation inspired by classic platformers.',
+    },
+    complexity: 'advanced',
+    highlights: [{ pt: 'Física 2D', en: '2D physics' }, { pt: 'Geração procedural', en: 'Procedural generation' }, 'BFS', { pt: 'Máquina de estados', en: 'State machine' }],
+    record: { type: 'best', mode: 'max', format: 'score', slots: ['infinite'] },
+    devMode: true,
+  },
+  {
+    id: 'chess',
+    name: { pt: 'Xadrez', en: 'Chess' },
+    description: {
+      pt: 'Xadrez completo com motor próprio: 6 níveis (do aleatório ao alfa-beta com aprofundamento iterativo), relógio, Análise com FEN/PGN e variantes, e a árvore de decisão real no Modo Desenvolvedor.',
+      en: 'Full chess with its own engine: 6 levels (from random to alpha-beta with iterative deepening), clock, Analysis with FEN/PGN and variations, and the real decision tree in Developer Mode.',
+    },
+    complexity: 'advanced',
+    highlights: ['Alpha-beta', 'Zobrist', 'Perft', 'Web Worker'],
+    record: { type: 'played' },
+    devMode: true,
+  },
 ];
 
 export function gameInfo(id: GameId): GameInfo {

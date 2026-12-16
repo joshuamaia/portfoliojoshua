@@ -1,0 +1,656 @@
+@let t = this.t();
+@let pg = this.pg();
+@let insp = inspection();
+@let clk = clocks();
+@let cap = captured();
+@let ev = evalBreakdown();
+<app-game-page game="chess" [content]="content" [snippets]="snippets">
+  <div class="pg-layout">
+    <div class="pg-stage ch-stage">
+      <p class="pg-status" role="status">{{ status() }}</p>
+
+      @for (side of flipped() ? [0, 1] : [1, 0]; track side; let bottom = $last) {
+        @if (bottom) {
+          <div class="ch-row">
+            @if (devMode() || mode() === 'analysis') {
+              <div class="ch-evalbar" role="img" [attr.aria-label]="t.evalBarLabel(fmt(ev.total))">
+                <span class="ch-evalbar-white" [style.height.%]="evalBarFraction(ev.total) * 100"></span>
+                <span class="ch-evalbar-text">{{ fmt(ev.total) }}</span>
+              </div>
+            }
+            <div class="ch-board" (pointerdown)="setup() && setupSquareFromPointer($event)">
+              <app-chess-board
+                [pieces]="boardPieces()"
+                [flipped]="flipped()"
+                [interactive]="humanTurn()"
+                [legal]="boardLegal()"
+                [lastMove]="setup() ? null : lastMove()"
+                [checkSquare]="setup() ? null : checkSquare()"
+                [arrows]="setup() ? [] : arrows()"
+                [heat]="setup() ? null : heat()"
+                [attacked]="setup() ? [] : attackedByOpponent()"
+                [text]="boardText()"
+                (move)="onBoardMove($event)"
+              ></app-chess-board>
+            </div>
+          </div>
+        }
+        <div class="ch-player" [class.ch-active]="!outcome() && sideToMove() === side">
+          <span class="ch-name">{{ side === 0 ? t.white : t.black }}</span>
+          <span class="ch-captured" role="group" [attr.aria-label]="t.capturedLabel(side === 0 ? t.white : t.black)">
+            @for (code of side === 0 ? cap.black : cap.white; track $index) {
+              <svg class="ch-mini" [class.ch-mini-b]="code >= 8" viewBox="0 0 40 40" role="img" [attr.aria-label]="pieceName(code)">
+                @for (d of shapeOf(code).body; track $index) {
+                  <path [attr.d]="d" />
+                }
+              </svg>
+            }
+            @if ((side === 0 ? cap.balance : -cap.balance) > 0) {
+              <span class="ch-balance">+{{ (side === 0 ? cap.balance : -cap.balance) / 100 }}</span>
+            }
+          </span>
+          @if (clk) {
+            <span
+              class="ch-clock"
+              [class.ch-clock-on]="clk.active === side"
+              [class.ch-clock-low]="side === 0 ? clk.whiteLow : clk.blackLow"
+              role="timer"
+              [attr.aria-label]="t.clockLabel(side === 0 ? t.white : t.black, side === 0 ? clk.white : clk.black)"
+              >{{ side === 0 ? clk.white : clk.black }}</span
+            >
+          }
+        </div>
+      }
+
+      @if (notice()) {
+        <p class="ch-notice" aria-live="polite">{{ notice() }}</p>
+      }
+
+      @if (confirm(); as c) {
+        <div class="ch-confirm" role="alertdialog" aria-labelledby="ch-confirm-text">
+          <p id="ch-confirm-text">{{ t.confirms[c.kind] }}</p>
+          <div class="ch-actions">
+            <button type="button" class="btn-x btn-primary-x" (click)="confirmYes()">{{ t.confirm }}</button>
+            <button type="button" class="btn-x btn-ghost-x" (click)="confirm.set(null)">{{ t.cancel }}</button>
+          </div>
+        </div>
+      }
+
+      <div class="ch-actions" role="toolbar" [attr.aria-label]="t.navLabel">
+        <button type="button" class="btn-x btn-ghost-x" [disabled]="!node().parent" (click)="goFirst()" [attr.aria-label]="t.nav.first">⏮</button>
+        <button type="button" class="btn-x btn-ghost-x" [disabled]="!node().parent" (click)="goPrev()" [attr.aria-label]="t.nav.prev">◀</button>
+        <button type="button" class="btn-x btn-ghost-x" [disabled]="atEnd()" (click)="goNext()" [attr.aria-label]="t.nav.next">▶</button>
+        <button type="button" class="btn-x btn-ghost-x" [disabled]="atEnd()" (click)="goLast()" [attr.aria-label]="t.nav.last">⏭</button>
+        <button type="button" class="btn-x btn-ghost-x" (click)="flip()" [attr.aria-pressed]="flipped()">{{ t.flip }}</button>
+        @if (mode() === 'hvc' || mode() === 'hvh') {
+          <button type="button" class="btn-x btn-ghost-x" [disabled]="!!outcome() || !tree.root.children.length" (click)="undo()">{{ t.undo }}</button>
+          <button type="button" class="btn-x btn-ghost-x" [disabled]="!!outcome()" (click)="confirm.set({ kind: 'resign' })">{{ t.resign }}</button>
+          @if (claimable(); as claim) {
+            <button type="button" class="btn-x btn-primary-x" (click)="claimDraw()">{{ t.claimNow[claim] }}</button>
+          }
+          <button type="button" class="btn-x btn-ghost-x" [disabled]="!!outcome() || !humanTurn()" [attr.aria-pressed]="claimArmed()" (click)="toggleClaimArmed()">{{ t.claimWithMove }}</button>
+          @if (mode() === 'hvh') {
+            <button type="button" class="btn-x btn-ghost-x" [disabled]="!!outcome()" (click)="confirm.set({ kind: 'agreement' })">{{ t.agreement }}</button>
+          }
+        }
+        @if (restored()) {
+          <button type="button" class="btn-x btn-primary-x" (click)="resume()">{{ t.resume }}</button>
+        }
+      </div>
+      @if (claimArmed()) {
+        <p class="pg-hint">{{ t.claimArmedHint }}</p>
+      }
+
+      <section class="ch-history" [attr.aria-label]="t.historyTitle">
+        <h2 class="ch-h">{{ t.historyTitle }}</h2>
+        <ol class="ch-moves" tabindex="0" [attr.aria-label]="t.historyNavHint" (keydown)="onHistoryKey($event)">
+          @for (tok of mainlineRows(); track tok.key) {
+            @switch (tok.kind) {
+              @case ('move') {
+                @let mv = (tok);
+                <li [class.ch-var]="tok.depth > 0">
+                  <button type="button" class="ch-move" [attr.aria-current]="mv.node === node() ? 'true' : null" (click)="goTo(mv.node)">
+                    <span class="ch-num">{{ mv.number }}</span>{{ mv.node.san }}
+                    @if (mv.node.analysis; as a) {
+                      <span [class]="'ch-badge ch-' + a.classification" [attr.title]="t.classes[a.classification]">{{ t.classMarks[a.classification] }}</span>
+                    }
+                  </button>
+                  @if (mv.node.comment) {
+                    <span class="ch-comment">{{ mv.node.comment }}</span>
+                  }
+                </li>
+              }
+              @default {
+                <li class="ch-paren" aria-hidden="true">{{ tok.kind === 'open' ? '(' : ')' }}</li>
+              }
+            }
+          } @empty {
+            <li class="pg-hint">{{ t.noMoves }}</li>
+          }
+        </ol>
+        <div class="ch-actions">
+          <button type="button" class="btn-x btn-ghost-x" (click)="copy(insp.fen, 'fen')">{{ t.copyFen }}</button>
+          <button type="button" class="btn-x btn-ghost-x" (click)="copy(exportPgnText(), 'pgn')">{{ t.copyPgn }}</button>
+          <button type="button" class="btn-x btn-ghost-x" (click)="downloadPgn()">{{ t.downloadPgn }}</button>
+        </div>
+        @if (mode() === 'analysis' && node().parent) {
+          <div class="ch-node-tools">
+            @if (!tree.onMainline(node())) {
+              <button type="button" class="btn-x btn-ghost-x" (click)="promoteVariation(node())">{{ t.promote }}</button>
+            }
+            <button type="button" class="btn-x btn-ghost-x" (click)="requestDeleteVariation(node())">{{ t.deleteFromHere }}</button>
+            <label class="ch-field">
+              {{ t.comment }}
+              <textarea rows="2" maxlength="500" [value]="commentDraft()" (input)="commentDraft.set($any($event.target).value)"></textarea>
+            </label>
+            <button type="button" class="btn-x btn-ghost-x" (click)="saveComment()">{{ t.saveComment }}</button>
+          </div>
+        }
+      </section>
+    </div>
+
+    <aside class="pg-panel">
+      <app-option-picker [label]="t.modeLabel" [options]="modeOptions()" [value]="mode()" (valueChange)="setMode($event)"></app-option-picker>
+      @switch (mode()) {
+        @case ('hvc') {
+          <app-option-picker [label]="t.levelLabel" [options]="levelOptions()" [value]="level()" (valueChange)="setLevel($event)"></app-option-picker>
+          <p class="pg-hint">{{ t.levelHints[level()] }}</p>
+          <app-option-picker [label]="t.colorLabel" [options]="colorOptions()" [value]="colorChoice()" (valueChange)="setColor($event)"></app-option-picker>
+        }
+        @case ('cvc') {
+          @for (side of ['white', 'black']; track side) {
+            <label class="ch-field">
+              {{ side === 'white' ? t.white : t.black }}
+              <select [value]="side === 'white' ? cvcWhite() : cvcBlack()" (change)="setCvcLevel($any(side), $any($event.target).value)">
+                @for (l of levelIds; track l) {
+                  <option [value]="l" [selected]="l === (side === 'white' ? cvcWhite() : cvcBlack())">{{ t.levels[l] }}</option>
+                }
+              </select>
+            </label>
+          }
+          <app-option-picker [label]="t.speedLabel" [options]="speedOptions()" [value]="cvcSpeed()" (valueChange)="setSpeed($event)"></app-option-picker>
+          <div class="ch-actions">
+            @if (cvcRunning()) {
+              <button type="button" class="btn-x btn-primary-x" (click)="cvcPause()">{{ pg.pause }}</button>
+            } @else {
+              <button type="button" class="btn-x btn-primary-x" [disabled]="!!outcome()" (click)="cvcStart()">{{ pg.start }}</button>
+            }
+            <button type="button" class="btn-x btn-ghost-x" [disabled]="cvcRunning() || thinking() || !!outcome()" (click)="cvcStep()">{{ t.step }}</button>
+          </div>
+          @if (searchLog().length) {
+            <div class="ch-scroll" tabindex="0" role="region" [attr.aria-label]="t.cvcStats.title">
+              <table class="ch-table">
+                <caption>{{ t.cvcStats.title }}</caption>
+                <thead>
+                  <tr><th scope="col">{{ t.cvcStats.side }}</th><th scope="col">{{ t.cvcStats.moves }}</th><th scope="col">{{ t.cvcStats.avgMs }}</th><th scope="col">{{ t.cvcStats.avgNodes }}</th><th scope="col">{{ t.cvcStats.avgDepth }}</th></tr>
+                </thead>
+                <tbody>
+                  @for (s of sideStats(); track s.side) {
+                    <tr>
+                      <th scope="row">{{ s.side === 0 ? t.white : t.black }} ({{ t.levels[s.level] }})</th>
+                      <td>{{ s.moves }}</td>
+                      <td>{{ fmtMs(s.ms) }}</td>
+                      <td>{{ fmtInt(s.nodes) }}</td>
+                      <td>{{ s.depth.toFixed(1) }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          } @else {
+            <p class="pg-hint">{{ t.cvcStats.empty }}</p>
+          }
+        }
+      }
+      @if (mode() !== 'analysis') {
+        <app-option-picker [label]="t.clockTitle" [options]="tcOptions()" [value]="tcKey()" (valueChange)="setTimeControl($event)"></app-option-picker>
+        <div class="ch-custom">
+          <label class="ch-field">{{ t.minutes }}<input class="ch-num-in" type="number" min="1" max="180" inputmode="numeric" [value]="customMinutes()" (input)="customMinutes.set($any($event.target).value)" /></label>
+          <label class="ch-field">{{ t.increment }}<input class="ch-num-in" type="number" min="0" max="60" inputmode="numeric" [value]="customIncrement()" (input)="customIncrement.set($any($event.target).value)" /></label>
+          <button type="button" class="btn-x btn-ghost-x" (click)="applyCustomClock()">{{ t.applyClock }}</button>
+        </div>
+        @if (customError()) {
+          <p class="ch-error" role="alert">{{ t.customClockError }}</p>
+        }
+        <p class="pg-hint">{{ t.clockNote }}</p>
+      }
+      <button type="button" class="btn-x btn-primary-x" (click)="requestNewGame()">{{ t.newGame }}</button>
+      @if (mode() !== 'analysis') {
+        <app-game-stats [items]="statItems()"></app-game-stats>
+        @if (assisted()) {
+          <p class="pg-hint">{{ t.assistedNote }}</p>
+        }
+        <button type="button" class="btn-x btn-ghost-x" (click)="confirm.set({ kind: 'reset-stats' })">{{ t.resetStats }}</button>
+      }
+      <button type="button" class="btn-x btn-ghost-x" [class.pg-btn-active]="devMode()" [attr.aria-pressed]="devMode()" (click)="toggleDev()">&lt;/&gt; {{ devMode() ? t.devOff : t.devOn }}</button>
+    </aside>
+  </div>
+
+  @if (mode() === 'analysis') {
+    <section class="ch-section" [attr.aria-label]="t.analysisTitle">
+      <h2 class="ch-h">{{ t.analysisTitle }}</h2>
+      <div class="ch-grid">
+        <div class="ch-card">
+          <h3>{{ t.engineTitle }}</h3>
+          <div class="ch-actions">
+            <button type="button" class="btn-x btn-primary-x" [disabled]="thinking() || !!analysisBusy() || !legalMoves().length" (click)="analyzePosition()">{{ t.analyzePosition }}</button>
+            <button type="button" class="btn-x btn-ghost-x" [disabled]="thinking() || !!analysisBusy() || !tree.root.children.length" (click)="analyzeGame()">{{ t.analyzeGame }}</button>
+            @if (thinking() || analysisBusy()) {
+              <button type="button" class="btn-x btn-ghost-x" (click)="cancelEngine()">{{ t.cancel }}</button>
+            }
+          </div>
+          @if (analysisBusy(); as b) {
+            <p class="pg-hint" aria-live="polite">{{ t.analyzingGame(b.index, b.total) }}</p>
+          }
+          @if (positionAnalysis(); as pa) {
+            @if (pa.fen === insp.fen) {
+              <table class="ch-table">
+                <caption>{{ t.bestMoves(pa.result.depth) }}</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">{{ t.move }}</th>
+                    <th scope="col">{{ t.evalCol }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (m of pa.result.rootMoves.slice(0, 5); track m.uci) {
+                    <tr>
+                      <td>{{ m.san }}</td>
+                      <td>{{ fmt(insp.side === 0 ? m.score : -m.score) }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+              <p class="ch-mono">{{ t.pv }}: {{ pa.result.pvSan.join(' ') }}</p>
+            }
+          }
+          <p class="pg-hint">{{ t.analysisNote }}</p>
+        </div>
+
+        <div class="ch-card">
+          <h3>{{ t.positionTitle }}</h3>
+          <label class="ch-field">
+            FEN
+            <input type="text" autocomplete="off" spellcheck="false" [value]="fenText()" (input)="fenText.set($any($event.target).value)" />
+          </label>
+          <div class="ch-actions">
+            <button type="button" class="btn-x btn-ghost-x" (click)="requestLoadFen()">{{ t.loadFen }}</button>
+            <button type="button" class="btn-x btn-ghost-x" [disabled]="!!setup()" (click)="startSetup()">{{ t.setupBoard }}</button>
+          </div>
+          @if (setup(); as s) {
+            <div class="ch-setup">
+              <p class="pg-hint">{{ t.setupHint }}</p>
+              <div class="ch-palette" role="group" [attr.aria-label]="t.palette">
+                @for (code of pieceCodes; track code) {
+                  <button type="button" class="ch-pal" [class.pg-btn-active]="s.brush === code" [attr.aria-pressed]="s.brush === code" [attr.aria-label]="pieceName(code)" (click)="updateSetup({ brush: code })">
+                    <svg class="ch-mini" [class.ch-mini-b]="code >= 8" viewBox="0 0 40 40" aria-hidden="true">
+                      @for (d of shapeOf(code).body; track $index) {
+                        <path [attr.d]="d" />
+                      }
+                    </svg>
+                  </button>
+                }
+              </div>
+              <label class="ch-field">
+                {{ t.sideToMove }}
+                <select [value]="s.side" (change)="updateSetup({ side: +$any($event.target).value === 1 ? 1 : 0 })">
+                  <option value="0">{{ t.white }}</option>
+                  <option value="1">{{ t.black }}</option>
+                </select>
+              </label>
+              <fieldset class="ch-checks">
+                <legend>{{ t.castlingRights }}</legend>
+                @for (f of ['K', 'Q', 'k', 'q']; track f) {
+                  <label><input type="checkbox" [checked]="s.castling.includes(f)" (change)="toggleSetupCastle(f)" /> {{ t.castleNames[f] }}</label>
+                }
+              </fieldset>
+              <p class="ch-mono">{{ setupFen() }}</p>
+              @if (setupError()) {
+                <p class="ch-error" role="alert">{{ setupError() }}</p>
+              }
+              <div class="ch-actions">
+                <button type="button" class="btn-x btn-primary-x" (click)="requestApplySetup()">{{ t.applySetup }}</button>
+                <button type="button" class="btn-x btn-ghost-x" (click)="clearSetup()">{{ t.clearBoard }}</button>
+                <button type="button" class="btn-x btn-ghost-x" (click)="setup.set(null)">{{ t.cancel }}</button>
+              </div>
+            </div>
+          }
+          <label class="ch-field">
+            PGN
+            <textarea rows="5" spellcheck="false" [value]="pgnText()" (input)="pgnText.set($any($event.target).value)"></textarea>
+          </label>
+          <div class="ch-actions">
+            <button type="button" class="btn-x btn-ghost-x" (click)="requestImportPgn()">{{ t.importPgn }}</button>
+            <label class="btn-x btn-ghost-x ch-file">{{ t.openFile }}<input class="visually-hidden" type="file" accept=".pgn,text/plain" (change)="onPgnFile($event)" /></label>
+          </div>
+          @if (importError()) {
+            <p class="ch-error" role="alert">{{ importError() }}</p>
+          }
+          <p class="pg-hint">{{ t.pgnSubset }}</p>
+        </div>
+      </div>
+
+      @if (analyzedMoves().length) {
+        <app-chess-eval-chart [title]="t.charts.evalGame" [points]="evalSeries()" [tableLabel]="t.charts.table" [hint]="t.charts.hint"></app-chess-eval-chart>
+        <div class="ch-scroll" tabindex="0" role="region" [attr.aria-label]="t.analysisTable">
+          <table class="ch-table">
+            <caption>{{ t.analysisTable }}</caption>
+            <thead>
+              <tr>
+                <th scope="col">{{ t.move }}</th>
+                <th scope="col">{{ t.evalCol }}</th>
+                <th scope="col">{{ t.bestAlt }}</th>
+                <th scope="col">{{ t.evalBest }}</th>
+                <th scope="col">{{ t.loss }}</th>
+                <th scope="col">{{ t.classCol }}</th>
+                <th scope="col">{{ t.pv }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (n of analyzedMoves(); track n.id) {
+                @let a = n.analysis!;
+                <tr>
+                  <td>{{ n.san }}</td>
+                  <td>{{ fmt(a.eval) }}</td>
+                  <td>{{ a.bestSan }}</td>
+                  <td>{{ fmt(a.bestEval) }}</td>
+                  <td>{{ a.loss }}</td>
+                  <td>{{ t.classes[a.classification] }}</td>
+                  <td class="ch-mono">{{ a.pv.join(' ') }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <p class="pg-hint">{{ t.classNote }}</p>
+      }
+    </section>
+  }
+
+  <section class="ch-section" [attr.aria-label]="t.savedTitle">
+    <h2 class="ch-h">{{ t.savedTitle }}</h2>
+    @if (savedGames().length) {
+      <div class="ch-scroll" tabindex="0" role="region" [attr.aria-label]="t.savedTitle">
+        <table class="ch-table">
+          <thead>
+            <tr>
+              <th scope="col">{{ t.date }}</th>
+              <th scope="col">{{ t.modeLabel }}</th>
+              <th scope="col">{{ t.white }}</th>
+              <th scope="col">{{ t.black }}</th>
+              <th scope="col">{{ t.resultCol }}</th>
+              <th scope="col">{{ t.movesCol }}</th>
+              <th scope="col"><span class="visually-hidden">{{ t.actions }}</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (g of savedGames(); track g.id) {
+              <tr>
+                <td>{{ g.date }}</td>
+                <td>{{ t.modes[g.mode] }}</td>
+                <td>{{ g.white }}</td>
+                <td>{{ g.black }}</td>
+                <td>{{ g.result }} · {{ reasonText(g.reason) }}</td>
+                <td>{{ g.moves }}</td>
+                <td class="ch-row-actions">
+                  <button type="button" class="btn-x btn-ghost-x" (click)="loadSavedGame(g)">{{ t.openInAnalysis }}</button>
+                  <button type="button" class="btn-x btn-ghost-x" (click)="confirm.set({ kind: 'delete-game', id: g.id })" [attr.aria-label]="t.deleteGame(g.date)">✕</button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <button type="button" class="btn-x btn-ghost-x" (click)="confirm.set({ kind: 'clear-games' })">{{ t.clearGames }}</button>
+    } @else {
+      <p class="pg-hint">{{ t.noSavedGames }}</p>
+    }
+  </section>
+
+  @if (devMode()) {
+    @let ls = lastSearch();
+    <section class="ch-section ch-dev" [attr.aria-label]="t.devTitle">
+      <h2 class="ch-h">{{ t.devTitle }}</h2>
+      <p class="pg-hint">{{ t.devIntro }}</p>
+      <div class="ch-grid">
+        <div class="ch-card">
+          <h3>{{ t.searchTitle }}</h3>
+          @if (ls) {
+            @let r = ls.result;
+            <dl class="ch-dl">
+              <div><dt>{{ t.searchBy }}</dt><dd>{{ ls.level === 'analysis' ? t.analysisTitle : t.levels[ls.level] }}</dd></div>
+              <div><dt>{{ t.move }}</dt><dd>{{ r.san }} ({{ fmt(r.scoreWhite) }})</dd></div>
+              <div><dt>{{ t.depthCol }}</dt><dd>{{ r.depth }} / sel {{ r.stats.seldepth }}</dd></div>
+              <div><dt>{{ t.nodesCol }}</dt><dd>{{ fmtInt(r.stats.nodes) }} ({{ t.qnodes }} {{ fmtInt(r.stats.qnodes) }})</dd></div>
+              <div><dt>{{ t.timeCol }}</dt><dd>{{ fmtMs(r.ms) }} ms · {{ fmtInt(r.nps) }} {{ t.nps }}</dd></div>
+              <div><dt>{{ t.cutoffsCol }}</dt><dd>{{ fmtInt(r.stats.cutoffs) }} · {{ t.firstCut }} {{ fmtPct(r.stats.cutoffs ? r.stats.firstMoveCutoffs / r.stats.cutoffs : null) }}</dd></div>
+              @if (r.tt; as tt) {
+                <div><dt>{{ t.ttCol }}</dt><dd>{{ fmtPct(tt.probes ? tt.hits / tt.probes : null) }} · {{ fmtInt(tt.used) }}/{{ fmtInt(tt.entries) }} · {{ fmtInt(tt.bytes / 1024) }} KiB</dd></div>
+                <div><dt>{{ t.ttWrites }}</dt><dd>{{ fmtInt(tt.stores) }} · {{ t.ttReplaced }} {{ fmtInt(tt.replacements) }} · {{ t.ttRejected }} {{ fmtInt(tt.rejected) }} · {{ t.ttCollisions }} {{ fmtInt(tt.collisions) }}</dd></div>
+              }
+              <div><dt>{{ t.flags }}</dt><dd>{{ r.aborted ? t.abortedFlag : t.completeFlag }}{{ r.fallback ? ' · ' + t.fallbackFlag : '' }}</dd></div>
+            </dl>
+            <p class="ch-mono">{{ t.pv }}: {{ r.pvSan.join(' ') || '—' }}</p>
+            @if (r.iterations.length) {
+              <div class="ch-scroll" tabindex="0" role="region" [attr.aria-label]="t.iterations">
+                <table class="ch-table">
+                  <caption>{{ t.iterations }}</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">{{ t.depthCol }}</th>
+                      <th scope="col">{{ t.evalCol }}</th>
+                      <th scope="col">{{ t.nodesCol }}</th>
+                      <th scope="col">ms</th>
+                      <th scope="col">TT</th>
+                      <th scope="col">{{ t.pv }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (it of r.iterations; track it.depth) {
+                      <tr>
+                        <td>{{ it.depth }}</td>
+                        <td>{{ fmt(it.score) }}</td>
+                        <td>{{ fmtInt(it.nodes) }}</td>
+                        <td>{{ fmtMs(it.ms) }}</td>
+                        <td>{{ fmtPct(it.ttHitRate) }}</td>
+                        <td class="ch-mono">{{ it.pv.join(' ') }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            }
+          } @else {
+            <p class="pg-hint">{{ t.noSearch }}</p>
+          }
+          @if (thinking() && progress(); as p) {
+            <p class="pg-hint" aria-live="polite">{{ t.liveProgress(p.depth, fmtInt(p.nodes), fmtMs(p.ms)) }}</p>
+          }
+          <p class="pg-hint">{{ t.workerNote(engine.usesWorker, engine.terminations) }}</p>
+        </div>
+
+        <div class="ch-card">
+          <h3>{{ t.engineSettings }}</h3>
+          <div class="ch-scroll">
+            <table class="ch-table">
+              <thead>
+                <tr>
+                  <th scope="col">{{ t.levelLabel }}</th>
+                  <th scope="col">{{ t.budget }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (l of levelIds.slice(1); track l) {
+                  <tr>
+                    <td>{{ t.levels[l] }}</td>
+                    <td>
+                      <input class="ch-num-in" type="number" min="50" max="20000" step="50" [attr.aria-label]="t.budgetFor(t.levels[l])" [value]="dev().budgets[l]" (change)="setBudget(l, $any($event.target).value)" />
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          <label class="ch-field">
+            {{ t.ttSize }}
+            <select [value]="dev().ttMb" (change)="setTtMb($any($event.target).value)">
+              @for (mb of [1, 4, 16]; track mb) {
+                <option [value]="mb" [selected]="mb === dev().ttMb">{{ mb }} MB</option>
+              }
+            </select>
+          </label>
+          <fieldset class="ch-checks">
+            <legend>{{ t.orderingTitle }}</legend>
+            @for (k of orderingKeys; track k) {
+              <label><input type="checkbox" [checked]="dev().ordering[k]" (change)="toggleOrdering(k)" /> {{ t.ordering[k] }}</label>
+            }
+          </fieldset>
+          <button type="button" class="btn-x btn-ghost-x" (click)="resetDev()">{{ t.resetDev }}</button>
+          <p class="pg-hint">{{ t.engineSettingsNote }}</p>
+        </div>
+
+        <div class="ch-card">
+          <h3>{{ t.evalTitle }}</h3>
+          <div class="ch-evalh" role="img" [attr.aria-label]="t.evalBarLabel(fmt(ev.total))">
+            <span [style.width.%]="evalBarFraction(ev.total) * 100"></span>
+          </div>
+          <table class="ch-table">
+            <tbody>
+              @for (row of breakdownRows(); track row.key) {
+                <tr>
+                  <th scope="row">{{ t.evalTerms[row.key] }}</th>
+                  <td>{{ fmt(row.value) }}</td>
+                </tr>
+              }
+              <tr>
+                <th scope="row">{{ t.phase }}</th>
+                <td>{{ ev.phase }}/24</td>
+              </tr>
+              <tr>
+                <th scope="row">{{ t.total }}</th>
+                <td>{{ fmt(ev.total) }}</td>
+              </tr>
+            </tbody>
+          </table>
+          <p class="pg-hint">{{ t.evalNote }}</p>
+        </div>
+
+        <div class="ch-card">
+          <h3>{{ t.overlaysTitle }}</h3>
+          <ul class="ch-checks">
+            @for (k of overlayKeys; track k) {
+              <li>
+                <label><input type="checkbox" [checked]="overlays()[k]" (change)="toggleOverlay(k)" /> {{ t.overlays[k] }}</label>
+              </li>
+            }
+          </ul>
+          <h3>{{ t.stateTitle }}</h3>
+          <dl class="ch-dl">
+            <div class="ch-wide"><dt>FEN</dt><dd class="ch-mono">{{ insp.fen }}</dd></div>
+            <div><dt>Zobrist</dt><dd class="ch-mono">{{ insp.zobrist }}</dd></div>
+            <div><dt>{{ t.repKey }}</dt><dd class="ch-mono">{{ insp.repetitionKey }}</dd></div>
+            <div><dt>{{ t.sideToMove }}</dt><dd>{{ insp.side === 0 ? t.white : t.black }}</dd></div>
+            <div><dt>{{ t.castlingRights }}</dt><dd>{{ insp.castling }}</dd></div>
+            <div><dt>En passant</dt><dd>{{ insp.ep }}</dd></div>
+            <div><dt>{{ t.halfmove }}</dt><dd>{{ insp.halfmove }}</dd></div>
+            <div><dt>{{ t.fullmove }}</dt><dd>{{ insp.fullmove }}</dd></div>
+            <div><dt>{{ t.legalCount }}</dt><dd>{{ insp.legal }}</dd></div>
+            <div><dt>{{ t.repetitionCount }}</dt><dd>{{ insp.repetitions }}</dd></div>
+            <div><dt>{{ t.inCheck }}</dt><dd>{{ insp.inCheck ? t.yes : t.no }}</dd></div>
+          </dl>
+        </div>
+      </div>
+
+      <div class="ch-card">
+        <h3>{{ t.treeTitle }}</h3>
+        <app-chess-tree [tree]="ls?.result?.tree ?? null" [text]="treeText()"></app-chess-tree>
+      </div>
+
+      <div class="ch-card">
+        <h3>{{ t.compareTitle }}</h3>
+        <p class="pg-hint">{{ t.compareIntro }}</p>
+        <div class="ch-actions">
+          <label class="ch-field">
+            {{ t.compareModeLabel }}
+            <select [value]="compareMode()" (change)="compareMode.set($any($event.target).value)">
+              <option value="depth">{{ t.compareModes.depth }}</option>
+              <option value="time">{{ t.compareModes.time }}</option>
+            </select>
+          </label>
+          @if (compareMode() === 'depth') {
+            <label class="ch-field">
+              {{ t.depthCol }}
+              <select [value]="compareDepth()" (change)="compareDepth.set(+$any($event.target).value)">
+                @for (d of [1, 2, 3, 4]; track d) {
+                  <option [value]="d" [selected]="d === compareDepth()">{{ d }}</option>
+                }
+              </select>
+            </label>
+          } @else {
+            <label class="ch-field">
+              {{ t.budget }}
+              <select [value]="compareTime()" (change)="compareTime.set(+$any($event.target).value)">
+                @for (ms of [100, 250, 500, 1000]; track ms) {
+                  <option [value]="ms" [selected]="ms === compareTime()">{{ ms }} ms</option>
+                }
+              </select>
+            </label>
+          }
+          <button type="button" class="btn-x btn-primary-x" [disabled]="comparing() || thinking() || !legalMoves().length" (click)="runComparison()">{{ t.runCompare }}</button>
+          @if (comparing()) {
+            <button type="button" class="btn-x btn-ghost-x" (click)="cancelEngine()">{{ t.cancel }}</button>
+          }
+        </div>
+        @if (compareRows().length) {
+          <div class="ch-scroll" tabindex="0" role="region" [attr.aria-label]="t.compareTitle">
+            <table class="ch-table">
+              <thead>
+                <tr>
+                  <th scope="col">{{ t.variantCol }}</th>
+                  <th scope="col">{{ t.move }}</th>
+                  <th scope="col">{{ t.evalCol }}</th>
+                  <th scope="col">{{ t.depthCol }}</th>
+                  <th scope="col">{{ t.nodesCol }}</th>
+                  <th scope="col">{{ t.cutoffsCol }}</th>
+                  <th scope="col">ms</th>
+                  <th scope="col">{{ t.nps }}</th>
+                  <th scope="col">TT</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of compareRows(); track row.variant) {
+                  <tr>
+                    <th scope="row">{{ t.variants[row.variant] }}</th>
+                    <td>{{ row.san }}</td>
+                    <td>{{ fmt(row.score) }}</td>
+                    <td>{{ row.depth }}{{ row.aborted ? '*' : '' }}</td>
+                    <td>
+                      <span class="ch-bar"><span [style.width.%]="(row.nodes / maxCompareNodes()) * 100"></span></span>
+                      {{ fmtInt(row.nodes) }}
+                    </td>
+                    <td>{{ fmtInt(row.cutoffs) }}</td>
+                    <td>{{ fmtMs(row.ms) }}</td>
+                    <td>{{ fmtInt(row.nps) }}</td>
+                    <td>{{ fmtPct(row.ttHitRate) }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          <p class="pg-hint">{{ compareMode() === 'depth' ? t.compareDepthNote : t.compareTimeNote }}</p>
+        }
+      </div>
+
+      <div class="ch-card">
+        <h3>{{ t.chartsTitle }}</h3>
+        <div class="ch-grid">
+          <app-chess-eval-chart [title]="t.charts.eval" [points]="evalSeries()" [emptyText]="t.charts.empty" [tableLabel]="t.charts.table" [hint]="t.charts.hint"></app-chess-eval-chart>
+          <app-evolution-chart [title]="t.charts.time" [series]="chartTime()" [labels]="logLabels()" [xLabel]="t.charts.ply" [emptyText]="t.charts.empty" [tableLabel]="t.charts.table" [hint]="t.charts.hint"></app-evolution-chart>
+          <app-evolution-chart [title]="t.charts.nodes" [series]="chartNodes()" [labels]="logLabels()" [xLabel]="t.charts.ply" [emptyText]="t.charts.empty" [tableLabel]="t.charts.table" [hint]="t.charts.hint"></app-evolution-chart>
+          <app-evolution-chart [title]="t.charts.depth" [series]="chartDepth()" [labels]="logLabels()" [xLabel]="t.charts.ply" [emptyText]="t.charts.empty" [tableLabel]="t.charts.table" [hint]="t.charts.hint"></app-evolution-chart>
+          <app-evolution-chart [title]="t.charts.ttHit" [series]="chartTT()" [labels]="logLabels()" [xLabel]="t.charts.ply" [emptyText]="t.charts.empty" [tableLabel]="t.charts.table" [hint]="t.charts.hint"></app-evolution-chart>
+        </div>
+      </div>
+    </section>
+  }
+</app-game-page>

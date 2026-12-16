@@ -11,7 +11,9 @@ export type GameId =
   | 'sudoku'
   | 'cube'
   | 'maze-chase'
-  | 'neural-flight';
+  | 'neural-flight'
+  | 'pixel-expedition'
+  | 'chess';
 
 export type Complexity = 'basic' | 'intermediate' | 'advanced';
 

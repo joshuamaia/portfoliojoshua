@@ -1,0 +1,50 @@
+.ch-stage{gap:10px;width:min(100%,600px)}
+.ch-row{display:flex;gap:8px;width:100%}
+.ch-board{flex:1;min-width:0}
+.ch-evalbar,.ch-evalh{position:relative;width:18px;border:1px solid var(--border-strong);border-radius:6px;background:#2a2a32;overflow:hidden}
+.ch-evalh{width:auto;height:12px}
+.ch-evalbar-white,.ch-evalh span{position:absolute;inset:auto 0 0;background:#f4efe4}
+.ch-evalh span{inset:0 auto 0 0}
+.ch-evalbar-text{position:absolute;top:50%;left:50%;translate:-50% -50%;rotate:-90deg;padding:1px 4px;border-radius:4px;background:var(--surface);color:var(--heading);font:600 .65rem var(--font-mono);white-space:nowrap}
+.ch-player,.ch-moves,.ch-card,.ch-confirm{border:1px solid var(--border);border-radius:var(--radius-sm)}
+.ch-player{display:flex;align-items:center;gap:8px;width:100%;min-height:34px;padding:4px 8px}
+.ch-active{border-color:var(--accent-border);box-shadow:inset 3px 0 0 var(--accent)}
+.ch-name{font-weight:700;color:var(--heading)}
+.ch-captured{display:flex;flex-wrap:wrap;align-items:center;flex:1;min-width:0}
+.ch-mini{width:var(--m,18px);height:var(--m,18px);fill:#f8f4ec;stroke:#24242a;stroke-width:2}
+.ch-mini-b{fill:#2a2a32;stroke:#0b0b0e}
+.ch-balance{margin-left:4px;font:.8rem var(--font-mono)}
+.ch-clock{padding:2px 8px;border-radius:6px;background:var(--surface-2);font:700 1.05rem var(--font-mono);color:var(--heading)}
+.ch-clock-on{background:var(--accent);color:var(--surface)}
+.ch-clock-low{outline:2px solid var(--warning)}
+.ch-notice,.ch-error{margin:0;padding:6px 10px;border-left:3px solid var(--accent);color:var(--heading);font-size:.9rem}
+.ch-error,.ch-confirm{border-color:var(--warning)}
+.ch-confirm{display:grid;gap:8px;padding:10px 12px}
+.ch-actions,.ch-custom,.ch-node-tools,.ch-palette,.ch-row-actions{display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px}
+.ch-history,.ch-section,.ch-setup,.ch-card{display:grid;gap:10px;min-width:0}
+.ch-h,.ch-card h3{margin:0;font:700 .85rem var(--font-mono);text-transform:uppercase;color:var(--heading)}
+.ch-moves{display:flex;flex-wrap:wrap;align-items:center;gap:2px;max-height:220px;overflow:auto;margin:0;padding:6px;list-style:none}
+.ch-move{display:inline-flex;align-items:center;gap:3px;padding:2px 5px;border:0;border-radius:4px;background:none;color:var(--heading);font:600 .85rem var(--font-mono);cursor:pointer}
+.ch-num,.ch-var .ch-move{font-weight:400;color:var(--text-soft)}
+.ch-move[aria-current]{background:var(--accent);color:var(--surface)}
+.ch-paren,.ch-comment,.ch-badge,.ch-mono,.ch-field,.ch-table,.ch-checks{font:.8rem var(--font-mono);color:var(--text-soft)}
+.ch-field{display:grid;gap:4px}
+.ch-field>*,.ch-num-in{min-width:0;padding:5px 8px;border:1px solid var(--border-strong);border-radius:6px;background:var(--surface);color:var(--text);font:inherit}
+.ch-num-in{width:90px}
+.ch-section{margin-top:24px}
+.ch-dev{padding:16px;border:1px dashed var(--accent-border);border-radius:var(--radius-lg)}
+.ch-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:14px}
+.ch-card{align-content:start;padding:12px;background:var(--surface-2)}
+.ch-scroll{overflow-x:auto}
+.ch-table{width:100%;border-collapse:collapse;text-align:left}
+.ch-table th,.ch-table td{padding:4px 6px;border-bottom:1px solid var(--border);color:var(--heading)}
+.ch-mono,.ch-dl{margin:0;overflow-wrap:anywhere}
+.ch-dl{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;font:.82rem var(--font-mono);color:var(--text-soft)}
+.ch-dl dd{margin:0;color:var(--heading)}
+.ch-wide{grid-column:1/-1}
+.ch-checks{display:grid;gap:6px;margin:0;padding:0;border:0;list-style:none}
+.ch-pal{--m:26px;display:grid;place-items:center;width:36px;height:36px;border:1px solid var(--border-strong);border-radius:6px;background:#ecdcc0;cursor:pointer}
+.ch-file:focus-within,.ch-moves:focus-visible{outline:2px solid var(--accent)}
+.ch-bar{display:inline-block;width:60px;height:8px;margin-right:4px;background:var(--border);vertical-align:middle}
+.ch-bar span{display:block;height:100%;background:#257de0}
+.ch-checks legend{font:inherit}

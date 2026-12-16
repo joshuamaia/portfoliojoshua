@@ -74,6 +74,19 @@ import { GameId } from '../game.model';
           <circle cx="32" cy="42" r="5" class="gi-fill-b" />
           <path d="M44 26l14 6-14 6 4-6z" class="gi-fill-a" />
         }
+        @case ('pixel-expedition') {
+          <path d="M6 50h18v8H6zM34 50h24v8H34zM40 30h14v6H40z" class="gi-card" />
+          <path d="M14 46c6-22 18-26 30-20" class="gi-path" />
+          <rect x="9" y="34" width="10" height="12" rx="3" class="gi-fill-a" />
+          <rect x="11" y="37" width="6" height="3" class="gi-on-dark" />
+          <circle cx="47" cy="22" r="4" class="gi-fill-b" />
+        }
+        @case ('chess') {
+          <path d="M8 8h12v12H8zM32 8h12v12H32zM20 20h12v12H20zM44 20h12v12H44zM8 32h12v12H8zM32 32h12v12H32zM20 44h12v12H20zM44 44h12v12H44z" class="gi-card" />
+          <path d="M30 52h12M31.5 52l1.5-11h6l1.5 11M30 22h12v6H30z" class="gi-path" />
+          <path d="M33 28h6v13h-6z" class="gi-fill-a" />
+          <circle cx="18" cy="18" r="5" class="gi-fill-b" />
+        }
       }
     </svg>
   `,

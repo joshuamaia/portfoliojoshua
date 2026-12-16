@@ -71,6 +71,16 @@ export class RecordsService {
     return this.storage.write(game, name, value);
   }
 
+  /** Apaga um valor salvo (a interface pede confirmação antes) */
+  remove(game: string, name: string): void {
+    this.storage.remove(game, name);
+  }
+
+  /** Apaga o recorde de uma modalidade */
+  removeBest(game: string, slot: string): void {
+    this.storage.remove(game, `best:${slot}`);
+  }
+
   preference<T extends string>(game: string, name: string, options: readonly T[], fallback: T): T {
     return this.storage.read(game, `pref:${name}`, isOneOf(options), fallback);
   }

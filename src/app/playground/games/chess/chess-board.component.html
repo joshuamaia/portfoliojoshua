@@ -1,0 +1,127 @@
+@let t = text();
+@let pcs = pieces();
+@let sel = selected();
+@let tg = targets();
+@let last = lastMove();
+@let chk = checkSquare();
+@let cur = cursor();
+<div class="cb-wrap">
+<ol class="cb-ranks" aria-hidden="true">
+  @for (row of rows(); track $index) {
+    <li>{{ rankOf(row[0]) + 1 }}</li>
+  }
+</ol>
+<div class="cb-frame">
+<div
+  #boardEl
+  class="cb"
+  tabindex="0"
+  role="grid"
+  [attr.aria-label]="t.board"
+  [attr.aria-activedescendant]="id + '-' + cur"
+  (pointerdown)="onPointerDown($event)"
+  (pointermove)="onPointerMove($event)"
+  (pointerup)="onPointerUp($event)"
+  (pointercancel)="drag.set(null)"
+  (keydown)="onKeydown($event)"
+>
+  @for (row of rows(); track $index) {
+    <div class="cb-row" role="row">
+      @for (s of row; track s) {
+        @let p = pcs[s];
+        <div
+          role="gridcell"
+          class="cb-sq"
+          [id]="id + '-' + s"
+          [class.cb-light]="isLight(s)"
+          [class.cb-last]="last && (last.from === s || last.to === s)"
+          [class.cb-sel]="sel === s"
+          [class.cb-check]="chk === s"
+          [class.cb-cursor]="cur === s"
+          [attr.aria-selected]="sel === s"
+          [attr.aria-label]="cellLabel(s)"
+        >
+          @if (heatStyle(s); as bg) {
+            <span class="cb-heat" [style.background]="bg"></span>
+          }
+          @if (attackedSet().has(s)) {
+            <span class="cb-attack"></span>
+          }
+          @if (p) {
+            @let shape = shapeOf(p);
+            <svg
+              class="cb-piece"
+              [class.cb-black]="p >= 8"
+              [class.cb-anim]="anim()?.run && anim()?.to === s"
+              [class.cb-lift]="drag()?.moved && drag()?.from === s"
+              [style.transform]="pieceTransform(s)"
+              viewBox="0 0 40 40"
+              aria-hidden="true"
+            >
+              @for (d of shape.body; track $index) {
+                <path class="cb-body" [attr.d]="d" />
+              }
+              @for (d of shape.detail; track $index) {
+                <path class="cb-detail" [attr.d]="d" />
+              }
+            </svg>
+          }
+          @if (tg.has(s)) {
+            <span [class]="p ? 'cb-ring' : 'cb-dot'"></span>
+          }
+        </div>
+      }
+    </div>
+  }
+</div>
+  @if (arrows().length) {
+    <svg class="cb-arrows" viewBox="0 0 80 80" aria-hidden="true">
+      <defs>
+        @for (kind of ['pv', 'best', 'threat', 'pin']; track kind) {
+          <marker [id]="id + '-m-' + kind" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3" markerHeight="3" orient="auto-start-reverse">
+            <path d="M0 0L10 5L0 10z" [class]="'cb-a-' + kind" />
+          </marker>
+        }
+      </defs>
+      @for (a of arrows(); track $index) {
+        @let l = arrowPath(a);
+        <line
+          [class]="'cb-arrow cb-a-' + a.kind"
+          [attr.x1]="l.x1"
+          [attr.y1]="l.y1"
+          [attr.x2]="l.x2"
+          [attr.y2]="l.y2"
+          [attr.marker-end]="a.kind === 'pin' ? null : 'url(#' + id + '-m-' + a.kind + ')'"
+          [attr.stroke-dasharray]="a.kind === 'pin' ? '2 1.4' : a.kind === 'threat' ? '3 1.2' : null"
+        />
+      }
+    </svg>
+  }
+  @if (promotion(); as promo) {
+    <div class="cb-promo" role="dialog" aria-modal="true" [attr.aria-label]="t.promotion" (pointerdown)="$event.stopPropagation()" (keydown.escape)="cancelPromotion(); $event.stopPropagation()">
+      <p>{{ t.promotion }}</p>
+      <div class="cb-promo-row">
+        @for (piece of promo.options; track piece) {
+          @let shape = shapeOf(piece);
+          <button type="button" class="cb-promo-btn" [attr.aria-label]="t.promoNames[piece]" (click)="choosePromotion(piece)">
+            <svg class="cb-piece" [class.cb-black]="pcs[promo.from] >= 8" viewBox="0 0 40 40" aria-hidden="true">
+              @for (d of shape.body; track $index) {
+                <path class="cb-body" [attr.d]="d" />
+              }
+              @for (d of shape.detail; track $index) {
+                <path class="cb-detail" [attr.d]="d" />
+              }
+            </svg>
+          </button>
+        }
+      </div>
+      <button type="button" class="btn-x btn-ghost-x" (click)="cancelPromotion()">{{ t.cancel }}</button>
+    </div>
+  }
+</div>
+<ol class="cb-files" aria-hidden="true">
+  @for (s of rows()[7]; track s) {
+    <li>{{ squareName(s)[0] }}</li>
+  }
+</ol>
+</div>

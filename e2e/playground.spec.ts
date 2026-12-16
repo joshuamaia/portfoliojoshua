@@ -12,13 +12,15 @@ const GAMES: [id: string, name: string][] = [
   ['cube', 'Cubo Mágico 3D'],
   ['maze-chase', 'Caça no Labirinto'],
   ['neural-flight', 'Voo Neural'],
+  ['pixel-expedition', 'Expedição Pixel'],
+  ['chess', 'Xadrez'],
 ];
 
 test.beforeEach(async ({ page }) => {
   await withPrefs(page, { lang: 'pt-BR', theme: 'light' });
 });
 
-test('página do Dev Playground lista os 10 jogos e cada card abre o jogo', async ({ page }) => {
+test('página do Dev Playground lista todos os jogos e cada card abre o jogo', async ({ page }) => {
   await page.goto('/playground/');
   await ready(page);
   await expect(page.getByRole('heading', { level: 1, name: 'Dev Playground' })).toBeVisible();
@@ -129,7 +131,9 @@ test('cards indicam o Modo Desenvolvedor nos jogos com IA', async ({ page }) => 
   await ready(page);
   await expect(page.locator('.ph-card', { hasText: 'Caça no Labirinto' }).getByText('Modo Desenvolvedor disponível')).toBeVisible();
   await expect(page.locator('.ph-card', { hasText: 'Voo Neural' }).getByText('Modo Desenvolvedor disponível')).toBeVisible();
-  await expect(page.locator('.ph-dev')).toHaveCount(2);
+  await expect(page.locator('.ph-card', { hasText: 'Xadrez' }).getByText('Modo Desenvolvedor disponível')).toBeVisible();
+  await expect(page.locator('.ph-card', { hasText: 'Expedição Pixel' }).getByText('Modo Desenvolvedor disponível')).toBeVisible();
+  await expect(page.locator('.ph-dev')).toHaveCount(4);
 });
 
 test('Caça no Labirinto: partida, pausa, Modo Desenvolvedor, BFS/A*, idioma e reinício', async ({ page }) => {
@@ -208,4 +212,71 @@ test('Voo Neural: modo acelerado em Web Worker avança gerações e volta ao mod
   const back = dev.getByRole('button', { name: 'Voltar ao modo visual' });
   if (await back.isVisible()) await back.click();
   await expect(dev.getByRole('button', { name: 'Ativar modo acelerado' })).toBeVisible();
+});
+
+test('Expedição Pixel: joga a fase 1-1, pausa, Modo Desenvolvedor e semente do modo infinito', async ({ page }) => {
+  await page.goto('/playground/pixel-expedition/');
+  await ready(page);
+  await expect(page.locator('.px-level')).toHaveCount(12);
+  await expect(page.locator('.px-level button:not([disabled])')).toHaveCount(1);
+  const board = page.locator('.px-board');
+  await board.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.pg-status')).toHaveText('Em jogo');
+  await page.keyboard.down('ArrowRight');
+  await page.waitForTimeout(600);
+  await page.keyboard.up('ArrowRight');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.pg-status')).toContainText('Jogo pausado');
+
+  await page.getByRole('button', { name: 'Ativar Modo Desenvolvedor' }).click();
+  const dev = page.locator('.px-dev');
+  await expect(dev).toBeVisible();
+  await expect(dev.locator('.px-checks input')).toHaveCount(8);
+  await dev.getByRole('button', { name: /Avançar 1 tick|Passo/ }).first().click();
+  await expect(dev.getByText(/assistid/i).first()).toBeVisible();
+
+  await page.getByRole('radio', { name: 'Infinito' }).check();
+  await page.getByLabel('Semente do modo infinito').fill('abc');
+  await dev.getByRole('button', { name: 'Aplicar semente' }).click();
+  await expect(dev.getByText('Use um inteiro entre 0 e 4294967295.')).toBeVisible();
+  await page.getByLabel('Semente do modo infinito').fill('2024');
+  await dev.getByRole('button', { name: 'Aplicar semente' }).click();
+  await expect(dev.getByText('Use um inteiro entre 0 e 4294967295.')).toBeHidden();
+  await expect(dev.locator('.px-table').first()).toBeVisible();
+});
+
+test('Xadrez: lance por clique e arraste, resposta do motor, Modo Desenvolvedor e importação de PGN', async ({ page }) => {
+  await page.goto('/playground/chess/');
+  await ready(page);
+  const sq = (name: string) => page.locator(`.cb-sq[aria-label^="${name}:"]`);
+  await expect(page.locator('.cb-sq')).toHaveCount(64);
+  await sq('e2').click();
+  await sq('e4').click();
+  await expect(page.locator('.ch-move')).toHaveCount(2, { timeout: 15000 });
+
+  await sq('d4').scrollIntoViewIfNeeded();
+  await sq('d2').scrollIntoViewIfNeeded();
+  const from = (await sq('d2').boundingBox())!;
+  const to = (await sq('d4').boundingBox())!;
+  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 6 });
+  await page.mouse.up();
+  await expect(page.locator('.ch-move')).toHaveCount(4, { timeout: 15000 });
+
+  await page.getByRole('button', { name: 'Ativar Modo Desenvolvedor' }).click();
+  const dev = page.locator('.ch-dev');
+  await expect(dev).toBeVisible();
+  await dev.getByRole('button', { name: 'Comparar' }).click();
+  await expect(dev.locator('.ch-table tbody tr').first()).toBeVisible({ timeout: 30000 });
+
+  await page.getByRole('radio', { name: 'Análise' }).check();
+  const pgn = page.locator('textarea').last();
+  await pgn.fill('1. e4 e5 2. Ke3 *');
+  await page.getByRole('button', { name: 'Importar PGN' }).click();
+  await expect(page.getByRole('alert').filter({ hasText: /ilegal/i })).toBeVisible();
+  await pgn.fill('1. e4 e5 2. Nf3 (2. Bc4 Nf6) 2... Nc6 *');
+  await page.getByRole('button', { name: 'Importar PGN' }).click();
+  await expect(page.locator('.ch-notice')).toContainText('PGN importado');
 });

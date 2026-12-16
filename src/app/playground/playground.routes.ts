@@ -69,4 +69,14 @@ export const PLAYGROUND_ROUTES: Routes = [
     data: { seoTitle: title('neural-flight') },
     loadComponent: () => import('./games/neural-flight/neural-flight.component').then((m) => m.NeuralFlightComponent),
   },
+  {
+    path: 'pixel-expedition',
+    data: { seoTitle: title('pixel-expedition') },
+    loadComponent: () => import('./games/pixel-expedition/pixel-expedition.component').then((m) => m.PixelExpeditionComponent),
+  },
+  {
+    path: 'chess',
+    data: { seoTitle: title('chess') },
+    loadComponent: () => import('./games/chess/chess.component').then((m) => m.ChessComponent),
+  },
 ];
