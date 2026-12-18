@@ -10,6 +10,12 @@ export interface Token {
   text: string;
 }
 
+/** Palavras reservadas só do Java (exemplos educacionais do Engineering Playground) */
+export const JAVA_KEYWORDS: ReadonlySet<string> = new Set([
+  'boolean', 'byte', 'char', 'default', 'double', 'final', 'float', 'int', 'long', 'package', 'permits', 'record', 'sealed', 'short', 'super',
+  'synchronized', 'throws', 'var', 'volatile',
+]);
+
 const KEYWORDS = new Set([
   'abstract', 'as', 'async', 'await', 'break', 'case', 'catch', 'class', 'const', 'continue', 'default',
   'do', 'else', 'export', 'extends', 'false', 'finally', 'for', 'function', 'if', 'implements', 'import',
@@ -21,7 +27,7 @@ const KEYWORDS = new Set([
 const PATTERN =
   /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|(`(?:\\[\s\S]|[^`\\])*`|'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*")|(\b\d[\d_]*(?:\.\d+)?\b)|([A-Za-z_$][\w$]*)/g;
 
-export function highlight(code: string): Token[] {
+export function highlight(code: string, extraKeywords?: ReadonlySet<string>): Token[] {
   const tokens: Token[] = [];
   let last = 0;
   const push = (kind: TokenKind, text: string) => {
@@ -39,7 +45,7 @@ export function highlight(code: string): Token[] {
     else if (string) push('string', text);
     else if (number) push('number', text);
     else if (word) {
-      if (KEYWORDS.has(word)) push('keyword', word);
+      if (KEYWORDS.has(word) || extraKeywords?.has(word)) push('keyword', word);
       else if (/^[A-Z]/.test(word)) push('type', word);
       else if (/^\s*\(/.test(code.slice(index + word.length))) push('function', word);
       else push('plain', word);

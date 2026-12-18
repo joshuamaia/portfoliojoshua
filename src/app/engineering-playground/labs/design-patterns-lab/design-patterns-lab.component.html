@@ -1,0 +1,145 @@
+@let t = this.t();
+@let p = info();
+<app-lab-page lab="design-patterns" [guide]="guide">
+  <app-quick-demo [demo]="quick"></app-quick-demo>
+
+  <section class="lab-panel dp-catalog" [attr.aria-label]="t.catalog">
+    <div class="lab-row">
+      <label class="lab-field dp-search">
+        {{ t.search }}
+        <input type="search" maxlength="60" [placeholder]="t.searchHint" [value]="query()" (input)="query.set($any($event.target).value)" />
+      </label>
+      <label class="lab-field">
+        {{ t.category }}
+        <select (change)="category.set($any($event.target).value)">
+          <option value="all" [selected]="category() === 'all'">{{ t.all }}</option>
+          @for (c of categories; track c) {
+            <option [value]="c" [selected]="category() === c">{{ t.categories[c] }}</option>
+          }
+        </select>
+      </label>
+      <p class="lab-note" aria-live="polite">{{ t.results(found().length) }}</p>
+    </div>
+    @for (c of categories; track c) {
+      @let items = inCategory(c);
+      @if (items.length) {
+        <div>
+          <h2 class="lab-h">{{ t.categories[c] }}</h2>
+          <ul class="dp-list">
+            @for (x of items; track x.id) {
+              <li><button type="button" class="dp-item" [class.lab-on]="x.id === id()" [attr.aria-pressed]="x.id === id()" (click)="select(x.id)">{{ x.name }}</button></li>
+            }
+          </ul>
+        </div>
+      }
+    }
+    @if (!found().length) {
+      <p class="lab-note">{{ t.none }}</p>
+    }
+  </section>
+
+  <section class="lab-panel dp-main" [attr.aria-label]="p.name">
+    <div class="dp-head">
+      <div>
+        <p class="lab-note">{{ t.categories[p.category] }}</p>
+        <h2 class="dp-title">{{ p.name }}</h2>
+        <p class="dp-summary">{{ i18n.t(p.summary) }}</p>
+      </div>
+      <div class="lab-row">
+        <button type="button" class="btn-x btn-ghost-x" (click)="move(-1)">{{ t.previous }}</button>
+        <button type="button" class="btn-x btn-ghost-x" (click)="move(1)">{{ t.next }}</button>
+      </div>
+    </div>
+
+    <div class="dp-cards">
+      <div><h3 class="lab-h">{{ t.problem }}</h3><p>{{ i18n.t(p.problem) }}</p></div>
+      <div class="dp-bad"><h3 class="lab-h">{{ t.without }}</h3><p>{{ i18n.t(p.without) }}</p></div>
+      <div class="dp-ok"><h3 class="lab-h">{{ t.with }}</h3><p>{{ i18n.t(p.with) }}</p></div>
+    </div>
+
+    <h3 class="lab-h">{{ t.demo }}</h3>
+    <div class="lab-row">
+      @for (c of controls(); track id() + c.id) {
+        @switch (c.kind) {
+          @case ('check') {
+            <label class="dp-check"><input type="checkbox" [checked]="values()[c.id] === 'true'" (change)="setValue(c, $any($event.target).checked ? 'true' : 'false')" /> {{ i18n.t(c.label) }}</label>
+          }
+          @case ('select') {
+            <label class="lab-field">
+              {{ i18n.t(c.label) }}
+              <select (change)="setValue(c, $any($event.target).value)">
+                @for (o of c.options; track o.value) {
+                  <option [value]="o.value" [selected]="values()[c.id] === o.value">{{ i18n.t(o.label) }}</option>
+                }
+              </select>
+            </label>
+          }
+          @default {
+            <label class="lab-field">
+              {{ i18n.t(c.label) }}
+              <input type="number" #n [min]="c.min ?? 0" [max]="c.max ?? 1000000" [value]="values()[c.id]" (change)="setValue(c, n.value); n.value = values()[c.id]" />
+            </label>
+          }
+        }
+      } @empty {
+        <p class="lab-note">{{ t.noControls }}</p>
+      }
+    </div>
+    <div class="lab-row">
+      @for (a of actions(); track a.id) {
+        <button type="button" class="btn-x btn-primary-x" (click)="act(a.id)">{{ i18n.t(a.label) }}</button>
+      }
+      <button type="button" class="btn-x btn-ghost-x" (click)="reset()">{{ t.reset }}</button>
+    </div>
+
+    <div [class.lab-hot]="quick.hot() === 'diagram'">
+      <h3 class="lab-h">{{ t.diagram }}</h3>
+      <app-pattern-diagram [diagram]="diagram()" [active]="active()" [previous]="previous()" [kinds]="t.kinds" [label]="t.diagramAlt(p.name, activeName())"></app-pattern-diagram>
+    </div>
+
+    @if (run()) {
+      <app-step-controls [player]="player" (reset)="replay()"></app-step-controls>
+    } @else {
+      <p class="lab-note">{{ t.hint }}</p>
+    }
+
+    <div class="lab-two" [class.lab-hot]="quick.hot() === 'logs'">
+      @for (side of sides; track side) {
+        <div class="dp-log" [class.dp-log-ok]="side === 'with'">
+          <h3 class="lab-sub">{{ side === 'with' ? t.with : t.without }}</h3>
+          <ol>
+            @for (s of shown()[side]; track $index) {
+              <li [class]="'dp-' + (s.tone ?? 'info')"><span class="dp-mark" aria-hidden="true">{{ s.tone === 'ok' ? '✓' : s.tone === 'bad' ? '✗' : '›' }}</span><span class="visually-hidden">{{ t.tones[s.tone ?? 'info'] }}: </span>{{ i18n.t(s.text) }}</li>
+            }
+          </ol>
+        </div>
+      }
+    </div>
+
+    <div class="lab-scroll" role="region" tabindex="0" [attr.aria-label]="t.state" [class.lab-hot]="quick.hot() === 'facts'">
+      <table class="lab-table">
+        <caption>{{ t.state }}</caption>
+        <thead>
+          <tr><th scope="col">{{ t.metric }}</th><th scope="col">{{ t.without }}</th><th scope="col">{{ t.with }}</th></tr>
+        </thead>
+        <tbody>
+          @for (f of facts(); track $index) {
+            <tr><th scope="row">{{ i18n.t(f.label) }}</th><td>{{ i18n.t(f.without) }}</td><td>{{ i18n.t(f.with) }}</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="lab-two">
+      <div><h3 class="lab-h">{{ t.pros }}</h3><ul class="lab-list">@for (x of p.pros; track $index) {<li>{{ i18n.t(x) }}</li>}</ul></div>
+      <div><h3 class="lab-h">{{ t.cons }}</h3><ul class="lab-list">@for (x of p.cons; track $index) {<li>{{ i18n.t(x) }}</li>}</ul></div>
+      <div><h3 class="lab-h">{{ t.uses }}</h3><ul class="lab-list">@for (x of p.uses; track $index) {<li>{{ i18n.t(x) }}</li>}</ul></div>
+      <div><h3 class="lab-h">{{ t.avoid }}</h3><p class="dp-avoid">{{ i18n.t(p.avoid) }}</p></div>
+    </div>
+
+    <details class="lab-details" open>
+      <summary>{{ t.code }}</summary>
+      <app-lab-code [refs]="codeRefs()" [snippets]="snippets()"></app-lab-code>
+    </details>
+  </section>
+</app-lab-page>

@@ -1,0 +1,141 @@
+@let t = this.t();
+@let s = session;
+<app-lab-page lab="workflow" [guide]="guide">
+  <app-quick-demo [demo]="quick"></app-quick-demo>
+
+  <section class="lab-panel wf-process" [attr.aria-label]="t.process">
+    <h2 class="lab-h">{{ t.process }}</h2>
+    <div class="lab-row">
+      <label class="lab-field wf-grow">{{ t.scenario }}
+        <select (change)="s.openScenario($any($event.target).value)">
+          @if (!scenario()) {<option value="" selected>{{ t.custom }}: {{ s.model().name }}</option>}
+          @for (x of scenarios; track x.id) {<option [value]="x.id" [selected]="x.id === s.model().scenario">{{ i18n.t(x.name) }}</option>}
+        </select>
+      </label>
+      @if (scenario(); as x) {<button type="button" class="btn-x btn-ghost-x" (click)="s.openScenario(x.id)">{{ t.restore }}</button>}
+      <button type="button" class="btn-x btn-ghost-x" (click)="s.openBlank(); setMode('edit')">{{ t.blank }}</button>
+      <button type="button" class="btn-x btn-ghost-x" (click)="file.click()">{{ t.importFile }}</button>
+      <input #file type="file" accept=".bpmn,.xml,application/xml,text/xml" hidden (change)="importFile(file)" />
+      <button type="button" class="btn-x btn-ghost-x" (click)="exportFile()">{{ t.exportFile }}</button>
+    </div>
+    @if (scenario(); as x) {<p class="lab-note">{{ i18n.t(x.description) }}@if (s.dirty()) { ({{ t.edited }})}</p>}
+    @if (importError(); as e) {<p class="lab-error" role="alert">{{ i18n.t(importText[e]) }}</p>}
+    @if (s.stash()) {<div class="lab-row wf-stash"><span class="lab-note">{{ t.stash }}</span><button type="button" class="btn-x btn-ghost-x" (click)="s.restoreStash()">{{ t.stashBack }}</button></div>}
+  </section>
+
+  <div class="wf-modes" role="group" [attr.aria-label]="t.mode">
+    <button type="button" class="btn-x btn-ghost-x" [class.lab-on]="mode() === 'run'" [attr.aria-pressed]="mode() === 'run'" (click)="setMode('run')">{{ t.simulate }}</button>
+    <button type="button" class="btn-x btn-ghost-x" [class.lab-on]="mode() === 'edit'" [attr.aria-pressed]="mode() === 'edit'" (click)="setMode('edit')">{{ t.model }}</button>
+  </div>
+
+  <div class="lab-layout" [hidden]="mode() !== 'run'">
+    <section class="lab-panel" [class.lab-hot]="quick.hot() === 'diagram'" [attr.aria-label]="t.diagram">
+      <app-bpmn-canvas #runCanvas mode="view" [xml]="s.shownXml()" [highlight]="highlight()"></app-bpmn-canvas>
+      @if (stats(); as x) {
+        <dl class="lab-stats">
+          <div><dt>{{ t.clock }}</dt><dd>{{ minutes(x.clock) }}</dd></div>
+          <div><dt>{{ t.completed }}</dt><dd>{{ x.completed }}</dd></div>
+          <div><dt>{{ t.open }}</dt><dd>{{ x.open }}</dd></div>
+          <div><dt>{{ t.pendingTasks }}</dt><dd>{{ x.pendingTasks }}</dd></div>
+          <div><dt>{{ t.jobs }}</dt><dd>{{ x.jobs }}</dd></div>
+          <div><dt>{{ t.incidents }}</dt><dd>{{ x.incidents }}</dd></div>
+          <div><dt>{{ t.cycle }}</dt><dd>{{ mean(x.cycle) }}</dd></div>
+          <div><dt>{{ t.wait }}</dt><dd>{{ mean(x.wait) }}</dd></div>
+        </dl>
+      }
+      <p class="lab-note" role="status">{{ !stats() ? t.notStarted : stats()!.finished ? t.allDone : stats()!.waiting ? t.waiting : '' }}</p>
+    </section>
+
+    <section class="lab-panel" [attr.aria-label]="t.controls">
+      <h2 class="lab-h">{{ t.controls }}</h2>
+      @if (!s.engine() && !s.valid()) {<p class="lab-error">{{ t.cantRun }}</p>}
+      @if (s.stale()) {<p class="lab-error">{{ t.stale }}</p>}
+      <div class="lab-row">
+        <label class="lab-field">{{ t.instancesToStart }}<select (change)="count.set(+$any($event.target).value)">@for (n of counts; track n) {<option [value]="n" [selected]="n === count()">{{ n }}</option>}</select></label>
+        <button type="button" class="btn-x btn-primary-x" [disabled]="(!s.engine() && !s.valid()) || s.stale() || s.full()" (click)="start()">{{ t.start }}</button>
+      </div>
+      <div class="lab-row">
+        <button type="button" class="btn-x btn-ghost-x" [disabled]="!s.engine() || stats()?.finished" (click)="togglePlay()">{{ s.playing() ? t.pause : t.resume }}</button>
+        <button type="button" class="btn-x btn-ghost-x" [disabled]="!s.engine() || stats()?.finished" (click)="s.pause(); s.step()">{{ t.next }}</button>
+        <button type="button" class="btn-x btn-ghost-x" [disabled]="!s.engine() || !s.valid()" (click)="s.restart()">{{ t.restart }}</button>
+        <button type="button" class="btn-x btn-ghost-x" [disabled]="!stats()?.open" (click)="s.cancelAll()">{{ t.cancelAll }}</button>
+        <button type="button" class="btn-x btn-ghost-x" [disabled]="!s.engine()" (click)="s.stop()">{{ t.discard }}</button>
+      </div>
+      <label class="lab-field">{{ t.speed }}<select (change)="setOption({ speed: +$any($event.target).value })">@for (v of speeds; track v) {<option [value]="v" [selected]="v === s.speed()">{{ v }}×</option>}</select></label>
+      <label class="lab-field">{{ t.strategy }}<select (change)="setOption({ strategy: $any($event.target).value })">@for (v of strategies; track v) {<option [value]="v" [selected]="v === s.options().strategy">{{ i18n.t(strategyNames[v]) }}</option>}</select></label>
+      <label class="wf-check"><input type="checkbox" [checked]="s.options().autoAnalysts" (change)="setOption({ autoAnalysts: $any($event.target).checked })" /> {{ t.auto }}</label>
+      <label class="lab-field">{{ t.failures }}<select (change)="setOption({ failureRate: +$any($event.target).value })">@for (v of rates; track v) {<option [value]="v" [selected]="v === s.options().failureRate">{{ percent(v) }}</option>}</select></label>
+      <button type="button" class="btn-x btn-ghost-x" [disabled]="!s.engine() || stats()?.finished || stats()?.failNext" (click)="failNext()">{{ t.failNext }}</button>
+      @if (stats()?.failNext) {<p class="lab-note" role="status">{{ t.failArmed }}</p>}
+      <details>
+        <summary>{{ t.initial }}</summary>
+        <p class="lab-note wf-gap">{{ t.initialNote }}</p>
+        <app-variables-editor [variables]="s.model().variables" (set)="setInitial($event)"></app-variables-editor>
+      </details>
+    </section>
+  </div>
+  @if (mode() === 'run') {<app-execution-panel class="wf-gap-lg" [session]="s" [hot]="quick.hot()"></app-execution-panel>}
+
+  <div class="lab-layout" [hidden]="mode() !== 'edit'">
+    <div class="wf-stack">
+      <section class="lab-panel" [attr.aria-label]="t.diagram">
+        @if (editorOpened()) {
+          <app-bpmn-canvas #editCanvas class="bc-tall" mode="edit" [xml]="s.model().xml" [revision]="s.opened()" (loaded)="onLoaded($event)" (changed)="s.edit($event)" (picked)="selectedElement.set($event)">
+            <button type="button" class="btn-x btn-ghost-x" [disabled]="!history().undo" (click)="editor()?.undo()">{{ t.undo }}</button>
+            <button type="button" class="btn-x btn-ghost-x" [disabled]="!history().redo" (click)="editor()?.redo()">{{ t.redo }}</button>
+          </app-bpmn-canvas>
+        }
+        <p class="lab-note">{{ t.license }}</p>
+      </section>
+      <section class="lab-panel" [attr.aria-label]="t.validation">
+        <h2 class="lab-h">{{ t.validation }}</h2>
+        <div aria-live="polite">
+          @if (s.parsed().error; as e) {<p class="lab-error">{{ i18n.t(importText[e]) }}</p>} @else if (s.valid()) {<p class="lab-ok">{{ t.validModel }}</p>}
+        </div>
+        @if (s.parsed().issues.length) {
+          <ul class="wf-issues">
+            @for (x of s.parsed().issues; track $index) {
+              <li [class.wf-bad]="x.level === 'error'">
+                <span><strong>{{ x.level === 'error' ? t.error : t.warning }}</strong> @if (x.detail) {<span class="lab-mono">{{ x.detail }}</span>} {{ i18n.t(issueText[x.code]) }}</span>
+                @if (x.id) {<button type="button" class="btn-x btn-ghost-x" [attr.aria-label]="t.goTo + ': ' + (x.detail ?? x.id)" (click)="goTo(x.id)">{{ t.goTo }}</button>}
+              </li>
+            }
+          </ul>
+        }
+      </section>
+    </div>
+    <aside class="lab-panel" [attr.aria-label]="t.properties">
+      @if (editor(); as d) {<app-element-panel [diagram]="d" [def]="s.parsed().def" [selected]="selectedElement()" [revision]="loads()"></app-element-panel>} @else {<p class="lab-note">{{ t.loading }}</p>}
+    </aside>
+  </div>
+
+  <details class="lab-details wf-gap-lg">
+    <summary>{{ t.saved }}</summary>
+    <div class="wf-body">
+      <form class="lab-row" (submit)="$event.preventDefault(); saveModel(name.value) && (name.value = '')">
+        <label class="lab-field wf-grow">{{ t.saveName }}<input #name maxlength="60" autocomplete="off" /></label>
+        <button type="submit" class="btn-x btn-primary-x">{{ t.save }}</button>
+      </form>
+      <p class="lab-note">{{ t.saveNote }}</p>
+      @if (saveFailed()) {<p class="lab-error" role="alert">{{ t.saveFailed }}</p>}
+      <ul class="wf-issues">
+        @for (m of saved(); track m.name) {
+          <li><span>{{ m.name }}</span><span class="lab-row"><button type="button" class="btn-x btn-ghost-x" [attr.aria-label]="t.openSaved + ': ' + m.name" (click)="openSaved(m)">{{ t.openSaved }}</button><button type="button" class="btn-x btn-ghost-x" [attr.aria-label]="t.removeSaved + ': ' + m.name" (click)="removeSaved(m)">{{ t.removeSaved }}</button></span></li>
+        } @empty {<li class="lab-note">{{ t.noSaved }}</li>}
+      </ul>
+    </div>
+  </details>
+
+  <details class="lab-details wf-gap-sm">
+    <summary>{{ t.subset }}</summary>
+    <div class="wf-body">
+      <p class="lab-note">{{ t.subsetNote }}</p>
+      <dl class="wf-subset">@for (x of subset; track x.name) {<div><dt>{{ x.name }}</dt><dd>{{ i18n.t(x.rule) }}</dd></div>}</dl>
+    </div>
+  </details>
+
+  <details class="lab-details wf-gap-sm">
+    <summary>{{ t.code }}</summary>
+    <div class="wf-body"><app-lab-code [refs]="code" [snippets]="snippets"></app-lab-code></div>
+  </details>
+</app-lab-page>

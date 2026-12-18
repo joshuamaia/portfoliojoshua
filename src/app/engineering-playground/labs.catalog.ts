@@ -1,6 +1,6 @@
 import { LabId, LabInfo } from './lab.model';
 
-/** Os seis laboratórios, na ordem exibida na página principal */
+/** Os laboratórios, na ordem exibida na página principal */
 export const LABS: LabInfo[] = [
   {
     id: 'algorithms',
@@ -62,6 +62,69 @@ export const LABS: LabInfo[] = [
     },
     complexity: 'intermediate',
     concepts: ['Java', 'Spring Boot', 'Angular', { pt: 'Microsserviços', en: 'Microservices' }, { pt: 'Resiliência', en: 'Resilience' }],
+  },
+  {
+    id: 'concurrency',
+    name: { pt: 'Concurrency Lab', en: 'Concurrency Lab' },
+    description: {
+      pt: 'Doze cenários de concorrência num escalonador determinístico (race condition, deadlock, semáforo, thread pool) e paralelismo real com Web Workers.',
+      en: 'Twelve concurrency scenarios on a deterministic scheduler (race condition, deadlock, semaphore, thread pool) and real parallelism with Web Workers.',
+    },
+    complexity: 'advanced',
+    concepts: ['Deadlock', 'Mutex', { pt: 'Semáforo', en: 'Semaphore' }, 'Thread Pool', 'Web Workers'],
+    simulated: true,
+  },
+  {
+    id: 'design-patterns',
+    name: { pt: 'Design Patterns Lab', en: 'Design Patterns Lab' },
+    description: {
+      pt: '30 padrões GoF, arquiteturais e de sistemas distribuídos que executam de verdade: a mesma ação roda com e sem o padrão, lado a lado.',
+      en: '30 GoF, architectural and distributed systems patterns that really run: the same action executes with and without the pattern, side by side.',
+    },
+    complexity: 'intermediate',
+    concepts: ['GoF', 'Saga', 'CQRS', 'Event Sourcing', 'Outbox', 'Java', 'TypeScript'],
+  },
+  {
+    id: 'debugging',
+    name: { pt: 'Debugging Lab', en: 'Debugging Lab' },
+    description: {
+      pt: '20 incidentes de produção fictícios para investigar com métricas, logs e traces, aplicar uma correção e receber um post-mortem.',
+      en: '20 fictional production incidents to investigate with metrics, logs and traces, apply a fix and receive a post-mortem.',
+    },
+    complexity: 'intermediate',
+    concepts: [{ pt: 'Observabilidade', en: 'Observability' }, 'Troubleshooting', { pt: 'Causa raiz', en: 'Root cause' }, 'Traces', 'Post-mortem'],
+    simulated: true,
+  },
+  {
+    id: 'workflow',
+    name: { pt: 'Workflow Lab', en: 'Workflow Lab' },
+    description: {
+      pt: 'Editor BPMN e simulador de processos no navegador: tokens, gateways, temporizadores, tarefas humanas e distribuição de trabalho.',
+      en: 'BPMN editor and process simulator in the browser: tokens, gateways, timers, human tasks and work distribution.',
+    },
+    complexity: 'advanced',
+    concepts: ['BPMN 2.0', 'bpmn-js', 'Tokens', 'Gateways', { pt: 'Distribuição de tarefas', en: 'Task distribution' }],
+    simulated: true,
+  },
+  {
+    id: 'security',
+    name: { pt: 'Security Lab', en: 'Security Lab' },
+    description: {
+      pt: 'Dez módulos de segurança web: JWT, RBAC, OAuth 2.0 com PKCE, CORS, XSS e criptografia real com a Web Crypto API.',
+      en: 'Ten web security modules: JWT, RBAC, OAuth 2.0 with PKCE, CORS, XSS and real cryptography with the Web Crypto API.',
+    },
+    complexity: 'intermediate',
+    concepts: ['Web Crypto API', 'JWT', 'OAuth 2.0 + PKCE', 'AES-GCM', 'ECDSA', 'CORS'],
+  },
+  {
+    id: 'performance',
+    name: { pt: 'Performance Lab', en: 'Performance Lab' },
+    description: {
+      pt: 'Doze benchmarks reais no seu dispositivo, de Array × Map a Virtual Scroll e OnPush, com mediana, p95, aquecimento e cancelamento.',
+      en: 'Twelve real benchmarks on your device, from Array vs. Map to Virtual Scroll and OnPush, with median, p95, warm-up and cancellation.',
+    },
+    complexity: 'advanced',
+    concepts: ['performance.now()', 'Web Workers', 'Virtual Scroll', 'OnPush', 'Long Tasks'],
   },
 ];
 

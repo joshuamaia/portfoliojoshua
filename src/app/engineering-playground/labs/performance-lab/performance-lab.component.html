@@ -1,0 +1,108 @@
+@let t = this.t();
+@let e = experiment();
+@let i = info[id()];
+<app-lab-page lab="performance" [guide]="guide" [code]="engineRefs" [snippets]="snippets">
+  <app-quick-demo [demo]="quick"></app-quick-demo>
+
+  <div class="lab-layout">
+    <div class="pf-main">
+      <section class="lab-panel" [class.lab-hot]="quick.hot() === 'setup'" [attr.aria-label]="t.experiments">
+        <h2 class="lab-h">{{ t.experiments }}</h2>
+        <div class="pf-chips" role="group" [attr.aria-label]="t.experiments">
+          @for (x of experiments; track x) {<button type="button" class="btn-x btn-ghost-x" [class.lab-on]="x === id()" [attr.aria-pressed]="x === id()" (click)="select(x)">{{ i18n.t(info[x].name) }}</button>}
+        </div>
+        <p class="pf-lead">{{ i18n.t(i.what) }}</p>
+        <div class="lab-row">
+          @for (p of e.params; track p.id) {
+            <label class="lab-field">{{ i18n.t(p.label) }}
+              <select [disabled]="status() === 'running'" (change)="setParam(p.id, $any($event.target).value)">@for (o of p.options; track o) {<option [value]="o" [selected]="o === config()[p.id]">{{ num(o, 0) }}</option>}</select>
+            </label>
+          }
+        </div>
+        <div class="lab-row">
+          <button type="button" class="btn-x btn-primary-x" [disabled]="needsWorkers()" (click)="status() === 'running' ? cancel() : run()">{{ status() === 'running' ? t.cancel : t.run }}</button>
+          <button type="button" class="btn-x btn-ghost-x" [disabled]="status() === 'running'" (click)="restore()">{{ t.defaults }}</button>
+        </div>
+        @if (status() === 'running') {<progress [value]="progress()" max="1" [attr.aria-label]="t.running"></progress>}
+        <p class="lab-note" role="status">{{ status() === 'running' ? t.running + '…' : status() === 'cancelled' ? t.cancelled : '' }}</p>
+        @if (status() === 'failed') {<p class="lab-error">{{ t.failed }}</p>}
+        @if (needsWorkers()) {<p class="lab-error">{{ t.noWorkers }}</p>}
+      </section>
+
+      <section class="lab-panel" [class.lab-hot]="quick.hot() === 'result'" [attr.aria-label]="t.result">
+        <h2 class="lab-h">{{ t.result }}</h2>
+        @if (result(); as r) {
+          <div aria-live="polite">@for (x of verdict(); track $index) {<p [class]="x.ok ? 'lab-ok' : 'lab-note pf-neutral'">{{ x.text }}</p>}</div>
+          <h3 class="lab-sub">{{ isTime() ? t.chart : t.extras[e.primary.key] }}</h3>
+          <app-bench-chart [rows]="chart()"></app-bench-chart>
+          <div class="lab-scroll" tabindex="0" role="region" [attr.aria-label]="t.result">
+            <table class="lab-table">
+              <thead><tr><th scope="col">{{ t.version }}</th>@for (x of rows(); track x.id) {<th scope="col">{{ x.name }}</th>}</tr></thead>
+              <tbody>
+                <tr><th scope="row">{{ t.diff }}</th>@for (x of rows(); track x.id) {<td><strong>{{ percent(x.diff) }}</strong></td>}</tr>
+                @for (k of rows()[0].extra; track k[0]; let n = $index) {<tr><th scope="row">{{ t.extras[k[0]] }}</th>@for (x of rows(); track x.id) {<td>{{ num(x.extra[n][1], 1) }}</td>}</tr>}
+                @if (id() !== 'events') {
+                  <tr><th scope="row">{{ t.median }}</th>@for (x of rows(); track x.id) {<td>{{ time(x.stats.median) }}</td>}</tr>
+                  <tr><th scope="row">{{ t.mean }}</th>@for (x of rows(); track x.id) {<td>{{ time(x.stats.mean) }}</td>}</tr>
+                  <tr><th scope="row">{{ t.p95 }}</th>@for (x of rows(); track x.id) {<td>{{ time(x.stats.p95) }}</td>}</tr>
+                  <tr><th scope="row">{{ t.total }}</th>@for (x of rows(); track x.id) {<td>{{ time(x.stats.total * x.iterations) }}</td>}</tr>
+                  <tr><th scope="row">{{ t.perSample }}</th>@for (x of rows(); track x.id) {<td>{{ num(x.iterations, 0) }}</td>}</tr>
+                  <tr><th scope="row">{{ t.ops }}</th>@for (x of rows(); track x.id) {<td>{{ num(x.ops, 0) }}</td>}</tr>
+                  <tr><th scope="row">{{ t.variation }}</th>@for (x of rows(); track x.id) {<td>±{{ num(x.stats.variation, 1) }}%</td>}</tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          @if (r.prep.length) {
+            <h3 class="lab-sub">{{ t.prep }}</h3>
+            <dl class="lab-stats">@for (x of r.prep; track x.id) {<div><dt>{{ t.prepNames[x.id] }}</dt><dd>{{ time(x.ms) }}</dd></div>}</dl>
+          }
+          <dl class="lab-stats">
+            <div><dt>{{ t.operations }}</dt><dd>{{ num(r.operations, 0) }}</dd></div>
+            <div><dt>{{ t.longTasks }}</dt><dd>{{ r.longTasks ?? t.unavailable }}</dd></div>
+            <div><dt>{{ t.frames }}</dt><dd>{{ r.droppedFrames }}</dd></div>
+            <div><dt>{{ t.elapsed }}</dt><dd>{{ num(r.elapsedMs / 1000, 1) }} s</dd></div>
+          </dl>
+          @if (id() !== 'events') {<p class="lab-note">{{ t.samples(rows()[0].stats.runs, r.warmup) }}</p>}
+          <p [class]="r.consistent ? 'lab-note' : 'lab-error'">{{ r.consistent ? t.consistent : t.inconsistent }}</p>
+          @if (noisy()) {<p class="lab-error">{{ t.noisy }}</p>}
+          <p class="lab-note"><strong>{{ t.disclaimer }}</strong> {{ t.memory }}</p>
+        } @else {
+          <p class="lab-note">{{ t.empty }}</p>
+        }
+      </section>
+
+      <section class="lab-panel" [class.pf-hidden]="!e.usesStage" [attr.aria-label]="t.stage">
+        <h2 class="lab-h">{{ t.stage }}</h2>
+        <p class="lab-note">{{ t.stageNote }}</p>
+        <div class="pf-stage" #stage tabindex="0" role="region" [attr.aria-label]="t.stage"></div>
+      </section>
+    </div>
+
+    <aside class="lab-panel" [attr.aria-label]="t.about">
+      <h2 class="lab-h">{{ t.about }}</h2>
+      <dl class="pf-info">
+        <div><dt>{{ t.why }}</dt><dd>{{ i18n.t(i.why) }}</dd></div>
+        <div><dt>{{ t.when }}</dt><dd>{{ i18n.t(i.when) }}</dd></div>
+      </dl>
+      <h2 class="lab-h">{{ t.history }}</h2>
+      @if (past().length) {
+        <ol class="pf-history">
+          @for (h of past(); track h.at) {
+            <li>
+              <span class="lab-note">{{ when(h.at) }} · {{ configText(h.config) }}</span>
+              @for (x of e.variants; track x.id; let n = $index) {<span class="pf-line"><span>{{ i18n.t(x.name) }}</span><strong>{{ primaryLabel(h.values[n]) }}</strong></span>}
+            </li>
+          }
+        </ol>
+      } @else {<p class="lab-note">{{ t.noHistory }}</p>}
+      @if (saveFailed()) {<p class="lab-error">{{ t.notSaved }}</p>}
+      @if (history().length) {<button type="button" class="btn-x btn-ghost-x" (click)="clearHistory()">{{ t.clear }}</button>}
+    </aside>
+  </div>
+
+  <details class="lab-details pf-code">
+    <summary>{{ t.code }}</summary>
+    <app-lab-code [refs]="codeRefs()" [snippets]="snippets"></app-lab-code>
+  </details>
+</app-lab-page>

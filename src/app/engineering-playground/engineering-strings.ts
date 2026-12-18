@@ -4,10 +4,13 @@ import { Lang } from '../i18n/i18n';
 const pt = {
   eyebrow: 'Engineering Playground',
   title: 'Engineering Playground',
-  subtitle: 'Laboratórios interativos de algoritmos, estruturas de dados, bancos de dados e arquitetura de sistemas.',
+  subtitle: 'Laboratórios interativos de algoritmos, dados, arquitetura, concorrência, segurança, processos e desempenho.',
   intro:
-    'Seis laboratórios que rodam inteiramente no seu navegador: algoritmos e estruturas de dados implementados em TypeScript, SQLite real em WebAssembly, um simulador de arquitetura distribuída, o currículo como terminal e um jogo de decisões técnicas.',
+    'Laboratórios que rodam inteiramente no seu navegador: algoritmos e estruturas de dados em TypeScript, SQLite real em WebAssembly, simuladores de arquitetura e de concorrência, padrões de projeto executáveis, investigação de incidentes, processos BPMN, criptografia real e benchmarks no seu dispositivo.',
   localOnly: 'Nada é enviado a servidores. Preferências, históricos e estatísticas ficam só neste navegador (localStorage) e podem ser apagados abaixo.',
+  countLabs: 'laboratórios de engenharia',
+  countGames: 'jogos no Dev Playground',
+  countTotal: 'experiências interativas',
   open: 'Abrir',
   openLab: (name: string) => `Abrir ${name}`,
   complexityLabel: 'Complexidade',
@@ -36,10 +39,13 @@ export type EngineeringStrings = typeof pt;
 const en: EngineeringStrings = {
   eyebrow: 'Engineering Playground',
   title: 'Engineering Playground',
-  subtitle: 'Interactive labs on algorithms, data structures, databases and systems architecture.',
+  subtitle: 'Interactive labs on algorithms, data, architecture, concurrency, security, processes and performance.',
   intro:
-    'Six labs that run entirely in your browser: algorithms and data structures implemented in TypeScript, real SQLite in WebAssembly, a distributed architecture simulator, the résumé as a terminal and a technical decision game.',
+    'Labs that run entirely in your browser: algorithms and data structures in TypeScript, real SQLite in WebAssembly, architecture and concurrency simulators, executable design patterns, incident investigation, BPMN processes, real cryptography and benchmarks on your device.',
   localOnly: 'Nothing is sent to servers. Preferences, histories and statistics stay in this browser only (localStorage) and can be deleted below.',
+  countLabs: 'engineering labs',
+  countGames: 'games in the Dev Playground',
+  countTotal: 'interactive experiences',
   open: 'Open',
   openLab: (name: string) => `Open ${name}`,
   complexityLabel: 'Complexity',

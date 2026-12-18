@@ -133,6 +133,11 @@ export class LruCache {
     if (this.entries.size > this.capacity) this.entries.delete(this.entries.keys().next().value!);
   }
 
+  /** Invalidação explícita (ex.: após uma escrita) */
+  delete(key: number): void {
+    this.entries.delete(key);
+  }
+
   get size(): number {
     return this.entries.size;
   }

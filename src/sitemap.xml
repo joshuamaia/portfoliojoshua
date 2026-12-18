@@ -266,4 +266,46 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://joshuamr.com.br/engineering-playground/challenges/?lang=en"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://joshuamr.com.br/engineering-playground/challenges/"/>
   </url>
+  <url>
+    <loc>https://joshuamr.com.br/engineering-playground/concurrency/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://joshuamr.com.br/engineering-playground/concurrency/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://joshuamr.com.br/engineering-playground/concurrency/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://joshuamr.com.br/engineering-playground/concurrency/"/>
+  </url>
+  <url>
+    <loc>https://joshuamr.com.br/engineering-playground/design-patterns/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://joshuamr.com.br/engineering-playground/design-patterns/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://joshuamr.com.br/engineering-playground/design-patterns/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://joshuamr.com.br/engineering-playground/design-patterns/"/>
+  </url>
+  <url>
+    <loc>https://joshuamr.com.br/engineering-playground/debugging/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://joshuamr.com.br/engineering-playground/debugging/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://joshuamr.com.br/engineering-playground/debugging/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://joshuamr.com.br/engineering-playground/debugging/"/>
+  </url>
+  <url>
+    <loc>https://joshuamr.com.br/engineering-playground/workflow/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://joshuamr.com.br/engineering-playground/workflow/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://joshuamr.com.br/engineering-playground/workflow/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://joshuamr.com.br/engineering-playground/workflow/"/>
+  </url>
+  <url>
+    <loc>https://joshuamr.com.br/engineering-playground/security/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://joshuamr.com.br/engineering-playground/security/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://joshuamr.com.br/engineering-playground/security/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://joshuamr.com.br/engineering-playground/security/"/>
+  </url>
+  <url>
+    <loc>https://joshuamr.com.br/engineering-playground/performance/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://joshuamr.com.br/engineering-playground/performance/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://joshuamr.com.br/engineering-playground/performance/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://joshuamr.com.br/engineering-playground/performance/"/>
+  </url>
 </urlset>

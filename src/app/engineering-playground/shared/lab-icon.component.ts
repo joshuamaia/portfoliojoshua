@@ -48,6 +48,44 @@ import { LabId } from '../lab.model';
           <path d="M32 6l7 14 15 2-11 11 3 15-14-7-14 7 3-15L10 22l15-2z" class="li-a" />
           <path d="M26 33l5 5 9-10" class="li-check" />
         }
+        @case ('concurrency') {
+          <path d="M6 14h52M6 32h52M6 50h52" class="li-thin" />
+          <rect x="8" y="9" width="20" height="10" rx="3" class="li-a" />
+          <rect x="30" y="27" width="16" height="10" rx="3" class="li-b" />
+          <rect x="14" y="45" width="14" height="10" rx="3" class="li-a" />
+          <rect x="34" y="45" width="20" height="10" rx="3" class="li-soft" />
+          <path d="M29 4v56" class="li-line" stroke-dasharray="3 6" />
+        }
+        @case ('design-patterns') {
+          <rect x="7" y="8" width="22" height="20" rx="4" class="li-a" />
+          <rect x="35" y="36" width="22" height="20" rx="4" class="li-b" />
+          <circle cx="46" cy="18" r="10" class="li-soft" />
+          <path d="M18 36l11 20H7z" class="li-soft" />
+          <path d="M29 18h7M46 28v8M18 28v8M24 46h11" class="li-line" />
+        }
+        @case ('debugging') {
+          <circle cx="28" cy="28" r="20" class="li-frame" />
+          <path d="M43 43l14 14" class="li-stroke" />
+          <path d="M14 30h7l4-11 6 18 4-7h7" class="li-stroke-b" />
+        }
+        @case ('workflow') {
+          <circle cx="9" cy="32" r="5" class="li-soft" />
+          <path d="M14 32h6M38 26l6-8M38 38l6 8M58 18v28" class="li-line" />
+          <path d="M30 20l12 12-12 12-12-12z" class="li-a" />
+          <rect x="44" y="9" width="16" height="13" rx="3" class="li-b" />
+          <rect x="44" y="42" width="16" height="13" rx="3" class="li-soft" />
+        }
+        @case ('security') {
+          <path d="M32 5l21 8v17c0 14-9 23-21 29C20 53 11 44 11 30V13z" class="li-frame" />
+          <rect x="22" y="29" width="20" height="16" rx="3" class="li-a" />
+          <path d="M26 29v-5a6 6 0 0 1 12 0v5" class="li-stroke-b" />
+        }
+        @case ('performance') {
+          <path d="M8 46a24 24 0 1 1 48 0" class="li-frame" />
+          <path d="M32 46l12-17" class="li-stroke-b" />
+          <circle cx="32" cy="46" r="5" class="li-a" />
+          <path d="M8 56h48" class="li-line" />
+        }
       }
     </svg>
   `,

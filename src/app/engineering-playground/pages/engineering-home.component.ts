@@ -4,6 +4,7 @@ import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { faArrowRight } from '@fortawesome/free-solid-svg-icons';
 import { I18nService } from '../../i18n/i18n.service';
 import { SharedModule } from '../../shared/shared.module';
+import { GAMES } from '../../playground/games.catalog';
 import { LABS } from '../labs.catalog';
 import { LabIconComponent } from '../shared/lab-icon.component';
 import { LabStorageService } from '../shared/lab-storage.service';
@@ -22,6 +23,7 @@ export class EngineeringHomeComponent {
   readonly ep = engineeringText();
   private readonly storage = inject(LabStorageService);
   readonly labs = LABS;
+  readonly gameCount = GAMES.length;
   readonly faArrowRight = faArrowRight;
 
   readonly confirming = signal(false);

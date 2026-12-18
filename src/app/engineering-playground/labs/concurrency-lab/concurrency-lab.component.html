@@ -1,0 +1,144 @@
+@let t = this.t();
+@let s = scenario();
+<app-lab-page lab="concurrency" [guide]="guide" [code]="engineRefs" [snippets]="engineSnippets">
+  <app-quick-demo [demo]="quick"></app-quick-demo>
+
+  <div class="lab-panel cc-setup" [class.lab-hot]="quick.hot() === 'setup'">
+    <div class="cc-chips" role="group" [attr.aria-label]="t.scenario">
+      @for (x of scenarios; track x) {
+        <button type="button" class="btn-x btn-ghost-x" [class.lab-on]="x === id()" [attr.aria-pressed]="x === id()" (click)="select(x)">{{ i18n.t(info[x].name) }}</button>
+      }
+    </div>
+    <p class="cc-lead"><strong>{{ i18n.t(info[id()].name) }}.</strong> {{ i18n.t(info[id()].concept) }} {{ i18n.t(info[id()].problem) }}</p>
+    <div class="lab-row">
+      <label class="lab-field">{{ t.strategy }}
+        <select (change)="setStrategy($any($event.target).value)">
+          @for (x of s.strategies; track x.id) {<option [value]="x.id" [selected]="x.id === strategy()">{{ i18n.t(x.name) }}</option>}
+        </select>
+      </label>
+      @for (p of s.params; track p.id) {
+        <label class="lab-field">{{ i18n.t(p.label) }}
+          <input type="number" inputmode="numeric" [min]="p.min" [max]="p.max" [value]="params()[p.id]" (change)="setParam(p.id, $any($event.target).value); $any($event.target).value = params()[p.id]" />
+        </label>
+      }
+    </div>
+    <div class="lab-row cc-checks">
+      <label><input type="checkbox" [checked]="protected()" (change)="toggleProtection($any($event.target).checked)" /> {{ t.protection }}</label>
+      <label><input type="checkbox" [checked]="comparing()" (change)="toggleCompare($any($event.target).checked)" /> {{ t.compare }}</label>
+      <button type="button" class="btn-x btn-ghost-x" (click)="newSeed()">{{ t.seed }}</button>
+      <button type="button" class="btn-x btn-ghost-x" (click)="restore()">{{ t.defaults }}</button>
+    </div>
+    <p class="lab-note">{{ t.seedNote(seed()) }} @if (!hasSeed()) {{{ t.randomNote }}}</p>
+  </div>
+
+  <div class="lab-layout">
+    <div class="cc-main">
+      <section class="lab-panel" [class.lab-hot]="quick.hot() === 'timeline'" [attr.aria-label]="t.timeline">
+        <app-step-controls [player]="player" (reset)="reload()"></app-step-controls>
+        <h2 class="lab-h">{{ t.timeline }} · {{ i18n.t(current().name) }}</h2>
+        <app-task-timeline [run]="run()" [tick]="player.index()"></app-task-timeline>
+        @if (baseline(); as b) {
+          <h2 class="lab-h">{{ t.compareWith(i18n.t(s.strategies[0].name)) }}</h2>
+          <app-task-timeline [run]="b" [tick]="player.index()"></app-task-timeline>
+        }
+        <ul class="cc-legend">
+          @for (k of ['running', 'ready', 'waiting', 'sleeping', 'lost', 'done']; track k) {
+            <li><span [class]="'cc-key cc-' + k" aria-hidden="true">{{ k === 'lost' ? '!' : k === 'done' ? '✓' : k === 'running' ? 'P' : '' }}</span>{{ $any(t.labels)[k] }}</li>
+          }
+        </ul>
+        <p class="lab-note">{{ t.letters }}</p>
+      </section>
+
+      <section class="lab-panel" [class.lab-hot]="quick.hot() === 'result'" [attr.aria-label]="t.result">
+        <h2 class="lab-h">{{ t.result }}</h2>
+        @if (finished()) {
+          <p [class]="verdict().ok ? 'lab-ok' : 'lab-error'" role="status"><span aria-hidden="true">{{ verdict().ok ? '✓' : '✗' }}</span> {{ i18n.t(verdict().text) }}</p>
+          @if (run().outcome === 'horizon') {<p class="lab-note">{{ t.stopped }}</p>}
+          <dl class="lab-stats">
+            @for (x of metrics(); track $index) {
+              <div><dt>{{ i18n.t(x.label) }}</dt><dd [class]="x.tone ? 'cc-t-' + x.tone : ''">{{ x.value }}@if (x.tone) {<span aria-hidden="true"> {{ x.tone === 'ok' ? '✓' : '✗' }}</span>}</dd></div>
+            }
+          </dl>
+        } @else {
+          <p class="lab-note">{{ t.finishFirst }}</p>
+        }
+      </section>
+
+      <section class="lab-panel" [attr.aria-label]="t.strategies">
+        <h2 class="lab-h">{{ t.strategies }}</h2>
+        <p class="lab-note">{{ t.strategiesNote }}</p>
+        <div class="lab-scroll" tabindex="0" role="region" [attr.aria-label]="t.strategies">
+          <table class="lab-table">
+            <thead><tr><th scope="col">{{ t.metric }}</th>@for (c of comparison().columns; track c.strategy.id) {<th scope="col">{{ i18n.t(c.strategy.name) }}</th>}</tr></thead>
+            <tbody>
+              @for (r of comparison().rows; track $index) {
+                <tr><th scope="row">{{ i18n.t(r.label) }}</th>@for (c of r.cells; track $index) {<td [class]="c.tone ? 'cc-t-' + c.tone : ''">{{ c.value }}</td>}</tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <aside class="lab-panel" [attr.aria-label]="t.state">
+      <h2 class="lab-h">{{ t.state }} · {{ t.tick }} {{ player.index() }}</h2>
+      @if (frame(); as f) {
+        <table class="lab-table">
+          <thead><tr><th scope="col">{{ t.task }}</th><th scope="col">{{ t.state }}</th><th scope="col">{{ t.operation }}</th></tr></thead>
+          <tbody>
+            @for (x of f.tasks; track $index) {
+              <tr><th scope="row">{{ run().names[$index] }}</th><td>{{ t.states[x.state] }}</td><td>{{ t.ops[x.op] }} {{ x.target ? resourceName(x.target) : '' }}</td></tr>
+            }
+          </tbody>
+        </table>
+        @if (varList().length) {
+          <h3 class="lab-h">{{ t.vars }}</h3>
+          <dl class="lab-stats">@for (v of varList(); track v.name) {<div><dt>{{ v.name }}</dt><dd>{{ v.value }}</dd></div>}</dl>
+        }
+        @if (f.resources.length) {
+          <h3 class="lab-h">{{ t.resources }}</h3>
+          <ul class="cc-res">
+            @for (r of f.resources; track r.id) {
+              <li><strong>{{ resourceName(r.id) }}</strong> <span>{{ t.holders }}: {{ r.holders.join(', ') || t.free }}@if (r.shared) { ({{ t.shared }})}</span> <span>{{ t.waitingList }}: {{ r.waiting.join(', ') || t.nobody }}</span></li>
+            }
+          </ul>
+        }
+        @for (q of f.queues; track q.id) {
+          <h3 class="lab-h">{{ t.queue }} · {{ q.items.length }} / {{ q.capacity }}</h3>
+          <div class="cc-queue" role="img" [attr.aria-label]="t.items + ': ' + q.items.length + ' / ' + q.capacity">@for (n of [].constructor(q.capacity); track $index) {<span [class.cc-full]="$index < q.items.length"></span>}</div>
+          <p class="lab-note">{{ t.waitingList }}: {{ q.waiting.join(', ') || t.nobody }}</p>
+        }
+        @if (id() === 'deadlock' || id() === 'livelock') {
+          <h3 class="lab-h">{{ t.graph }}</h3>
+          <app-wait-graph [names]="run().names" [frame]="f"></app-wait-graph>
+        }
+      }
+      <h3 class="lab-h">{{ t.events }}</h3>
+      <ol class="cc-events">
+        @for (e of events(); track $index) {<li [class]="'cc-e-' + e.kind"><span>{{ e.tick }}</span> {{ eventText(e) }}</li>} @empty {<li>{{ t.noEvents }}</li>}
+      </ol>
+    </aside>
+  </div>
+
+  @if (id() === 'parallel') {<app-parallel-bench></app-parallel-bench>}
+
+  <section class="lab-panel cc-about" [attr.aria-label]="t.about">
+    <h2 class="lab-h">{{ t.about }}</h2>
+    @let i = info[id()];
+    <dl class="cc-info">
+      <div><dt>{{ t.problem }}</dt><dd>{{ i18n.t(i.problem) }}</dd></div>
+      <div><dt>{{ t.cause }}</dt><dd>{{ i18n.t(i.cause) }}</dd></div>
+      <div><dt>{{ t.consequences }}</dt><dd>{{ i18n.t(i.consequences) }}</dd></div>
+      <div><dt>{{ t.uses }}</dt><dd>{{ i18n.t(i.uses) }}</dd></div>
+    </dl>
+    <h3 class="lab-h">{{ t.solutions }}</h3>
+    <div class="lab-scroll" tabindex="0" role="region" [attr.aria-label]="t.solutions">
+      <table class="lab-table">
+        <thead><tr><th scope="col">{{ t.strategy }}</th><th scope="col">{{ t.pros }}</th><th scope="col">{{ t.cons }}</th></tr></thead>
+        <tbody>@for (x of s.strategies; track x.id) {<tr><th scope="row">{{ i18n.t(x.name) }}</th><td>{{ i18n.t(x.pros) }}</td><td>{{ i18n.t(x.cons) }}</td></tr>}</tbody>
+      </table>
+    </div>
+    <h3 class="lab-h">{{ t.code }}</h3>
+    <app-lab-code class="cc-code" [refs]="codeRefs()" [snippets]="snippets()"></app-lab-code>
+  </section>
+</app-lab-page>

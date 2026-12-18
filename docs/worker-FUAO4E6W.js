@@ -1,0 +1,1 @@
+function o(e,t){let i=0;for(let r=0;r<e.length;r++){let n=e[r];for(let u=0;u<t*20;u++)n=(n*1103515245+12345)%2147483648;i+=n%1e3}return i}addEventListener("message",({data:e})=>{let t={sum:o(e.values,e.complexity),values:e.values};postMessage(t,{transfer:[e.values.buffer]})});

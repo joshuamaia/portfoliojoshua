@@ -1,0 +1,25 @@
+:host { display: block; }
+[hidden] { display: none !important; }
+.wf-process { margin-bottom: 16px; }
+.wf-grow { flex: 1 1 220px; }
+.wf-grow select, .wf-grow input { width: 100%; }
+.wf-stash { align-items: center; }
+.wf-modes { display: flex; gap: 8px; margin-bottom: 16px; }
+.wf-modes .btn-x { min-height: 42px; padding: 8px 22px; }
+.wf-stack { display: grid; gap: 20px; min-width: 0; }
+.wf-check { display: flex; gap: 8px; align-items: flex-start; font-size: .9rem; }
+.wf-check input { margin-top: 4px; }
+.wf-gap { margin: 8px 0; }
+.wf-gap-sm { margin-top: 12px; }
+.wf-gap-lg { margin-top: 20px; }
+.wf-body { display: grid; gap: 14px; padding: 0 20px 20px; }
+.wf-body > * { min-width: 0; }
+.wf-issues { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; font-size: .9rem; }
+.wf-issues li { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+.wf-issues li > span { min-width: 0; overflow-wrap: anywhere; }
+.wf-issues li strong { color: var(--warning); }
+.wf-issues li.wf-bad strong { color: var(--danger); }
+.wf-subset { display: grid; gap: 10px; margin: 0; }
+.wf-subset dt { font: 600 .84rem var(--font-mono); color: var(--heading); }
+.wf-subset dd { margin: 0; font-size: .9rem; color: var(--text-soft); }
+summary { cursor: pointer; }

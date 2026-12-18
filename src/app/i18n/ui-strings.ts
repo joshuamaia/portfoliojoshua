@@ -296,7 +296,7 @@ const pt = {
     engineering: {
       title: 'Engineering Playground · Joshua Maia Rodrigues',
       description:
-        'Laboratórios interativos executados no navegador: algoritmos passo a passo, estruturas de dados, SQLite em WebAssembly, simulador de arquitetura distribuída, terminal do currículo e desafios de system design.',
+        'Laboratórios interativos executados no navegador: algoritmos, estruturas de dados, SQLite em WebAssembly, arquitetura distribuída, concorrência, padrões de projeto, incidentes, BPMN, segurança e desempenho.',
     },
   },
 };
@@ -591,7 +591,7 @@ const en: UiStrings = {
     engineering: {
       title: 'Engineering Playground · Joshua Maia Rodrigues',
       description:
-        'Interactive labs that run in the browser: step-by-step algorithms, data structures, SQLite in WebAssembly, a distributed architecture simulator, a résumé terminal and system design challenges.',
+        'Interactive labs that run in the browser: algorithms, data structures, SQLite in WebAssembly, distributed architecture, concurrency, design patterns, incidents, BPMN, security and performance.',
     },
   },
 };

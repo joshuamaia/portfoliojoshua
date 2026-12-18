@@ -1,5 +1,5 @@
 import { Signal, computed, inject } from '@angular/core';
-import { Lang } from '../../i18n/i18n';
+import { L, Lang } from '../../i18n/i18n';
 import { I18nService } from '../../i18n/i18n.service';
 import { ENGINEERING_STRINGS, EngineeringStrings } from '../engineering-strings';
 
@@ -13,4 +13,13 @@ export function engineeringText(): Signal<EngineeringStrings> {
 export function labText<T>(dictionary: Record<Lang, T>): Signal<T> {
   const i18n = inject(I18nService);
   return computed(() => dictionary[i18n.lang()]);
+}
+
+/** Textos declarados em pares pt/en, entregues no idioma atual */
+export function labPairs<K extends string>(pairs: Record<K, L>): Signal<Record<K, string>> {
+  const i18n = inject(I18nService);
+  return computed(() => {
+    const key = i18n.lang() === 'en' ? 'en' : 'pt';
+    return Object.fromEntries(Object.entries<L>(pairs).map(([k, v]) => [k, v[key]])) as Record<K, string>;
+  });
 }

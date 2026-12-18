@@ -42,7 +42,7 @@ Currículo profissional e portfólio de **Joshua Maia Rodrigues** — Tech Lead,
 | **Certificações** (`/certificados`) | Certificações profissionais e cursos certificados, com espaço para links de validação |
 | **Explorar** (`/explore`) | Architecture Explorer, Engineering Challenges, mapa de competências, linha do tempo interativa e currículo direcionado |
 | **Dev Playground** (`/playground`) | Doze jogos que rodam no navegador para demonstrar algoritmos, estruturas de dados e tecnologias web, com IA comportamental e evolutiva, física 2D com geração procedural e um motor de xadrez implementados do zero ([detalhes](#dev-playground)) |
-| **Engineering Playground** (`/engineering-playground`) | Seis laboratórios no navegador: algoritmos, arquitetura (simulação educacional), SQL com SQLite em WebAssembly, estruturas de dados, terminal do currículo e desafios de system design ([detalhes](#engineering-playground)) |
+| **Engineering Playground** (`/engineering-playground`) | Doze laboratórios no navegador: algoritmos, arquitetura, SQL com SQLite em WebAssembly, estruturas de dados, terminal do currículo, desafios de system design, concorrência, padrões de projeto, depuração de incidentes, processos BPMN, segurança web e performance ([detalhes](#engineering-playground)) |
 | **Acessibilidade** (`/acessibilidade`) | Declaração de acessibilidade |
 | **Currículo em PDF** | Versão visual e versão ATS, em português e inglês, geradas a partir dos mesmos dados do site |
 
@@ -211,9 +211,9 @@ Todas as variantes escolheram o mesmo lance com o mesmo valor (Nc3 na inicial, B
 
 *Laboratórios interativos de engenharia de software que rodam inteiramente no navegador.*
 
-Seção em `/engineering-playground` (item **Engineering Playground** do menu) com seis laboratórios carregados sob demanda. Não há backend, BFF, banco de dados externo, API externa, autenticação nem serviço em nuvem: o site continua 100% estático no GitHub Pages. Cada laboratório tem instruções, conceitos técnicos, um quadro **"Real × simulado"**, trechos reais do código-fonte (extraídos por `scripts/generate-snippets.mjs`), textos em português e inglês, temas claro, escuro e de alto contraste, teclado e leitores de tela, e voltas para o hub e para o currículo.
+Seção em `/engineering-playground` (item **Engineering Playground** do menu) com doze laboratórios carregados sob demanda. Não há backend, BFF, banco de dados externo, API externa, autenticação nem serviço em nuvem: o site continua 100% estático no GitHub Pages. Cada laboratório tem instruções, conceitos técnicos, um quadro **"Real × simulado"**, trechos reais do código-fonte (extraídos por `scripts/generate-snippets.mjs`), textos em português e inglês, temas claro, escuro e de alto contraste, teclado e leitores de tela, e voltas para o hub e para o currículo.
 
-![Hub do Engineering Playground com os seis laboratórios](readme/engineering/home.png)
+![Hub do Engineering Playground com os doze laboratórios](readme/engineering/home.png)
 
 | Laboratório | Rota | O que faz |
 |---|---|---|
@@ -223,6 +223,14 @@ Seção em `/engineering-playground` (item **Engineering Playground** do menu) c
 | **Data Structure Lab** | `/engineering-playground/data-structures` | Vetor, pilha, fila, fila circular, listas simples e dupla, BST, min-heap, max-heap, tabela hash e grafo. Inserir, remover, buscar, atualizar, percorrer (pré, em, pós-ordem e por nível; BFS/DFS no grafo), limpar e gerar aleatório, com ponteiros, índices, raiz, folhas, colisões e reorganização do heap |
 | **Dev Terminal** | `/engineering-playground/terminal` | O currículo como linha de comando: `help`, `about`, `experience`, `skills`, `projects`, `resume` e outros, com histórico por setas, autocompletar com Tab, sugestões para comandos digitados errado, efeito de digitação e atalhos para celular. Os dados vêm de `src/app/data` |
 | **System Design Challenge** | `/engineering-playground/challenges` | 60 questões originais (20 básicas, 20 intermediárias e 20 avançadas) em 15 categorias, cada uma com explicação e o motivo de cada alternativa errada. Modos Rápido, Por categoria, Arquitetura e Especialista (com tempo), pontuação, sequências, conquistas e estatísticas locais |
+| **Concurrency Lab** | `/engineering-playground/concurrency` | 12 cenários executados por um escalonador próprio: race condition, deadlock, starvation, livelock, mutex, semáforo, produtor-consumidor, leitores e escritores, thread pool, operações atômicas, sequencial × paralelo e bloqueio otimista × pessimista. Linha do tempo, grafo de espera, métricas, comparação de estratégias e uma medição **real** com Web Workers |
+| **Design Patterns Lab** | `/engineering-playground/design-patterns` | 30 padrões (criacionais, estruturais, comportamentais e arquiteturais ou distribuídos, como Saga, CQRS, Outbox e Circuit Breaker) com problema, versão sem e com o padrão, demonstração executável e código em TypeScript e Java |
+| **Debugging Lab** | `/engineering-playground/debugging` | 20 incidentes **fictícios** em três níveis. Métricas, logs, traces, recursos e mudanças para investigar, hipóteses para avaliar, correção para aplicar e um post-mortem para baixar |
+| **Workflow Lab** | `/engineering-playground/workflow` | Editor BPMN (bpmn-js) e motor de simulação próprio: tokens, gateways, temporizadores, tarefas humanas, filas, falhas e distribuição entre analistas. 8 processos fictícios, importação e exportação de BPMN XML |
+| **Security Lab** | `/engineering-playground/security` | 10 módulos: JWT, RBAC, OAuth 2.0, PKCE, CORS, hash, criptografia AES-GCM, assinatura digital, XSS e senhas. A criptografia é real (Web Crypto API) |
+| **Performance Lab** | `/engineering-playground/performance` | 12 comparações medidas na hora, no dispositivo do visitante: Array × Map, busca linear × binária, thread principal × workers, virtual scroll, `track`, OnPush, debounce e outras, com estatística e histórico local |
+
+Os seis laboratórios mais novos têm uma **demonstração rápida**: um clique executa as ações reais do laboratório em menos de um minuto, com destaques, legenda, pausa e interrupção.
 
 ### Algorithm Lab e Data Structure Lab
 
@@ -248,6 +256,57 @@ A página exibe o aviso **"Simulação educacional"**: não existem servidores, 
 
 ![Architecture Lab: cenário de microsserviços com métricas e gráficos](readme/engineering/architecture.png)
 
+### Concurrency Lab
+
+Cada cenário é escrito como funções geradoras que pedem recursos (travas, permissões, filas) a um escalonador determinístico (`kernel.ts`). Ele decide quem executa a cada tique, detecta ciclos de espera (deadlock) e registra a linha do tempo. A semente fixa permite repetir a mesma intercalação, e desligar a proteção mostra o erro que ela evita. O código Java exibido é a versão equivalente para estudo: **ele não é executado no navegador**.
+
+O painel de paralelismo real conta números primos em Web Workers e mede o ganho no dispositivo. O exemplo com `SharedArrayBuffer` e `Atomics` só roda em páginas isoladas (COOP/COEP), cabeçalhos que o GitHub Pages não permite configurar; nesse caso, a tela informa que o recurso não está disponível.
+
+![Concurrency Lab: linha do tempo das tarefas e resultado](readme/engineering/concurrency.png)
+
+### Design Patterns Lab
+
+Cada demonstração executa a implementação do padrão em TypeScript e mostra os eventos produzidos por ela. Os trechos exibidos são extraídos do próprio código-fonte; a versão em Java é um exemplo equivalente, que não é executado.
+
+![Design Patterns Lab: padrão com demonstração e código](readme/engineering/design-patterns.png)
+
+### Debugging Lab
+
+**Todos os incidentes são fictícios**: empresas, serviços, logs, métricas e horários foram criados para o laboratório e não reproduzem sistemas nem dados de nenhum empregador. As ações só são liberadas depois de avaliar ao menos uma hipótese, e a pontuação considera evidências consultadas, hipóteses erradas, dicas e correções sem efeito.
+
+![Debugging Lab: investigação de um incidente](readme/engineering/debugging.png)
+
+### Workflow Lab
+
+- **Editor:** [bpmn-js](https://github.com/bpmn-io/bpmn-js) 18, baixado só ao abrir o laboratório. O visualizador e o editor são chunks separados, e a marca bpmn.io permanece visível, como a licença exige. O painel de propriedades permite adicionar, conectar, alterar e remover elementos sem arrastar, inclusive pelo teclado.
+- **Motor próprio** (`engine.ts`), separado da tela: executa um evento por vez (token, serviço, temporizador ou analista), com relógio simulado e semente fixa. Há limites de 20 instâncias, 400 passos e 40 tokens por instância, então um ciclo sem saída termina com falha em vez de travar.
+- **Subconjunto do BPMN 2.0:** Start e End sem gatilho, User, Manual, Service e Script Task, Exclusive e Parallel Gateway, Intermediate Timer (só duração ISO 8601), Sequence Flow, pool e raias. **Não é um motor BPMN completo:** subprocessos, eventos de borda, mensagens, sinais, erros, gateways inclusivos e baseados em evento, multi-instância e fluxos de mensagem não são executados. Quando aparecem num arquivo importado, continuam no diagrama e são apontados na validação.
+- **Service Tasks** só executam comportamentos predefinidos de uma lista. Condições e atribuições passam por um interpretador próprio, sem `eval`, sem acesso a propriedades e sem chamadas de função.
+- **Importação:** até 300 KB, 80 elementos e 160 fluxos. DTD, entidades, instruções de processamento, HTML ou SVG embutidos e cores com `url()` são recusados. O conteúdo de `<script>` nunca é executado.
+- **Distribuição de tarefas** entre seis analistas fictícios: Round Robin, menos pendências, especialidade ou prioridade.
+
+![Workflow Lab: processo em execução com tokens e tarefas](readme/engineering/workflow.png)
+
+### Security Lab
+
+Hash, AES-GCM, PBKDF2, HMAC, ECDSA e PKCE usam a **Web Crypto API**, que exige contexto seguro (HTTPS ou `localhost`). Sem ela, os módulos que dependem de criptografia mostram um aviso. As chaves são geradas na hora, ficam só na memória e nunca são salvas.
+
+**Limitações dos cenários:** o servidor de autorização, a API e os ataques são simulações locais, sem rede. O módulo de CORS aplica as regras do navegador a uma requisição descrita na tela; não faz requisições. No módulo de XSS, o conteúdo malicioso é exibido como texto e o exemplo vulnerável não é inserido na página. O medidor de senhas é uma estimativa e não consulta listas de vazamentos: não use senhas reais.
+
+![Security Lab: JWT assinado e verificado](readme/engineering/security.png)
+
+### Performance Lab: metodologia
+
+- Os tempos vêm de `performance.now()`. O preparo (gerar dados, montar índices, criar workers) é medido à parte e fica fora da comparação.
+- Três rodadas de aquecimento são descartadas e servem para calibrar quantas execuções cada amostra precisa para somar um tempo mensurável. No experimento de eventos, a contagem substitui o tempo.
+- As versões recebem os mesmos dados, alternam a ordem a cada rodada e precisam chegar ao mesmo resultado; se não chegarem, a medição é invalidada na tela.
+- São exibidos mediana, média, p95, total, operações por segundo, variação e diferença percentual. A comparação com workers inclui o custo de enviar os dados, e a criação deles aparece separada.
+- Long Tasks vêm do `PerformanceObserver`; onde a API não existe (Firefox e Safari), a tela informa isso em vez de mostrar um número. Quadros perdidos são uma estimativa pelo intervalo entre quadros.
+- **Memória não é medida**, porque a API confiável exige página isolada.
+- **Os resultados valem só para aquele dispositivo e momento.** Outras abas, bateria, processador e versão do navegador mudam os números.
+
+![Performance Lab: resultado de uma comparação](readme/engineering/performance.png)
+
 ### Real × simulado
 
 | Laboratório | Real | Simulado |
@@ -258,31 +317,43 @@ A página exibe o aviso **"Simulação educacional"**: não existem servidores, 
 | Architecture Lab | O modelo de filas e os algoritmos de resiliência | Todo o sistema distribuído (servidores, rede, bancos) |
 | Dev Terminal | Os dados do currículo e os links | O terminal: não há shell nem execução de comandos do sistema; a entrada passa por uma tabela fixa de comandos, sem `eval` |
 | System Design Challenge | Questões, pontuação e estatísticas | Nada |
+| Concurrency Lab | O escalonador, a detecção de deadlock e a medição com Web Workers | As threads, as travas e o tempo dos 12 cenários |
+| Design Patterns Lab | As implementações em TypeScript que rodam nas demonstrações | Serviços externos, falhas e latências; o código Java não é executado |
+| Debugging Lab | As regras de investigação e pontuação | Todos os incidentes, sistemas, métricas e logs |
+| Workflow Lab | O editor, o arquivo BPMN, os tokens, as condições e as filas | O tempo, os analistas e as Service Tasks |
+| Security Lab | A criptografia e as validações de JWT, PKCE, RBAC e CORS | Servidores, usuários e ataques |
+| Performance Lab | Todas as medições | Nada; só os dados processados são gerados |
 
 ### Persistência local
 
-Preferências e progresso ficam no `localStorage` com o prefixo `engPlayground:v1` (aba escolhida, histórico do terminal, estatísticas e conquistas dos desafios, editor, histórico e desafios resolvidos do SQL, cenário e velocidade da arquitetura). Os valores são validados ao ler, e o site continua funcionando se o armazenamento estiver bloqueado ou cheio, com aviso quando não for possível salvar. O hub tem o botão **"Apagar dados salvos"** e alguns laboratórios têm limpeza própria. Nada é enviado a servidores. O banco do SQL Playground vive só na memória, e recarregar a página o restaura.
+Preferências e progresso ficam no `localStorage` com o prefixo `engPlayground:v1` (aba escolhida, histórico do terminal, estatísticas e conquistas dos desafios, editor, histórico e desafios resolvidos do SQL, cenário e velocidade da arquitetura, configuração e histórico de benchmarks, progresso nos incidentes, preferências dos laboratórios novos). No Workflow Lab, salvar um modelo BPMN é opcional (até 5). **Não são salvos** senhas, tokens, chaves nem textos digitados no Security Lab. Os valores são validados ao ler, e o site continua funcionando se o armazenamento estiver bloqueado ou cheio, com aviso quando não for possível salvar. O hub tem o botão **"Apagar dados salvos"** e alguns laboratórios têm limpeza própria. Nada é enviado a servidores. O banco do SQL Playground vive só na memória, e recarregar a página o restaura.
 
 ### Organização do código
 
 ```
 src/app/engineering-playground/
-├── engineering.routes.ts     # Rotas lazy (hub + 6 laboratórios)
+├── engineering.routes.ts     # Rotas lazy (hub + 12 laboratórios)
 ├── labs.catalog.ts           # Nome, descrição, conceitos e complexidade de cada laboratório (cards)
 ├── engineering-strings.ts    # Textos comuns (pt/en)
 ├── pages/                    # Hub (cards e limpeza de dados)
 ├── shared/                   # LabPage (layout, guia, real × simulado, código), StepPlayer, controles,
-│                             # LabStorageService (localStorage validado), ícones e trechos de código
+│                             # QuickDemo (demonstração rápida), LabStorageService (localStorage validado), ícones e trechos de código
 └── labs/
     ├── algorithm-lab/        # sorting, search, graph-core (BFS/DFS), grid (Dijkstra/A*, labirinto)
     ├── data-structures/      # linear, linked-list, bst, heap, hash-table, graph-ds + views SVG
     ├── sql-playground/       # sql.seed, sql.engine, sql.worker, sql.client, exercícios, editor
     ├── architecture-lab/     # sim.engine, sim.parts (breaker, LRU, Zipf), scenarios, diagrama, gráficos
     ├── dev-terminal/         # terminal.engine (tokenizador, histórico, autocompletar, despacho)
-    └── system-design/        # 60 questões, quiz.engine, quiz.stats (conquistas)
+    ├── system-design/        # 60 questões, quiz.engine, quiz.stats (conquistas)
+    ├── concurrency-lab/      # kernel (escalonador), 12 cenários, worker de paralelismo, linha do tempo
+    ├── design-patterns-lab/  # 30 implementações, demonstrações, Java equivalente
+    ├── debugging-lab/        # incident.engine (regras e pontuação), 20 incidentes, post-mortem
+    ├── workflow-lab/         # parser e gerador de BPMN, expressões, validação, engine, distribuição, editor
+    ├── security-lab/         # crypto.core, jwt, rbac, cors, oauth, password, xss e modules/ (telas)
+    └── performance-lab/      # stats, runner (aquecimento e amostras), 12 experimentos, worker
 ```
 
-Componentes standalone com Signals e `OnPush`, tipagem estrita sem `any`, nenhuma manipulação direta do DOM (somente leitura de medidas no gráfico e no desenho da grade) e limpeza de timers e `requestAnimationFrame` ao sair da página. A pré-renderização gera o HTML de cada rota; o worker do SQL e o laço da simulação só começam no navegador.
+Componentes standalone com Signals e `OnPush`, tipagem estrita sem `any`, nenhuma manipulação direta do DOM na interface (as exceções são os experimentos de DOM do Performance Lab, que é o que eles medem, e o adaptador do bpmn-js) e limpeza de timers e `requestAnimationFrame` ao sair da página. A pré-renderização gera o HTML de cada rota; o worker do SQL e o laço da simulação só começam no navegador.
 
 ---
 
@@ -318,11 +389,11 @@ Componentes standalone com Signals e `OnPush`, tipagem estrita sem `any`, nenhum
 | Fontes | Inter, JetBrains Mono e Atkinson Hyperlegible, hospedadas no próprio site |
 | PDF | jsPDF (geração), ng2-pdf-viewer/pdf.js (visualização, carregado sob demanda) |
 | Dev Playground | Canvas 2D, SVG, Web Worker, Web Audio, Three.js (WebGL, carregado só na rota do cubo) |
-| Engineering Playground | SVG, Web Worker, sql.js (SQLite em WebAssembly, carregado só na rota do SQL), simulação de eventos discretos em TypeScript |
+| Engineering Playground | SVG, Web Worker, sql.js (SQLite em WebAssembly, carregado só na rota do SQL), bpmn-js (editor BPMN, carregado só no Workflow Lab), Web Crypto API, PerformanceObserver, simulação de eventos discretos em TypeScript |
 | Testes | Jasmine + Karma (unitários), Playwright + axe-core (e2e e acessibilidade), Lighthouse |
 | Build e publicação | @angular/build (esbuild), scripts Node (geração estática e pré-renderização), GitHub Pages |
 
-Dependências adicionadas: `@playwright/test` e `@axe-core/playwright` (somente desenvolvimento, para os testes de acessibilidade). Para o Dev Playground: `three` (produção, carregada só na rota do cubo) e `@types/three` (desenvolvimento). Para o Engineering Playground: `sql.js` (produção, MIT), porque o SQL Playground precisa executar SQL de verdade no navegador, e o SQLite oficial compilado para WebAssembly é a forma de fazer isso sem servidor. Ele fica num chunk *lazy* (worker de 21 KB com gzip + `.wasm` de 337 KB com gzip), baixado só na rota do SQL. A tipagem usada está declarada em `src/sql-js.d.ts`, sem dependência de `@types`. Nenhuma versão existente (Angular ou outras) foi alterada.
+Dependências adicionadas: `@playwright/test` e `@axe-core/playwright` (somente desenvolvimento, para os testes de acessibilidade). Para o Dev Playground: `three` (produção, carregada só na rota do cubo) e `@types/three` (desenvolvimento). Para o Engineering Playground: `sql.js` (produção, MIT), porque o SQL Playground precisa executar SQL de verdade no navegador, e o SQLite oficial compilado para WebAssembly é a forma de fazer isso sem servidor. Ele fica num chunk *lazy* (worker de 21 KB com gzip + `.wasm` de 337 KB com gzip), baixado só na rota do SQL. A tipagem usada está declarada em `src/sql-js.d.ts`, sem dependência de `@types`. Também para o Engineering Playground: `bpmn-js` (produção), porque editar diagramas BPMN com regras de conexão, desfazer, posições e XML compatível não se justifica do zero. Ele é baixado só no Workflow Lab (cerca de 92 KB com gzip no editor), com folha de estilos e fonte servidas pelo próprio site. A licença exige manter visível a marca bpmn.io. Os outros cinco laboratórios novos não adicionaram dependências. Nenhuma versão existente (Angular ou outras) foi alterada.
 
 ---
 
@@ -469,7 +540,7 @@ Para criar um novo token, defina-o em `:root` e nos blocos de tema e de alto con
 - Datas e durações são formatadas por idioma, e PDFs são gerados nos dois idiomas.
 - O nível de inglês informado no currículo não foi alterado.
 - **Exceção:** os conteúdos técnicos *Architecture Explorer* e *Engineering Challenges* estão apenas em inglês, marcados com `lang="en"` e com aviso em português.
-- **Engineering Playground:** todo texto visível (cards, guias, instruções, 60 questões, exemplos e desafios de SQL, cenários e eventos da simulação, comandos do terminal) existe em português e inglês, em dicionários `Record<Lang, …>` tipados por laboratório. Trocar o idioma não reinicia a simulação, a consulta ou o quiz. Ficam no original os termos técnicos consagrados (round-robin, cache aside, Circuit Breaker) e as palavras-chave de SQL.
+- **Engineering Playground:** todo texto visível (cards, guias, instruções, 60 questões, exemplos e desafios de SQL, cenários, incidentes, padrões, processos BPMN de exemplo, experimentos, comandos do terminal) existe em português e inglês, em dicionários `Record<Lang, …>` tipados por laboratório. Trocar o idioma não reinicia a simulação, a consulta ou o quiz. No Workflow Lab, um processo em execução ou já editado mantém o idioma em que foi aberto. Ficam no original os termos técnicos consagrados (round-robin, cache aside, Circuit Breaker) e as palavras-chave de SQL.
 
 ---
 
@@ -506,27 +577,27 @@ npm run lighthouse   # Lighthouse mobile e desktop
 - **Dev Playground (unitários, aleatoriedade com semente)**: regras de cada jogo (vitória, empate, Minimax que nunca perde, Fisher-Yates, colisões, fusões, rotação SRS e 7-bag, primeiro clique seguro e abertura em BFS, solução única e classificação do Sudoku), persistência versionada e, no cubo, 4 giros de 90° restauram, movimento + inverso restauram, embaralhamentos são solucionáveis e estados impossíveis são detectados.
 - **IA do Dev Playground (unitários)**: na Caça no Labirinto, conectividade e simetria dos labirintos, fila e heap, BFS e A* com o mesmo custo em 450 pares de casas e A* visitando menos nós, heurística admissível, ausência de meia-volta, transições da máquina de estados, estratégias distintas, buffer de entrada, túnel, colisões, vidas, conclusão de fase, determinismo e nenhuma sentinela atravessando paredes em 4.000 ticks. No Voo Neural: operações matriciais, forward, Xavier, serialização, torneio, roleta com zeros e inválidos, cruzamento, mutação limitada, gaussiana, elitismo, diversidade, portais reproduzíveis, física, colisão, sensores, histórico idêntico com a mesma semente, retomada pelo snapshot (Web Worker) igual à execução direta, limites de geração, aprendizado real (semente 2026) e validação de cada tipo de arquivo inválido.
 - **Expedição Pixel (unitários)**: física (pulo parado e correndo, coyote time, buffer, altura variável, gelo, vento, ausência de tunelamento, plataformas móveis e de passagem única), as 12 fases validadas pelo grafo de alcançabilidade, vãos e degraus no limite do pulo, estratégias e transições dos inimigos, chefes, gerador determinístico por semente, segmentos rejeitados com motivo, chunks sempre válidos, câmera, culling, progresso e o componente (fases bloqueadas, Modo Desenvolvedor, semente inválida, execução assistida).
-- **Engineering Playground (unitários)**: algoritmos de ordenação conferidos contra `Array.sort` em entradas aleatórias, contagens de comparações e trocas, busca binária, Dijkstra e A* com o mesmo custo, labirinto sempre conexo; as 11 estruturas (invariantes de BST e heaps, colisões e redimensionamento da tabela hash, travessias, ponteiros das listas, fila circular cheia); o terminal (tokenizador, histórico, autocompletar, sugestões, comandos e dados vindos do currículo); as 60 questões (ids únicos, explicações, traduções), a pontuação, sequências e conquistas; no SQL, o banco real em WebAssembly no Karma (esquema, chaves estrangeiras, todos os exemplos e as soluções dos 16 desafios conferidas pelo comparador, truncamento de resultados), além do cliente do worker com tempo-limite, cancelamento e respostas atrasadas ignoradas; na arquitetura, cada um dos 8 cenários produz o efeito esperado (por exemplo, least connections reduz o p95, o Circuit Breaker troca timeouts por fallback, o retry aumenta o sucesso e amplifica a carga, a autoescala adiciona instâncias), além de determinismo, percentis, cache LRU e Circuit Breaker isolados. Os componentes também são testados, com o armazenamento local validado.
+- **Engineering Playground (unitários)**: algoritmos de ordenação conferidos contra `Array.sort` em entradas aleatórias, contagens de comparações e trocas, busca binária, Dijkstra e A* com o mesmo custo, labirinto sempre conexo; as 11 estruturas (invariantes de BST e heaps, colisões e redimensionamento da tabela hash, travessias, ponteiros das listas, fila circular cheia); o terminal (tokenizador, histórico, autocompletar, sugestões, comandos e dados vindos do currículo); as 60 questões (ids únicos, explicações, traduções), a pontuação, sequências e conquistas; no SQL, o banco real em WebAssembly no Karma (esquema, chaves estrangeiras, todos os exemplos e as soluções dos 16 desafios conferidas pelo comparador, truncamento de resultados), além do cliente do worker com tempo-limite, cancelamento e respostas atrasadas ignoradas; na arquitetura, cada um dos 8 cenários produz o efeito esperado (por exemplo, least connections reduz o p95, o Circuit Breaker troca timeouts por fallback, o retry aumenta o sucesso e amplifica a carga, a autoescala adiciona instâncias), além de determinismo, percentis, cache LRU e Circuit Breaker isolados. Os componentes também são testados, com o armazenamento local validado. Nos seis laboratórios novos: os 30 padrões e suas demonstrações; os 20 incidentes solucionáveis, pontuação e post-mortem; os 12 cenários de concorrência, detecção de ciclo e workers reais; criptografia conferida com vetores conhecidos, JWT adulterado recusado, RBAC, CORS, PKCE e XSS; estatística, calibração, cancelamento e os 12 experimentos executados; e, no Workflow Lab, expressões, importação e arquivos maliciosos, validação, gateways, junção, deadlock, ciclos, falhas, cancelamento, distribuição, edição com o bpmn-js real, desfazer e exportação.
 - **Xadrez (unitários)**: perft de 1 a 4 meios-lances na posição inicial e nas posições de referência, Zobrist incremental igual ao recálculo em partidas aleatórias, transposições, roque, en passant, promoção, cravadas, todos os empates (inclusive reivindicação com lance anunciado e posição morta que não pode ser declarada enquanto houver mate possível), FEN inválido por tipo de erro, SAN com desambiguação, PGN com variantes e entradas inválidas, avaliação simétrica, TT (substituição e estatísticas), mate em 1 e em 2, captura de dama solta em todos os níveis exceto o aleatório, minimax e alfa-beta com o mesmo valor, aprofundamento iterativo (inclusive no minimax), orçamento de tempo, lance de reserva, regra dos 50 lances e repetição dentro da busca, árvore de decisão, comparador, análise de lances, relógio, cancelamento e Web Worker real, além do componente (lances legais, mate com estatística e partida arquivada, promoção, reivindicação, retomada, importação de PGN com confirmação, editor de posição, Modo Desenvolvedor e médias por lado no computador × computador).
 - **E2E (Playwright + axe-core)** sobre o build servido como no GitHub Pages:
-  - **Varredura axe** (WCAG 2.0/2.1/2.2 A e AA) em 33 páginas (incluindo o Dev Playground, os 12 jogos, o Engineering Playground e os 6 laboratórios) × 4 combinações (pt-BR claro, en escuro, alto contraste claro e escuro) × desktop e celular.
+  - **Varredura axe** (WCAG 2.0/2.1/2.2 A e AA) em 39 páginas (incluindo o Dev Playground, os 12 jogos, o Engineering Playground e os 12 laboratórios) × 4 combinações (pt-BR claro, en escuro, alto contraste claro e escuro) × desktop e celular.
   - **Teclado**: atalho para o conteúdo, foco visível, diálogo modal com Escape e retorno do foco, abas com setas e menu móvel.
   - **Funcionais**: navegação, idioma e tema persistentes, preferências restauradas, PDFs, visualizador carregado sob demanda, links externos, páginas sem JavaScript, sitemap, robots e llms.txt.
   - **Responsividade**: 320 px em todas as páginas, texto em 200%, espaçamentos da WCAG 1.4.12, orientação horizontal e áreas de toque.
   - **Dev Playground**: cards e rotas diretas dos 12 jogos, indicador de Modo Desenvolvedor, "Por trás do código", jogada e reinício, troca de idioma e de tema sem reiniciar a partida, preferência salva, Sudoku pelo teclado, cubo (movimento + inverso, solução após embaralhar e recorde exibido no card), Caça no Labirinto (pausa, Modo Desenvolvedor, passo a passo, BFS/A*, camadas, idioma sem reiniciar) e Voo Neural (modo clássico, gerações com gráficos, exportação, importação válida e inválida, demonstração e modo acelerado em Web Worker), Expedição Pixel (fase 1-1 pelo teclado, pausa, Modo Desenvolvedor, passo a passo e semente do modo infinito) e Xadrez (lance por clique e por arraste, resposta do motor, comparador no Modo Desenvolvedor, PGN inválido rejeitado e PGN com variantes importado).
-  - **Engineering Playground**: hub com os 6 cards e navegação de ida e volta (hub e currículo), terminal com autocompletar e histórico, resposta a uma questão de system design, ordenação real conferida pelas alturas finais das barras, busca na BST, consulta SQL executada no SQLite em WebAssembly com validação de um desafio e simulação de arquitetura gerando requisições com o aviso de simulação visível.
+  - **Engineering Playground**: hub com os 12 cards e navegação de ida e volta (hub e currículo), terminal com autocompletar e histórico, resposta a uma questão de system design, ordenação real conferida pelas alturas finais das barras, busca na BST, consulta SQL executada no SQLite em WebAssembly com validação de um desafio e simulação de arquitetura gerando requisições com o aviso de simulação visível. Nos seis novos: as demonstrações rápidas do início ao fim, condição de corrida com e sem proteção, busca de padrão, hipótese avaliada num incidente, JWT adulterado recusado, benchmark com histórico após recarregar, e um processo BPMN simulado, editado, exportado e importado sem nenhuma requisição externa.
 
 ---
 
 ## Resultados obtidos
 
-Testes de 17/12/2026, após a inclusão do Engineering Playground. Lighthouse e Core Web Vitals medidos em 07/12/2026, antes do Dev Playground, sobre o build de produção servido localmente com gzip (não foram medidos de novo).
+Testes de 18/12/2026, após a inclusão dos seis novos laboratórios do Engineering Playground. Lighthouse e Core Web Vitals medidos em 07/12/2026, antes do Dev Playground, sobre o build de produção servido localmente com gzip (não foram medidos de novo).
 
 | Verificação | Resultado |
 |---|---|
-| Testes unitários | **610 aprovados** (eram 474 antes do Engineering Playground) |
-| Testes e2e e de acessibilidade | **414 aprovados** |
-| axe-core | **0 violações** graves ou críticas em 264 varreduras (33 páginas × 4 combinações × desktop e celular) |
+| Testes unitários | **726 aprovados** (eram 610 antes dos seis novos laboratórios) |
+| Testes e2e e de acessibilidade | **492 aprovados** |
+| axe-core | **0 violações** graves ou críticas em 312 varreduras (39 páginas × 4 combinações × desktop e celular) |
 | Perft do Xadrez (`npm run perft`) | **todas as contagens conferem** até a profundidade 5 nas seis posições de referência |
 | Lighthouse desktop | Desempenho **99–100**, Acessibilidade **100**, Boas práticas **100**, SEO **100** |
 | Lighthouse mobile (simulação de 4G lento) | Desempenho **89–91**, Acessibilidade **100**, Boas práticas **100**, SEO **100** |
@@ -537,6 +608,8 @@ Testes de 17/12/2026, após a inclusão do Engineering Playground. Lighthouse e 
 **Impacto do Dev Playground no carregamento inicial:** +4 KB de JavaScript com gzip (item de menu, rota e textos); os jogos ficam em chunks próprios (11–12 KB com gzip cada, no máximo) e o Three.js só é baixado na rota do cubo. Os dois jogos com IA não alteram o JavaScript inicial: nenhum dos seus textos ou códigos entra nos chunks iniciais (verificado no build). Seus chunks *lazy* têm 23,9 KB (Caça no Labirinto) e 30,5 KB (Voo Neural) com gzip, mais 3,6 KB do Web Worker de treino, baixado só ao ativar o modo acelerado. Expedição Pixel e Xadrez somam +0,6 KB (estimativa com compressão; +2,3 KB sem compressão) ao carregamento inicial, referentes aos cards, ícones e rotas, medidos comparando o build anterior com o atual. Seus chunks *lazy* têm 54,7 KB (Expedição Pixel) e 65,8 KB (Xadrez), mais 9,1 KB do Web Worker do motor de xadrez; boa parte de cada chunk são os textos bilíngues e os trechos de código de "Por trás do código".
 
 **Impacto do Engineering Playground:** +0,7 KB com gzip no carregamento inicial (+1,4 KB sem compressão: item de menu, rota e ícone), medido comparando os builds antes e depois. Cada laboratório é um chunk *lazy*, com gzip: System Design 44,5 KB (as 60 questões bilíngues), Architecture 29,6 KB, Data Structures 27,0 KB, SQL 25,7 KB + worker de 21,4 KB + WebAssembly do SQLite de 337 KB (688 KB sem compressão), Algorithm 18,2 KB e Terminal cerca de 16 KB. O WebAssembly só é baixado ao abrir o SQL Playground.
+
+**Impacto dos seis novos laboratórios:** +0,2 KB com gzip (+0,6 KB sem compressão) no JavaScript inicial, medido comparando os builds antes e depois. Cada laboratório é um chunk *lazy*, com gzip: Design Patterns 61,4 KB, Debugging 50,7 KB, Workflow 41,2 KB, Security 38,8 KB, Concurrency 36,4 KB e Performance 24,6 KB. O bpmn-js (editor 91,7 KB, mais uma parte comum de cerca de 63 KB), seu CSS (6,3 KB) e a fonte de ícones (13,2 KB) só são baixados no Workflow Lab. O diretório publicado cresceu de 34,7 MB para 37,5 MB.
 
 Pontuações automáticas **não comprovam** conformidade com a WCAG: ver limitações e avaliação manual.
 
@@ -552,6 +625,8 @@ Pontuações automáticas **não comprovam** conformidade com a WCAG: ver limita
 - **Segurança:** a CSP via `<meta>` exige `style-src 'unsafe-inline'` (estilos de componentes do Angular). `frame-ancestors` e HSTS dependem de cabeçalhos HTTP, indisponíveis no GitHub Pages.
 - **Dev Playground:** o cubo precisa de WebGL para a visão 3D (sem ele, há aviso, botões e planificação 2D). A demonstração do cubo apenas reproduz o inverso dos movimentos feitos; não há resolvedor para posições arbitrárias. No Sudoku, o nível difícil exige pares ocultos, X-Wing ou técnicas além delas, conforme informado na tela. Recordes ficam só no navegador do visitante. Na Caça no Labirinto, os labirintos são fixos (três layouts escritos à mão), e o tempo das buscas depende do dispositivo. No Voo Neural, a rede só enxerga o próximo portal, a aptidão é medida em um único percurso por geração e não há checkpoint do treino completo: só a melhor rede é salva, e o treino recomeça ao recarregar a página. Na Expedição Pixel, o validador prova que existe uma rota com as entradas simuladas, mas não que todo trecho seja confortável de jogar, e os inimigos não entram no grafo; a memória do heap só aparece em navegadores que expõem `performance.memory`. No Xadrez, a força do motor é modesta (sem livro de aberturas, tabelas de finais, extensões de busca ou poda nula) e os nomes dos níveis não correspondem a ratings Elo; a posição morta é detectada só por material insuficiente (bloqueios de peões não são reconhecidos); cancelar uma busca encerra e recria o Web Worker, o que descarta a tabela de transposição; desfazer um lance não devolve o tempo gasto no relógio; o PGN importado é só a primeira partida do arquivo, sem as tags de relógio (`%clk`). Os jogos com IA, a Expedição Pixel e o Xadrez não foram testados em aparelhos físicos, só em emulação de celular no Playwright.
 - **Engineering Playground:** a simulação de arquitetura é um modelo didático (filas, tempos log-normais, semente fixa). Ela não mede sistemas reais, e seus números mostram tendências, não capacidade de produtos. Ela roda na thread principal (decisão de projeto: o laço avança a simulação e atualiza a tela no mesmo quadro, e não foi movido para um Web Worker). O banco do SQL Playground fica só em memória: alterações somem ao recarregar, cancelar ou estourar o tempo-limite (o worker é recriado). O dialeto é o SQLite, sem procedures armazenadas nem tipos específicos de outros bancos. O editor de SQL tem destaque de sintaxe, mas não tem autocompletar. Com `prefers-reduced-motion`, as animações passo a passo vão direto ao resultado e o tráfego animado da arquitetura não é desenhado (métricas e gráficos continuam). Não foram feitos testes em aparelhos físicos, só emulação no Playwright.
+- **Laboratórios mais novos:** o Workflow Lab executa só o subconjunto do BPMN descrito acima; em telas estreitas, a paleta do bpmn-js fica oculta e a edição usa o painel de propriedades. No Concurrency Lab, a simulação usa tiques abstratos: ela mostra intercalações possíveis, não o comportamento exato da JVM ou do sistema operacional. No Security Lab, os fluxos são didáticos e não substituem bibliotecas mantidas nem uma revisão de segurança. No Performance Lab, navegadores reduzem a precisão de `performance.now()`, e diferenças pequenas podem ser só variação.
+- **Compatibilidade:** testado no Chrome (desktop e emulação de celular). Os recursos usados (Web Workers, Web Crypto, WebAssembly, `<dialog>`) existem nas versões atuais de Edge, Firefox e Safari, mas o site **não foi testado** nesses navegadores. Sem Web Workers, Web Crypto ou Long Tasks, os laboratórios avisam o que não está disponível.
 - **Antes da inicialização:** o HTML pré-renderizado é exibido antes do JavaScript, mas os botões só respondem depois que o Angular inicia (poucas centenas de milissegundos em conexões comuns).
 
 ---

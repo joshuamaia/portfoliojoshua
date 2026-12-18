@@ -17,7 +17,7 @@ export const ROUTES = [
   '/playground/',
   ...['tic-tac-toe', 'memory', 'snake', 'number-merge', 'block-drop', 'minesweeper', 'sudoku', 'cube', 'maze-chase', 'neural-flight', 'pixel-expedition', 'chess'].map((id) => `/playground/${id}/`),
   '/engineering-playground/',
-  ...['algorithms', 'architecture', 'sql', 'data-structures', 'terminal', 'challenges'].map((id) => `/engineering-playground/${id}/`),
+  ...['algorithms', 'architecture', 'sql', 'data-structures', 'terminal', 'challenges', 'concurrency', 'design-patterns', 'debugging', 'workflow', 'security', 'performance'].map((id) => `/engineering-playground/${id}/`),
 ];
 
 export interface Prefs {

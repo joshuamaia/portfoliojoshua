@@ -108,7 +108,11 @@ const results = [];
 try {
   for (const route of entry.ROUTES) {
     await goto(chrome, `${url}${route.path}`);
+    // Diagrama BPMN e sua folha de estilos: recriados pelo bpmn-js no navegador
+    await chrome.evaluate(`document.querySelectorAll('link[href$="/bpmn.css"]').forEach((e) => e.remove()); document.querySelectorAll('.wf-canvas').forEach((e) => e.replaceChildren())`);
     const html = await chrome.evaluate('document.documentElement.outerHTML');
+    // Um recurso pedido em tempo de execução gravaria o endereço do servidor local na página publicada
+    if (html.includes(url)) throw new Error(`Endereço local no HTML de ${route.path}`);
     const title = await chrome.evaluate('document.title');
     const words = await chrome.evaluate(`(document.querySelector('main')?.innerText || '').split(/\\s+/).filter(Boolean).length`);
     const target = route.path === '/' ? join(docs, 'index.html') : join(docs, route.path, 'index.html');

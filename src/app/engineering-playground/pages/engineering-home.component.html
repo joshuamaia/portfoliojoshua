@@ -5,6 +5,11 @@
   <div class="eh-intro">
     <p>{{ ep.intro }}</p>
     <p class="eh-note">{{ ep.localOnly }}</p>
+    <ul class="eh-counts">
+      <li><strong>{{ labs.length }}</strong> {{ ep.countLabs }}</li>
+      <li><strong>{{ gameCount }}</strong> {{ ep.countGames }}</li>
+      <li><strong>{{ labs.length + gameCount }}</strong> {{ ep.countTotal }}</li>
+    </ul>
   </div>
 
   <ul class="eh-grid">

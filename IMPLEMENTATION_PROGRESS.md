@@ -447,3 +447,69 @@ Seção `/engineering-playground` com seis laboratórios *lazy*, 100% no navegad
 - **Testes em aparelhos físicos:** não foram feitos; só emulação no Playwright.
 - **Leitores de tela reais** (NVDA, VoiceOver etc.): não foram testados; a verificação foi feita com axe e teclado.
 - **Lighthouse:** não foi medido de novo após o Engineering Playground.
+---
+
+# Engineering Playground: seis novos laboratórios
+
+Acrescenta Concurrency, Design Patterns, Debugging, Workflow, Security e Performance aos seis existentes: 12 jogos e 12 laboratórios, 24 experiências. Continua 100% estático, sem backend nem serviços externos.
+
+## Etapas
+
+| Etapa | Situação |
+|---|---|
+| 1–4. Análise, reutilização, hub (cards e contadores) e rotas | concluída |
+| 5. Design Patterns Lab (30 padrões) | concluída |
+| 6. Debugging Lab (20 incidentes) | concluída |
+| 7. Concurrency Lab (12 cenários) | concluída |
+| 8. Security Lab (10 módulos) | concluída |
+| 9. Performance Lab (12 experimentos) | concluída |
+| 10. Workflow Lab (editor BPMN, motor e 8 processos) | concluída |
+| 11. Demonstrações rápidas nos seis | concluída |
+| 12–14. Revisão de i18n, responsividade e acessibilidade | concluída |
+| 15–17. Testes, build de produção e documentação | concluída |
+
+## Decisões
+
+- **Demonstração rápida** (`shared/quick-demo.ts`): roteiro genérico que chama as ações reais do laboratório. Não conhece nenhum deles.
+- **BPMN:** o bpmn-js só edita e desenha. O motor lê o XML com um parser próprio, então editor, importação e simulação passam pela mesma validação. O adaptador `bpmn-diagram.ts` é o único arquivo que conhece a biblioteca.
+- **Dados da simulação no próprio XML:** atributos `sim:*` (namespace próprio, permitido pelo BPMN) guardam comportamento, especialidade, esforço e decisão. O arquivo exportado pode ser reaberto com tudo.
+- **Sem `eval`:** condições e atribuições usam um interpretador com gramática mínima.
+- **Cenários gerados por código:** `bpmn-builder.ts` cria o XML com posições a partir de uma grade, nos dois idiomas.
+- **Folha de estilos do bpmn-js** fora do pacote inicial: `angular.json` gera `bpmn.css` (`inject: false`), pedida ao abrir o diagrama. Só o formato woff2 da fonte é publicado.
+- **Benchmarks:** aquecimento, calibração por versão, ordem alternada, verificação de resultado igual e preparo medido à parte.
+- **Debugging:** ações só depois de avaliar uma hipótese, para valorizar a investigação.
+
+## Dependências
+
+| Pacote | Tipo | Motivo |
+|---|---|---|
+| `bpmn-js` ^18.33.1 (licença bpmn.io) | produção, lazy | Editor e visualizador BPMN 2.0. A marca bpmn.io precisa continuar visível |
+
+## Verificação (18/12/2026)
+
+| Verificação | Resultado |
+|---|---|
+| Suíte unitária completa | **726 SUCCESS** (610 anteriores + 116) |
+| e2e Playwright completo | **492 passed** (axe em 39 páginas × 4 combinações × 2 dispositivos) |
+| Build de produção | sem erros nem avisos; 6 rotas novas pré-renderizadas |
+| Carregamento inicial | +0,2 KB com gzip (+0,6 KB sem compressão) |
+| Chunks *lazy* (gzip) | Design Patterns 61,4 KB, Debugging 50,7 KB, Workflow 41,2 KB, Security 38,8 KB, Concurrency 36,4 KB e Performance 24,6 KB; bpmn-js 91,7 KB (editor) |
+
+## Problemas encontrados e corrigidos
+
+- **Calibração dos benchmarks:** usar a mesma quantidade de execuções nas duas versões exagerava o tempo total da mais lenta. Correção: calibração por versão.
+- **Quadros perdidos:** a estimativa usava os próprios quadros do teste como referência. Correção: o intervalo é medido com a tela em repouso, antes do experimento.
+- **Destaques do diagrama:** ao trocar de processo, eram aplicados antes do fim do carregamento e sumiam. Correção: reaplicados depois de cada desenho.
+- **Painel de propriedades vazio** na primeira abertura do editor, porque a lista era lida antes do diagrama. Correção: recalculada a cada carga.
+- **Paleta sobre o diagrama:** o enquadramento passou a descontar a largura dela. Em telas estreitas, fica oculta.
+- **Demonstração do Workflow:** pular etapas rápido deixava a aprovação sem tarefa. Correção: a etapa conclui antes o que faltava.
+- **Endereço local no HTML publicado:** a pré-renderização gravava o link de `bpmn.css` com `127.0.0.1`, bloqueado pela CSP. Correção: o diagrama sai do HTML estático, o build falha se algum endereço local aparecer, e o e2e verifica violações de CSP.
+- **Cancelar o experimento de workers** deixava a espera pendente. Correção: o cancelamento rejeita a promessa e encerra os workers.
+
+## Requisitos não atendidos ou parciais
+
+- **SharedArrayBuffer e Atomics** no site publicado: exigem cabeçalhos COOP/COEP, que o GitHub Pages não permite configurar. O exemplo detecta isso e avisa; foi validado localmente com os cabeçalhos.
+- **Memória nos benchmarks:** não é medida, pelo mesmo motivo. A tela informa.
+- **Arrastar no celular:** a paleta do bpmn-js não aparece em telas estreitas. A alternativa é o painel de propriedades.
+- **Firefox, Safari, aparelhos físicos e leitores de tela reais:** não foram testados.
+- **Lighthouse:** não foi medido de novo.

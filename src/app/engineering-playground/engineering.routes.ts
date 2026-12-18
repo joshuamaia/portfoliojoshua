@@ -9,7 +9,7 @@ function title(id: LabId): L {
   return { pt: `${name.pt} · Engineering Playground`, en: `${name.en} · Engineering Playground` };
 }
 
-/** Cada laboratório é um chunk lazy independente (o SQLite/WebAssembly só é baixado no SQL Playground) */
+/** Cada laboratório é um chunk lazy independente (o SQLite/WebAssembly só é baixado no SQL Playground; o bpmn-js, no Workflow Lab) */
 export const ENGINEERING_ROUTES: Routes = [
   {
     path: '',
@@ -45,5 +45,35 @@ export const ENGINEERING_ROUTES: Routes = [
     path: 'architecture',
     data: { seoTitle: title('architecture') },
     loadComponent: () => import('./labs/architecture-lab/architecture-lab.component').then((m) => m.ArchitectureLabComponent),
+  },
+  {
+    path: 'design-patterns',
+    data: { seoTitle: title('design-patterns') },
+    loadComponent: () => import('./labs/design-patterns-lab/design-patterns-lab.component').then((m) => m.DesignPatternsLabComponent),
+  },
+  {
+    path: 'debugging',
+    data: { seoTitle: title('debugging') },
+    loadComponent: () => import('./labs/debugging-lab/debugging-lab.component').then((m) => m.DebuggingLabComponent),
+  },
+  {
+    path: 'concurrency',
+    data: { seoTitle: title('concurrency') },
+    loadComponent: () => import('./labs/concurrency-lab/concurrency-lab.component').then((m) => m.ConcurrencyLabComponent),
+  },
+  {
+    path: 'security',
+    data: { seoTitle: title('security') },
+    loadComponent: () => import('./labs/security-lab/security-lab.component').then((m) => m.SecurityLabComponent),
+  },
+  {
+    path: 'performance',
+    data: { seoTitle: title('performance') },
+    loadComponent: () => import('./labs/performance-lab/performance-lab.component').then((m) => m.PerformanceLabComponent),
+  },
+  {
+    path: 'workflow',
+    data: { seoTitle: title('workflow') },
+    loadComponent: () => import('./labs/workflow-lab/workflow-lab.component').then((m) => m.WorkflowLabComponent),
   },
 ];

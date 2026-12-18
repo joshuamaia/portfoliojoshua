@@ -1,0 +1,31 @@
+/* Estilos do bpmn-js, carregados só quando o diagrama do Workflow Lab é aberto.
+   A fonte de ícones é declarada aqui para publicar apenas o formato woff2. */
+@import '../../node_modules/bpmn-js/dist/assets/diagram-js.css';
+@import '../../node_modules/bpmn-js/dist/assets/bpmn-js.css';
+@import '../../node_modules/bpmn-js/dist/assets/bpmn-font/css/bpmn-codes.css';
+
+@font-face {
+  font-family: 'bpmn';
+  src: url('../../node_modules/bpmn-js/dist/assets/bpmn-font/font/bpmn.woff2') format('woff2');
+  font-display: block;
+}
+[class^='bpmn-icon-']::before,
+[class*=' bpmn-icon-']::before {
+  display: inline-block;
+  width: 1em;
+  font: 400 1em/1em 'bpmn';
+  text-align: center;
+  text-transform: none;
+}
+
+/* O diagrama fica sempre em fundo claro, como uma folha: os traços da notação são escuros nos dois temas */
+.wf-canvas { color: #1c1c28; background: #fff; }
+.wf-canvas .djs-element.wf-visited .djs-visual > :nth-child(1) { stroke: #0b6b52 !important; fill: #e8f6f1 !important; }
+.wf-canvas .djs-element.wf-taken .djs-visual > path { stroke: #0b6b52 !important; stroke-width: 3px !important; }
+.wf-canvas .djs-element.wf-active .djs-visual > :nth-child(1) { stroke: #6d28d9 !important; stroke-width: 4px !important; fill: #efe8ff !important; }
+.wf-canvas .djs-element.wf-incident .djs-visual > :nth-child(1) { stroke: #b42318 !important; stroke-width: 4px !important; fill: #fdecea !important; }
+.wf-token { display: grid; place-items: center; min-width: 26px; height: 26px; padding: 0 4px; border: 2px solid #fff; border-radius: 13px; background: #6d28d9; color: #fff; font: 700 13px/1 system-ui, sans-serif; box-shadow: 0 1px 4px rgb(0 0 0 / 35%); }
+@media (max-width: 600px) {
+  /* Em telas estreitas a paleta cobriria o diagrama: o painel de propriedades adiciona e conecta */
+  .wf-canvas .djs-palette { display: none; }
+}

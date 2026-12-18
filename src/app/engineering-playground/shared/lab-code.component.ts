@@ -1,11 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { L } from '../../i18n/i18n';
 import { I18nService } from '../../i18n/i18n.service';
-import { highlight } from '../../playground/core/highlight';
+import { JAVA_KEYWORDS, highlight } from '../../playground/core/highlight';
 
 export interface CodeRef {
   id: string;
   title: L;
+  /** Exemplo educacional em Java (palavras reservadas próprias) */
+  java?: boolean;
 }
 
 /**
@@ -50,6 +52,6 @@ export class LabCodeComponent {
   readonly items = computed(() =>
     this.refs()
       .filter((r) => this.snippets()[r.id])
-      .map((r) => ({ ...r, file: this.snippets()[r.id].file, tokens: highlight(this.snippets()[r.id].code) })),
+      .map((r) => ({ ...r, file: this.snippets()[r.id].file, tokens: highlight(this.snippets()[r.id].code, r.java ? JAVA_KEYWORDS : undefined) })),
   );
 }

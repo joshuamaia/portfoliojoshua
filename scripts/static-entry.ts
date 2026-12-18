@@ -170,7 +170,7 @@ This file follows the experimental llms.txt convention. It summarizes public pro
 - [Certifications](${SITE_URL}/certificados/)
 - [Accessibility statement](${SITE_URL}/acessibilidade/)
 - [Dev Playground](${SITE_URL}/playground/): browser games that demonstrate algorithms and data structures (${GAMES.map((g) => g.name.en).join(', ')})
-- [Engineering Playground](${SITE_URL}/engineering-playground/): browser-only labs on algorithms, data structures, SQL (SQLite in WebAssembly), distributed architecture simulation, a résumé terminal and system design challenges (${LABS.map((l) => l.name.en).join(', ')})
+- [Engineering Playground](${SITE_URL}/engineering-playground/): browser-only labs on algorithms, data structures, SQL (SQLite in WebAssembly), distributed architecture and concurrency simulation, design patterns, incident debugging, BPMN, security, performance, a résumé terminal and system design challenges (${LABS.map((l) => l.name.en).join(', ')})
 - English version of any page: add \`?lang=en\` to the URL
 
 ## Resume (PDF)

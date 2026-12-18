@@ -1,0 +1,32 @@
+.cc-setup{margin-bottom:20px}
+.cc-chips{display:flex;flex-wrap:wrap;gap:6px}
+.cc-chips .btn-x{min-height:36px;padding:5px 12px;font-size:.86rem}
+.cc-lead{margin:0;font-size:.95rem}
+.cc-setup input[type='number']{width:100%;max-width:170px}
+.cc-setup .lab-field{flex:0 1 auto;max-width:100%}
+.cc-checks{align-items:center;gap:8px 18px;font-size:.9rem}
+.cc-checks input{width:18px;height:18px;vertical-align:-3px}
+.cc-main{display:grid;gap:20px;min-width:0}
+.cc-legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0;padding:0;list-style:none;font-size:.82rem}
+.cc-legend li{display:flex;align-items:center;gap:6px}
+.cc-key{display:grid;place-items:center;width:18px;height:18px;border:1px solid var(--border-strong);border-radius:3px;font:700 .7rem var(--font-mono);color:var(--surface)}
+.cc-running{background:var(--accent)}
+.cc-ready{background:var(--surface-2)}
+.cc-waiting{border-color:var(--warning);background:repeating-linear-gradient(45deg,var(--warning-soft) 0 3px,var(--warning) 3px 5px)}
+.cc-sleeping{border-style:dashed}
+.cc-lost{background:var(--danger)}
+.cc-done{border-color:transparent;color:var(--success)}
+.cc-t-ok{color:var(--success)!important}
+.cc-t-bad{color:var(--danger)!important;font-weight:700}
+.cc-res,.cc-events{display:grid;gap:6px;margin:0;padding:0;list-style:none;font-size:.84rem}
+.cc-res li{display:flex;flex-wrap:wrap;gap:2px 10px}
+.cc-events span{display:inline-block;min-width:28px;font:.78rem var(--font-mono);color:var(--text-soft)}
+.cc-e-lost,.cc-e-deadlock,.cc-e-dropped{font-weight:700;color:var(--danger)}
+.cc-queue{display:flex;flex-wrap:wrap;gap:4px}
+.cc-queue span{width:22px;height:22px;border:1px dashed var(--border-strong);border-radius:4px}
+.cc-queue .cc-full{border-style:solid;border-color:var(--accent);background:var(--accent)}
+.cc-about{margin-top:20px}
+.cc-info{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin:0;font-size:.92rem}
+.cc-info dt{font-weight:700;color:var(--heading)}
+.cc-info dd{margin:0}
+.cc-code{padding:0}

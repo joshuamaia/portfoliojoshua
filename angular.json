@@ -39,7 +39,7 @@
               { "glob": "pdf.worker.min.mjs", "input": "node_modules/pdfjs-dist/legacy/build", "output": "assets/pdfjs" },
               { "glob": "sql-wasm-browser.wasm", "input": "node_modules/sql.js/dist", "output": "assets/sqljs" }
             ],
-            "styles": ["src/bootstrap-subset.scss", "src/styles.css"],
+            "styles": ["src/bootstrap-subset.scss", "src/styles.css", { "input": "src/styles/bpmn.css", "bundleName": "bpmn", "inject": false }],
             "stylePreprocessorOptions": {
               "includePaths": ["node_modules"],
               "sass": { "silenceDeprecations": ["import", "global-builtin", "color-functions", "if-function"] }

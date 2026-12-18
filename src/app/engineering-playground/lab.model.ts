@@ -1,7 +1,22 @@
 import { L, Text } from '../i18n/i18n';
 
 /** Identificador do laboratório; também é o segmento da rota (/engineering-playground/<id>) */
-export type LabId = 'algorithms' | 'architecture' | 'sql' | 'data-structures' | 'terminal' | 'challenges';
+export type LabId =
+  | 'algorithms'
+  | 'architecture'
+  | 'sql'
+  | 'data-structures'
+  | 'terminal'
+  | 'challenges'
+  | 'concurrency'
+  | 'design-patterns'
+  | 'debugging'
+  | 'workflow'
+  | 'security'
+  | 'performance';
+
+/** Atalho para textos bilíngues nos arquivos de conteúdo */
+export const l = (pt: string, en: string): L => ({ pt, en });
 
 export type LabComplexity = 'basic' | 'intermediate' | 'advanced';
 

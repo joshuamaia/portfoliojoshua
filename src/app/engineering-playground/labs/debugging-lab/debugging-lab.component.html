@@ -1,0 +1,272 @@
+@let t = this.t();
+<app-lab-page lab="debugging" [guide]="guide" [code]="codeRefs" [snippets]="snippets">
+  <app-quick-demo [demo]="quick"></app-quick-demo>
+
+  @if (inv(); as i) {
+    @let inc = i.incident;
+    @let done = i.phase !== 'investigating';
+    <section class="lab-panel db-alert" [class.lab-hot]="quick.hot() === 'alert'" [attr.aria-label]="t.incident(number(inc.id))">
+      <div class="db-head">
+        <div>
+          <p class="lab-note">{{ t.levels[inc.level] }}@if (done) { · {{ t.categories[inc.category] }}}</p>
+          <h2 class="db-title">{{ done ? i18n.t(inc.title) : t.incident(number(inc.id)) }}</h2>
+        </div>
+        <button type="button" class="btn-x btn-ghost-x" (click)="close()">{{ t.back }}</button>
+      </div>
+      <p class="lab-error"><strong>{{ t.alert }}:</strong> {{ i18n.t(inc.alert) }}</p>
+      <p class="db-text"><strong>{{ t.context }}:</strong> {{ i18n.t(inc.context) }}</p>
+      <p class="lab-note">{{ t.fictional }}</p>
+      <dl class="lab-stats">
+        <div><dt>{{ t.time }}</dt><dd>{{ clock(seconds()) }}</dd></div>
+        <div><dt>{{ t.attempts }}</dt><dd>{{ i.tested.length + i.applied.length }}</dd></div>
+        <div><dt>{{ t.hintsUsed }}</dt><dd>{{ i.hintsUsed }} / {{ inc.hints.length }}</dd></div>
+        <div><dt>{{ t.panelsSeen }}</dt><dd>{{ i.panels.size }} / {{ panels.length }}</dd></div>
+      </dl>
+    </section>
+
+    @if (done) {
+      @let s = i.score;
+      <section class="lab-panel db-report" [class.lab-hot]="quick.hot() === 'report'" [attr.aria-label]="t.report">
+        <p [class]="i.phase === 'resolved' ? 'lab-ok' : 'lab-error'" role="status">{{ i.phase === 'resolved' ? t.resolved : t.revealed }}</p>
+        <div class="db-score">
+          <span class="db-rank" [attr.aria-label]="t.rank + ' ' + s.rank">{{ s.rank }}</span>
+          <div>
+            <h2 class="lab-sub">{{ t.report }} · {{ t.score }}: {{ s.total }}</h2>
+            <ul class="db-parts">
+              @for (p of s.parts; track p.kind) {
+                <li>{{ t.parts[p.kind] }}: {{ p.points > 0 ? '+' : '' }}{{ p.points }}</li>
+              }
+            </ul>
+          </div>
+        </div>
+        <div><h3 class="lab-h">{{ t.rootCause }}</h3><p class="db-text">{{ i18n.t(inc.rootCause) }}</p></div>
+        <div><h3 class="lab-h">{{ t.explanation }}</h3><p class="db-text">{{ i18n.t(inc.explanation) }}</p></div>
+        <div>
+          <h3 class="lab-h">{{ t.evidence }}</h3>
+          <ul class="lab-list">
+            @for (x of inc.logs; track $index) {
+              @if (x.evidence) {<li class="lab-mono">{{ x.service }}: {{ x.text }}</li>}
+            }
+            @for (x of inc.trace.spans; track $index) {
+              @if (x.evidence) {<li class="lab-mono">trace {{ x.service }}: {{ x.name }} ({{ format(x.ms) }} ms)</li>}
+            }
+          </ul>
+        </div>
+        <div class="lab-two">
+          <div>
+            <h3 class="lab-h">{{ t.tested }}</h3>
+            <ul class="lab-list">
+              @for (id of i.tested; track id) {
+                @let h = hypothesisOf(i, id);
+                <li>{{ i18n.t(h.text) }} — <strong>{{ h.correct ? t.confirmed : t.discarded }}</strong></li>
+              } @empty {<li>{{ t.none }}</li>}
+            </ul>
+          </div>
+          <div>
+            <h3 class="lab-h">{{ t.applied }}</h3>
+            <ul class="lab-list">
+              @for (a of i.applied; track a.id) {
+                @let x = actionOf(i, a.id);
+                <li>{{ i18n.t(x.text) }} — <strong>{{ t.effects[a.effect] }}.</strong> {{ i18n.t(x.result) }}</li>
+              } @empty {<li>{{ t.none }}</li>}
+            </ul>
+          </div>
+          <div><h3 class="lab-h">{{ t.solution }}</h3><p class="db-text">{{ i18n.t(inc.solution) }}</p></div>
+          <div><h3 class="lab-h">{{ t.prevention }}</h3><ul class="lab-list">@for (p of inc.prevention; track $index) {<li>{{ i18n.t(p) }}</li>}</ul></div>
+        </div>
+        @if (saveFailed()) {<p class="lab-error">{{ t.notSaved }}</p>}
+        <div class="lab-row">
+          <button type="button" class="btn-x btn-primary-x" (click)="next()">{{ t.next }}</button>
+          <button type="button" class="btn-x btn-ghost-x" (click)="open(inc.id)">{{ t.retry }}</button>
+          <button type="button" class="btn-x btn-ghost-x" (click)="download(i)">{{ t.download }}</button>
+        </div>
+      </section>
+    }
+
+    <div class="lab-layout">
+      <section class="lab-panel" [class.lab-hot]="quick.hot() === 'dashboard'" [attr.aria-label]="t.dashboard">
+        <h2 class="lab-h">{{ t.dashboard }}</h2>
+        <div class="db-tabs" role="tablist" [attr.aria-label]="t.dashboard" (keydown)="onTabKey($event)">
+          @for (p of panels; track p) {
+            <button type="button" role="tab" class="btn-x btn-ghost-x" [id]="'db-tab-' + p" [class.lab-on]="panel() === p" [attr.aria-selected]="panel() === p" aria-controls="db-panel" [tabindex]="panel() === p ? 0 : -1" (click)="show(p)">{{ t.panels[p] }}</button>
+          }
+        </div>
+        <div id="db-panel" role="tabpanel" class="db-panel" tabindex="0" [attr.aria-labelledby]="'db-tab-' + panel()">
+          @switch (panel()) {
+            @case ('metrics') {
+              <div class="db-charts">
+                @for (m of series(); track m.id) {
+                  <app-arch-chart [title]="t.metrics[m.id]" [times]="m.minutes" [values]="m.values" [format]="format" [timeLabel]="minute" [summaryLabel]="last"></app-arch-chart>
+                }
+              </div>
+              <div class="lab-scroll" tabindex="0" role="region" [attr.aria-label]="t.metricsTable">
+                <table class="lab-table">
+                  <thead><tr><th scope="col">{{ t.metric }}</th><th scope="col">{{ t.before }}</th><th scope="col">{{ t.atAlert }}</th><th scope="col">{{ t.now }}</th></tr></thead>
+                  <tbody>
+                    @for (m of series(); track m.id) {
+                      <tr><th scope="row">{{ t.metrics[m.id] }}</th><td>{{ format(m.values[0]) }}</td><td>{{ format(m.values[30]) }}</td><td>{{ format(m.values[m.values.length - 1]) }}</td></tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            }
+            @case ('logs') {
+              <label class="lab-field db-filter">
+                {{ t.logLevel }}
+                <select (change)="logLevel.set($any($event.target).value)">
+                  <option value="all" [selected]="logLevel() === 'all'">{{ t.logAll }}</option>
+                  @for (x of ['INFO', 'WARN', 'ERROR']; track x) {<option [value]="x" [selected]="logLevel() === x">{{ x }}</option>}
+                </select>
+              </label>
+              <ol class="db-logs" lang="en">
+                @for (x of logs(); track $index) {
+                  <li [class]="'db-' + x.level"><span class="db-when">{{ t.minute(x.at) }}</span> <strong>{{ x.level }}</strong> [{{ x.service }}] {{ x.text }}</li>
+                }
+              </ol>
+              <p class="lab-note">{{ t.logsNote }}</p>
+            }
+            @case ('traces') {
+              <h3 class="lab-sub">{{ inc.trace.name }}</h3>
+              <p class="lab-note">{{ t.traceNote }}</p>
+              <ol class="db-trace">
+                @for (x of spans(); track $index) {
+                  <li>
+                    <span class="db-span"><strong>{{ x.service }}</strong> {{ x.name }}</span>
+                    <span class="db-ms">{{ format(x.ms) }} ms@if (x.error) { · {{ t.failed }}}</span>
+                    <span class="db-track" aria-hidden="true"><span [class.db-err]="x.error" [style.margin-left.%]="x.left" [style.width.%]="x.width"></span></span>
+                  </li>
+                }
+              </ol>
+            }
+            @case ('timeline') {
+              <ol class="db-timeline">
+                @for (x of inc.timeline; track $index) {
+                  <li><span class="db-when">{{ t.minute(x.at) }}</span><span><strong>{{ t.events[x.kind] }}:</strong> {{ i18n.t(x.text) }}</span></li>
+                }
+                @for (a of i.applied; track a.id; let n = $index) {
+                  <li><span class="db-when">{{ t.minute(n * 10 + 1) }}</span><span><strong>{{ t.effects[a.effect] }}:</strong> {{ i18n.t(actionOf(i, a.id).text) }}</span></li>
+                }
+              </ol>
+            }
+            @case ('services') {
+              <ul class="db-services">
+                @for (x of inc.services; track x.name) {
+                  @let h = i.phase === 'resolved' ? 'up' : x.health;
+                  <li><span [class]="'db-dot db-' + h" aria-hidden="true"></span> <span class="lab-mono">{{ x.name }}</span> <strong>{{ t.health[h] }}</strong></li>
+                }
+              </ul>
+            }
+          }
+        </div>
+      </section>
+
+      @if (!done) {
+        <section class="lab-panel" [class.lab-hot]="quick.hot() === 'hypotheses'" [attr.aria-label]="t.hypotheses">
+          <fieldset class="db-set">
+            <legend class="lab-h">{{ t.hypotheses }}</legend>
+            <p class="lab-note">{{ t.hypothesesHelp }}</p>
+            @for (h of hypotheses(); track h.id) {
+              @let st = hypothesisState(i, h.id);
+              <label class="db-option" [class.db-ok]="st === 'ok'" [class.db-bad]="st === 'bad'">
+                <input type="radio" name="db-hyp" [checked]="choice() === h.id" (change)="choice.set(h.id)" />
+                <span>{{ i18n.t(h.text) }}</span>
+              </label>
+              @if (st) {
+                <p [class]="st === 'ok' ? 'lab-ok' : 'lab-error'"><strong>{{ st === 'ok' ? t.confirmed : t.discarded }}.</strong> {{ i18n.t(h.why) }}</p>
+              }
+            }
+          </fieldset>
+          <button type="button" class="btn-x btn-primary-x" [disabled]="!choice() || i.tested.includes(choice()!)" (click)="test()">{{ t.test }}</button>
+
+          <fieldset class="db-set" [disabled]="!i.tested.length">
+            <legend class="lab-h">{{ t.actions }}</legend>
+            <p class="lab-note">{{ i.tested.length ? t.actionsHelp : t.actionsLocked }}</p>
+            @for (a of actions(); track a.id) {
+              @let used = appliedEffect(i, a.id);
+              <label class="db-option" [class.db-bad]="used">
+                <input type="radio" name="db-act" [disabled]="!!used" [checked]="actionChoice() === a.id" (change)="actionChoice.set(a.id)" />
+                <span>{{ i18n.t(a.text) }}</span>
+              </label>
+              @if (used) {
+                <p class="lab-error"><strong>{{ t.effects[used] }}.</strong> {{ i18n.t(a.result) }}</p>
+              }
+            }
+          </fieldset>
+          <button type="button" class="btn-x btn-primary-x" [disabled]="!actionChoice() || !i.tested.length" (click)="applyAction()">{{ t.apply }}</button>
+
+          <div aria-live="polite">
+            @for (h of inc.hints.slice(0, i.hintsUsed); track $index) {
+              <p class="db-hint"><strong>{{ t.hintN($index + 1) }}:</strong> {{ i18n.t(h) }}</p>
+            }
+          </div>
+          @if (confirming()) {
+            <p class="lab-note">{{ t.revealConfirm }}</p>
+            <div class="lab-row">
+              <button type="button" class="btn-x btn-ghost-x" (click)="reveal()">{{ t.confirmReveal }}</button>
+              <button type="button" class="btn-x btn-ghost-x" (click)="confirming.set(false)">{{ t.cancel }}</button>
+            </div>
+          } @else {
+            <div class="lab-row">
+              <button type="button" class="btn-x btn-ghost-x" [disabled]="i.hintsUsed >= inc.hints.length" (click)="hint()">{{ i.hintsUsed >= inc.hints.length ? t.noMoreHints : t.hint }}</button>
+              <button type="button" class="btn-x btn-ghost-x" (click)="confirming.set(true)">{{ t.reveal }}</button>
+            </div>
+          }
+        </section>
+      }
+    </div>
+  } @else {
+    <div class="lab-layout">
+      <section class="lab-panel" [attr.aria-label]="t.incidents">
+        <div class="lab-row">
+          <label class="lab-field">
+            {{ t.levelFilter }}
+            <select (change)="level.set($any($event.target).value)">
+              <option value="all" [selected]="level() === 'all'">{{ t.all }}</option>
+              @for (x of levels; track x) {<option [value]="x" [selected]="level() === x">{{ t.levels[x] }}</option>}
+            </select>
+          </label>
+        </div>
+        <ul class="db-list">
+          @for (x of list(); track x.id) {
+            @let b = best().get(x.id);
+            <li class="db-item">
+              <div>
+                <p class="lab-note"><span [class]="'db-level db-' + x.level">{{ t.levels[x.level] }}</span> {{ t.incident(number(x.id)) }}</p>
+                <h2 class="lab-sub">{{ seen().has(x.id) ? i18n.t(x.title) : i18n.t(x.alert) }}</h2>
+                @if (b) {<p class="lab-note">{{ t.best(b.rank, b.points) }}</p>}
+              </div>
+              <button type="button" class="btn-x btn-primary-x" [attr.aria-label]="t.startLabel(number(x.id))" (click)="open(x.id)">{{ seen().has(x.id) ? t.again : t.start }}</button>
+            </li>
+          }
+        </ul>
+      </section>
+
+      <aside class="lab-panel" [attr.aria-label]="t.progress">
+        <h2 class="lab-h">{{ t.progress }}</h2>
+        <p class="db-text">{{ t.solvedOf(best().size, total) }}</p>
+        <div class="db-bar" aria-hidden="true"><span [style.width.%]="(best().size / total) * 100"></span></div>
+        <dl class="lab-stats"><div><dt>{{ t.totalPoints }}</dt><dd>{{ points() }}</dd></div></dl>
+        <h2 class="lab-h">{{ t.achievements }}</h2>
+        <ul class="db-ach">
+          @for (a of allAchievements; track a) {
+            <li [class.db-got]="earned().has(a)"><span aria-hidden="true">{{ earned().has(a) ? '★' : '☆' }}</span> {{ t.achievement[a] }} <span class="visually-hidden">({{ earned().has(a) ? t.earned : t.locked }})</span></li>
+          }
+        </ul>
+        @if (stats().length) {
+          <table class="lab-table">
+            <caption>{{ t.byCategory }}</caption>
+            <thead><tr><th scope="col">{{ t.category }}</th><th scope="col">{{ t.solved }}</th><th scope="col">{{ t.average }}</th></tr></thead>
+            <tbody>@for (s of stats(); track s.category) {<tr><td>{{ t.categories[s.category] }}</td><td>{{ s.solved }} / {{ s.played }}</td><td>{{ s.average }}</td></tr>}</tbody>
+          </table>
+        }
+        <h2 class="lab-h">{{ t.history }}</h2>
+        <ol class="db-history">
+          @for (h of history().slice(0, 10); track $index) {
+            <li><strong>{{ h.revealed ? '—' : h.rank }}</strong> {{ titleOf(h.incident) }} · {{ h.points }} · {{ clock(h.seconds) }}</li>
+          } @empty {<li>{{ t.noHistory }}</li>}
+        </ol>
+        @if (history().length) {<button type="button" class="btn-x btn-ghost-x" (click)="clearHistory()">{{ t.clear }}</button>}
+      </aside>
+    </div>
+  }
+</app-lab-page>

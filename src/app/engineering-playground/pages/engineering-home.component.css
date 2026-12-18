@@ -1,6 +1,8 @@
 .eh-intro{max-width:780px;margin:-16px 0 32px}
 .eh-intro p{margin:0 0 8px}
 .eh-note{margin:0;font-size:.9rem;color:var(--text-soft)}
+.eh-counts{display:flex;flex-wrap:wrap;gap:8px 24px;margin:14px 0 0;padding:0;list-style:none;font-size:.9rem;color:var(--text-soft)}
+.eh-counts strong{font:700 1.3rem var(--font-mono);color:var(--heading)}
 .eh-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:20px;margin:0;padding:0;list-style:none}
 .eh-card{--lab:var(--accent);display:flex;flex-direction:column;gap:10px;padding:22px;border-top:4px solid var(--lab);animation:eh-in .5s var(--ease) both;animation-delay:var(--delay,0ms)}
 .eh-card:hover{transform:translateY(-4px)}
@@ -12,6 +14,12 @@
 .eh-data-structures{--lab:#15803d}
 .eh-terminal{--lab:#334155}
 .eh-challenges{--lab:#c2410c}
+.eh-concurrency{--lab:#0369a1}
+.eh-design-patterns{--lab:#a21caf}
+.eh-debugging{--lab:#b91c1c}
+.eh-workflow{--lab:#4d7c0f}
+.eh-security{--lab:#1e40af}
+.eh-performance{--lab:#b45309}
 @keyframes eh-in{from{opacity:0;transform:translateY(14px)}}
 @media (prefers-reduced-motion:reduce){.eh-card{animation:none}.eh-card:hover,.eh-card:hover app-lab-icon{transform:none}}
 :host-context(html.a11y-reduce-motion) .eh-card{animation:none;transform:none}
