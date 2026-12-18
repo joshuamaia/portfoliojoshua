@@ -16,6 +16,8 @@ export const ROUTES = [
   '/explore/resume/',
   '/playground/',
   ...['tic-tac-toe', 'memory', 'snake', 'number-merge', 'block-drop', 'minesweeper', 'sudoku', 'cube', 'maze-chase', 'neural-flight', 'pixel-expedition', 'chess'].map((id) => `/playground/${id}/`),
+  '/engineering-playground/',
+  ...['algorithms', 'architecture', 'sql', 'data-structures', 'terminal', 'challenges'].map((id) => `/engineering-playground/${id}/`),
 ];
 
 export interface Prefs {

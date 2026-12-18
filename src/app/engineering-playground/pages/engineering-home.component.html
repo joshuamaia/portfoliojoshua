@@ -1,0 +1,55 @@
+@let ep = this.ep();
+<section class="container-x page">
+  <app-page-header [eyebrow]="ep.eyebrow" [title]="ep.title" [subtitle]="ep.subtitle"></app-page-header>
+
+  <div class="eh-intro">
+    <p>{{ ep.intro }}</p>
+    <p class="eh-note">{{ ep.localOnly }}</p>
+  </div>
+
+  <ul class="eh-grid">
+    @for (lab of labs; track lab.id; let i = $index) {
+      @let name = i18n.t(lab.name);
+      <li [class]="'card-x eh-card eh-' + lab.id" [style.--delay]="i * 40 + 'ms'">
+        <div class="eh-top">
+          <app-lab-icon [lab]="lab.id"></app-lab-icon>
+          <span [class]="'badge-x eh-level eh-' + lab.complexity">
+            <span class="visually-hidden">{{ ep.complexityLabel }}: </span>{{ ep.complexity[lab.complexity] }}
+          </span>
+        </div>
+        <h2 class="card-title eh-title">{{ name }}</h2>
+        <p class="eh-desc">{{ i18n.t(lab.description) }}</p>
+        @if (lab.simulated) {
+          <p class="eh-sim">{{ ep.simulatedBadge }}</p>
+        }
+        <p class="visually-hidden">{{ ep.conceptsLabel }}:</p>
+        <ul class="chips eh-chips">
+          @for (c of lab.concepts; track $index) {
+            <li class="chip">{{ i18n.t(c) }}</li>
+          }
+        </ul>
+        <a class="btn-x btn-primary-x eh-open" [routerLink]="['/engineering-playground', lab.id]" [attr.aria-label]="ep.openLab(name)">
+          {{ ep.open }}
+          <fa-icon [icon]="faArrowRight"></fa-icon>
+        </a>
+      </li>
+    }
+  </ul>
+
+  <section class="eh-data" [attr.aria-label]="ep.clearTitle">
+    <h2 class="eh-data-title">{{ ep.clearTitle }}</h2>
+    <p class="eh-note" aria-live="polite">{{ cleared() && savedCount() === 0 ? ep.cleared : ep.clearText(savedCount()) }}</p>
+    @if (confirming()) {
+      <div class="eh-confirm" role="alertdialog" [attr.aria-label]="ep.clearAll">
+        <p>{{ ep.clearConfirm }}</p>
+        <div class="eh-actions">
+          <button type="button" class="btn-x btn-primary-x" (click)="clearAll()">{{ ep.confirm }}</button>
+          <button type="button" class="btn-x btn-ghost-x" (click)="confirming.set(false)">{{ ep.cancel }}</button>
+        </div>
+      </div>
+    } @else {
+      <button type="button" class="btn-x btn-ghost-x" [disabled]="savedCount() === 0" (click)="confirming.set(true); cleared.set(false)">{{ ep.clearAll }}</button>
+    }
+    <p class="eh-note"><a routerLink="/playground">{{ ep.devPlaygroundLink }}</a></p>
+  </section>
+</section>

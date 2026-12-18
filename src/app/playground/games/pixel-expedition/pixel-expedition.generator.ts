@@ -216,7 +216,7 @@ function propose(rng: Mulberry32, h: number, room: number, d: number, first: boo
         kind,
         width,
         exitHeight: h,
-        params: power === Tile.CoinBlock ? 'bloco=?' : 'bloco=poder',
+        params: power === Tile.CoinBlock ? 'caixote=moeda' : 'caixote=poder',
         rule: h - 4 < 1 ? 'rule-headroom' : null,
         build: (map, c0) => {
           for (let c = c0; c < c0 + width; c++) ground(map, c, h);

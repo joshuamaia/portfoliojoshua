@@ -15,6 +15,7 @@ This file follows the experimental llms.txt convention. It summarizes public pro
 - [Certifications](https://joshuamr.com.br/certificados/)
 - [Accessibility statement](https://joshuamr.com.br/acessibilidade/)
 - [Dev Playground](https://joshuamr.com.br/playground/): browser games that demonstrate algorithms and data structures (Tic-Tac-Toe, Memory Game, Snake, Number Merge, Block Drop, Minesweeper, Sudoku, 3D Magic Cube, Maze Chase, Neural Flight, Pixel Expedition, Chess)
+- [Engineering Playground](https://joshuamr.com.br/engineering-playground/): browser-only labs on algorithms, data structures, SQL (SQLite in WebAssembly), distributed architecture simulation, a résumé terminal and system design challenges (Algorithm Lab, Architecture Lab, SQL Playground, Data Structure Lab, Dev Terminal, System Design Challenge)
 - English version of any page: add `?lang=en` to the URL
 
 ## Resume (PDF)

@@ -1,0 +1,16 @@
+.gp-grid{display:grid;gap:1px;padding:1px;border-radius:6px;background:var(--border);touch-action:none;user-select:none;cursor:crosshair}
+.gp-swatch{display:inline-block;width:14px;height:14px;margin-right:6px;border:1px solid var(--border-strong);border-radius:3px;background-color:var(--surface);vertical-align:-2px}
+.gp-c{aspect-ratio:1;background:var(--surface)}
+.gp-wall{background:#1f2937}
+.gp-weight{background-image:radial-gradient(circle,#b45309 0 32%,transparent 36%)}
+.gp-visited{background-color:#bfdbfe}
+.gp-path{background-color:#facc15}
+.gp-start{background:#15803d}
+.gp-end{background:#b91c1c}
+.gp-cursor{outline:2px solid var(--accent);outline-offset:-2px}
+.gp-legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0;padding:0;list-style:none;font-size:.82rem;color:var(--text-soft)}
+.gp-legend li{display:flex;align-items:center;gap:6px}
+.gp-legend .gp-swatch{margin:0}
+.gp-erase{background:repeating-linear-gradient(45deg,var(--surface) 0 3px,var(--border-strong) 3px 5px)}
+:host-context(html[data-bs-theme='dark']) .gp-wall{background:#e5e7eb}
+:host-context(html[data-bs-theme='dark']) .gp-visited{background-color:#1e3a8a}

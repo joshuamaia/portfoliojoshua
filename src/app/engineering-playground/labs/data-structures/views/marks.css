@@ -1,0 +1,7 @@
+/* Destaques compartilhados pelas visualizações (cor + texto do passo descrevem o estado) */
+.m-visit{border-color:var(--accent)!important;background:var(--accent-soft)!important}
+.m-compare{border-color:var(--warning)!important;background:var(--warning-soft)!important}
+.m-found,.m-new{border-color:var(--success)!important;background:var(--success-soft)!important}
+.m-new{border-style:double!important;border-width:4px!important}
+.m-remove{border-color:var(--danger)!important;background:var(--danger-soft)!important;text-decoration:line-through}
+.m-swap{border-color:var(--warning)!important;border-style:dashed!important;background:var(--warning-soft)!important}

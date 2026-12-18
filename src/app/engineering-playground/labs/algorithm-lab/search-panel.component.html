@@ -1,0 +1,57 @@
+@let t = this.t();
+@let f = frame();
+<div class="lab-layout">
+  <section class="lab-panel">
+    <div class="lab-row">
+      <label class="lab-field">
+        {{ t.algorithm }}
+        <select (change)="setAlgorithm($any($event.target).value)">
+          @for (a of algorithms; track a) {
+            <option [value]="a" [selected]="a === algorithm()">{{ i18n.t(info[a].name) }}</option>
+          }
+        </select>
+      </label>
+      <label class="lab-field">
+        {{ t.size }}: {{ size() }}
+        <input type="range" min="5" max="60" step="1" [value]="size()" (change)="setSize(+$any($event.target).value)" />
+      </label>
+      <label class="lab-field">
+        {{ t.target }}
+        <input type="number" min="0" max="999" inputmode="numeric" [value]="target()" (change)="setTarget(+$any($event.target).value)" />
+      </label>
+      <button type="button" class="btn-x btn-ghost-x" (click)="pickTarget(true)">{{ t.targetPresent }}</button>
+      <button type="button" class="btn-x btn-ghost-x" (click)="pickTarget(false)">{{ t.targetAbsent }}</button>
+      <button type="button" class="btn-x btn-ghost-x" (click)="randomize()">{{ t.randomize }}</button>
+    </div>
+    @if (algorithm() === 'binary') {
+      <p class="lab-note">{{ t.sortedNote }}</p>
+    }
+
+    <app-step-controls [player]="player" (reset)="prepare()"></app-step-controls>
+
+    <ol class="sr-cells" [attr.aria-label]="t.arrayLabel(values().length)">
+      @for (v of values(); track $index) {
+        <li [class]="cellClass($index)"><b>{{ v }}</b><small>{{ $index }}</small></li>
+      }
+    </ol>
+    <ul class="sr-legend" [attr.aria-label]="t.legend">
+      <li><i class="sr-check"></i>{{ t.legendCompare }}</li>
+      @if (algorithm() === 'binary') {
+        <li><i class="sr-range"></i>{{ t.legendRange }}</li>
+      }
+      <li><i class="sr-found"></i>{{ t.legendFound }}</li>
+    </ul>
+    <p class="lab-note" role="status">{{ result() }}</p>
+  </section>
+
+  <aside class="lab-panel">
+    <dl class="lab-stats">
+      <div><dt>{{ t.comparisons }}</dt><dd>{{ f.comparisons }} / {{ run()?.comparisons }}</dd></div>
+      <div><dt>{{ t.algoTime }}</dt><dd>{{ timing() ? formatMs(timing()!.ms) : '—' }}</dd></div>
+    </dl>
+    @if (timing(); as tm) {
+      <p class="lab-note">{{ t.runsNote(tm.runs) }}</p>
+    }
+    <app-algo-info [algorithm]="algorithm()"></app-algo-info>
+  </aside>
+</div>

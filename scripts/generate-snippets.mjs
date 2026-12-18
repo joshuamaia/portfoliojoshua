@@ -9,7 +9,8 @@
  *   ...código...
  *   // #endregion
  *
- * Para cada pasta src/app/playground/games/<jogo>/ é gerado <jogo>.snippets.ts.
+ * Para cada pasta src/app/playground/games/<jogo>/ é gerado <jogo>.snippets.ts, e para cada
+ * src/app/engineering-playground/labs/<laboratório>/, <laboratório>.snippets.ts.
  * Uso: node scripts/generate-snippets.mjs   (executado por npm run static e test:ci)
  */
 import { readdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
@@ -81,3 +82,26 @@ if (existsSync(gamesDir)) {
   }
 }
 console.log(`Trechos do Dev Playground: ${summary.join(', ') || 'nenhum jogo'}`);
+
+// Engineering Playground: cada laboratório vê os próprios trechos e os de shared/
+const labsDir = join(root, 'src', 'app', 'engineering-playground', 'labs');
+const labShared = collect(join(root, 'src', 'app', 'engineering-playground', 'shared'), 'src/app/engineering-playground/shared');
+const labSummary = [];
+if (existsSync(labsDir)) {
+  for (const lab of readdirSync(labsDir, { withFileTypes: true }).filter((d) => d.isDirectory())) {
+    const dir = join(labsDir, lab.name);
+    const own = collect(dir, `src/app/engineering-playground/labs/${lab.name}`);
+    for (const id of Object.keys(own)) {
+      if (labShared[id]) throw new Error(`${lab.name}: trecho "${id}" já existe em engineering-playground/shared/`);
+    }
+    const all = { ...own, ...labShared };
+    const out =
+      '// Arquivo gerado por scripts/generate-snippets.mjs a partir dos marcadores\n' +
+      '// "#region snippet:<id>" do código-fonte. Não editar manualmente.\n\n' +
+      `export const SNIPPETS: Record<string, { file: string; code: string }> = ${JSON.stringify(all, null, 2)};\n`;
+    const target = join(dir, `${lab.name}.snippets.ts`);
+    if (!existsSync(target) || readFileSync(target, 'utf8') !== out) writeFileSync(target, out);
+    labSummary.push(`${lab.name} (${Object.keys(own).length})`);
+  }
+}
+console.log(`Trechos do Engineering Playground: ${labSummary.join(', ') || 'nenhum laboratório'}`);

@@ -1,0 +1,57 @@
+@let t = this.t();
+@let f = frame();
+<div class="lab-layout">
+  <section class="lab-panel">
+    <div class="lab-row">
+      <label class="lab-field">
+        {{ t.algorithm }}
+        <select (change)="setAlgorithm($any($event.target).value)">
+          @for (a of algorithms; track a) {
+            <option [value]="a" [selected]="a === algorithm()">{{ i18n.t(info[a].name) }}</option>
+          }
+        </select>
+      </label>
+      <label class="lab-field">
+        {{ t.dataset }}
+        <select (change)="setDataset($any($event.target).value)">
+          @for (d of datasets; track d) {
+            <option [value]="d" [selected]="d === dataset()">{{ t.datasets[d] }}</option>
+          }
+        </select>
+      </label>
+      <label class="lab-field">
+        {{ t.size }}: {{ size() }}
+        <input type="range" min="5" max="100" step="1" [value]="size()" (change)="setSize(+$any($event.target).value)" />
+      </label>
+      <button type="button" class="btn-x btn-ghost-x" (click)="randomize()">{{ t.randomize }}</button>
+    </div>
+
+    <app-step-controls [player]="player" (reset)="prepare()"></app-step-controls>
+
+    <div class="sp-bars" role="img" [attr.aria-label]="t.barsLabel(i18n.t(info[algorithm()].name), f.values.length)">
+      @for (v of f.values; track $index) {
+        <span [class]="barClass($index)" [style.height.%]="(v / max()) * 100"></span>
+      }
+    </div>
+    <ul class="sp-legend" [attr.aria-label]="t.legend">
+      <li><i class="sp-compare"></i>{{ t.legendCompare }}</li>
+      <li><i class="sp-move"></i>{{ t.legendMove }}</li>
+      <li><i class="sp-pivot"></i>{{ t.legendPivot }}</li>
+      <li><i class="sp-sorted"></i>{{ t.legendSorted }}</li>
+    </ul>
+    <p class="lab-note sp-step" [attr.aria-live]="player.playing() ? 'off' : 'polite'">{{ stepText() }}</p>
+    <p class="lab-note" role="status">{{ status() }}</p>
+  </section>
+
+  <aside class="lab-panel">
+    <dl class="lab-stats">
+      <div><dt>{{ t.comparisons }}</dt><dd>{{ f.comparisons }} / {{ run()?.comparisons }}</dd></div>
+      <div><dt>{{ t.moves }}</dt><dd>{{ f.moves }} / {{ run()?.moves }}</dd></div>
+      <div><dt>{{ t.algoTime }}</dt><dd>{{ timing() ? formatMs(timing()!.ms) : '—' }}</dd></div>
+    </dl>
+    @if (timing(); as tm) {
+      <p class="lab-note">{{ t.runsNote(tm.runs) }}</p>
+    }
+    <app-algo-info [algorithm]="algorithm()"></app-algo-info>
+  </aside>
+</div>

@@ -1,0 +1,16 @@
+.ds-form{padding:10px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface-2)}
+.ds-form .lab-field>input{width:7rem}
+.ds-visual{display:grid;gap:10px;min-height:120px;padding:12px;border:1px solid var(--border);border-radius:var(--radius);overflow-x:auto}
+.ds-legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0;padding:0;list-style:none;font-size:.82rem;color:var(--text-soft)}
+.ds-legend li{display:flex;align-items:center;gap:6px}
+.ds-sw{width:14px;height:14px;border:2px solid;border-radius:3px}
+.ds-visit{border-color:var(--accent);background:var(--accent-soft)}
+.ds-compare{border-color:var(--warning);background:var(--warning-soft)}
+.ds-found{border-color:var(--success);background:var(--success-soft)}
+.ds-swap{border-color:var(--warning);border-style:dashed}
+.ds-remove{border-color:var(--danger);background:var(--danger-soft)}
+.ds-msg{min-height:1.5em;margin:0;font:600 .92rem var(--font-mono);color:var(--heading)}
+.ds-text{margin:0;font-size:.9rem;line-height:1.55}
+.ds-list{margin:0;padding-left:18px;font-size:.88rem;line-height:1.5}
+.ds-impl summary{font-weight:600;color:var(--heading);cursor:pointer}
+.ds-impl app-lab-code{padding:10px 0 0}

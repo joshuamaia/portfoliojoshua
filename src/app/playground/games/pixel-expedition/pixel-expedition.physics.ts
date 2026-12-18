@@ -23,7 +23,7 @@ export interface Body extends Rect {
   platform: Platform | null;
   /** -1/1 quando bateu em parede à esquerda/direita neste tick */
   wall: number;
-  /** Célula atingida pela cabeça neste tick (blocos ? e tijolos) */
+  /** Célula atingida pela cabeça neste tick (caixotes e tijolos) */
   ceiling: { col: number; row: number } | null;
   contacts: Contact[];
 }

@@ -367,3 +367,83 @@ Limitações conhecidas (também no README e em "Por trás do código"):
 - Desfazer um lance não devolve o tempo gasto no relógio.
 - PGN: só a primeira partida do arquivo; tags de relógio (`%clk`) ficam como comentário, sem ser interpretadas.
 - Não testado em aparelhos físicos, só em emulação de celular no Playwright.
+
+---
+
+# Engineering Playground — acompanhamento da implementação
+
+Seção `/engineering-playground` com seis laboratórios *lazy*, 100% no navegador e compatível com a hospedagem estática do GitHub Pages: sem backend, BFF, APIs ou bancos externos, autenticação ou serviços em nuvem.
+
+## Etapas
+
+| # | Etapa | Situação |
+|---|---|---|
+| 1 | Análise do projeto (rotas, i18n, temas, estilos, testes, build, CSP) | concluída |
+| 2 | Infraestrutura comum: `LabPageComponent`, `StepPlayer` e controles, `LabStorageService`, ícones, trechos de código gerados do fonte | concluída |
+| 3 | Hub (cards com nome, ícone, descrição, conceitos e complexidade), rotas e item de menu | concluída |
+| 4 | Dev Terminal | concluída |
+| 5 | System Design Challenge (60 questões, 4 modos) | concluída |
+| 6 | Algorithm Lab | concluída |
+| 7 | Data Structure Lab (11 estruturas) | concluída |
+| 8 | SQL Playground (sql.js em Web Worker) | concluída |
+| 9 | Architecture Lab (8 cenários) | concluída |
+| 10 | Revisão de i18n e responsividade (320, 375, 768, 1024 px × pt/en) | concluída |
+| 11 | Testes unitários e e2e | concluída |
+| 12 | Build de produção | concluída |
+| 13 | Documentação (README e este arquivo) | concluída |
+
+## Decisões
+
+- **Execução real × animação:** algoritmos e estruturas rodam de verdade e registram passos; a animação só reproduz esses passos, e o tempo do algoritmo é medido à parte.
+- **SQL:** sql.js (SQLite oficial em WebAssembly) é a única dependência nova. Ele roda num Web Worker, e o cancelamento usa `terminate()` com a recriação do worker, porque uma consulta síncrona não pode ser interrompida. Os desafios são validados pelo **resultado** (colunas, linhas e valores; ordem só quando pedida), não pelo texto da consulta. O `.wasm` é servido pelo próprio site.
+- **Arquitetura:** simulação de eventos discretos determinística (semente fixa). As métricas são derivadas das conclusões registradas, e cada ponto animado é uma requisição simulada. A página tem o aviso de simulação educacional. A simulação roda na thread principal, por decisão de projeto: avança e desenha no mesmo quadro, com laço `requestAnimationFrame` e passo máximo de 100 ms.
+- **Persistência:** `localStorage` com chaves `engPlayground:v1:<lab>:<nome>`, valores validados na leitura, falhas de escrita avisadas, e limpeza no hub e por laboratório. IndexedDB não foi necessário.
+- **Menu com 8 itens:** o cabeçalho passou a usar a largura da janela a partir de 1241 px (padding dos links de 9 px para 7 px), para o menu em linha continuar cabendo em pt-BR e en, sem antecipar o menu móvel.
+- **Sem atualização** do Angular ou de outras dependências existentes.
+
+## Dependências
+
+| Pacote | Tipo | Motivo |
+|---|---|---|
+| `sql.js` ^1.17.0 (MIT) | produção | SQLite real no navegador para o SQL Playground. Tipagem própria em `src/sql-js.d.ts` (sem `@types`). `angular.json`: `allowedCommonJsDependencies` e cópia do `.wasm` para `assets/sqljs/` |
+
+## Arquivos
+
+- Novos: `src/app/engineering-playground/**` (hub, `shared/`, `labs/<lab>/`, specs), `src/sql-js.d.ts`, `e2e/engineering.spec.ts`, `readme/engineering/*.png`.
+- Alterados:
+  - `app-routing.module.ts`, `menu.component.ts`, `menu.item.ts`, `font-awesome-icons.ts` (`faFlask`), `ui-strings.ts`;
+  - `styles.css` (classes `lab-*` e cabeçalho), `angular.json`, `tsconfig.worker.json`, `package.json`;
+  - `scripts/static-entry.ts`, `scripts/generate-snippets.mjs`, `scripts/lib/static-server.mjs` (MIME `.wasm`);
+  - `e2e/helpers.ts` (rotas), `e2e/functional.spec.ts` (menu), `app.component.spec.ts` (8 links), README.
+
+## Verificação (17/12/2026)
+
+| Verificação | Resultado |
+|---|---|
+| `tsc -p tsconfig.app.json --noEmit` | sem erros |
+| Suíte unitária completa | **610 SUCCESS** (474 anteriores + 136), estável em execuções repetidas com ordem aleatória |
+| e2e Playwright (completo) | **414 passed**: axe em 33 páginas × 4 combinações × 2 dispositivos (264), responsividade, teclado e os 7 fluxos do Engineering Playground (repetidos 4×, sem instabilidade) |
+| Build de produção (`npm run build`) | sem avisos; 7 rotas novas pré-renderizadas e no sitemap |
+| Carregamento inicial | +1,4 KB sem compressão, +0,7 KB com gzip |
+| Chunks *lazy* (gzip) | System Design 44,5 KB; Architecture 29,6; Data Structures 27,0; SQL 25,7 + worker 21,4 + `.wasm` 337 KB; Algorithm 18,2; Terminal cerca de 16 |
+| Verificações em Node | os 24 exemplos e as 16 soluções de SQL executam (o exemplo de violação de FK falha de propósito). Os cenários da arquitetura produzem os efeitos esperados: round-robin p95 1.958 ms e 25% de erro × least connections p95 276 ms e 0%; retry 98% × 70% de sucesso; autoescala de 1 para 5 instâncias; acerto de cache 0,71 |
+
+## Problemas encontrados e corrigidos
+
+- **Contas em templates:** constantes de classe usadas em contas no template (`W`, `H`) não compilam. Correção: `computed` com as posições prontas.
+- **Medição do SQL:** `getRowsModified` ficava defasado após DDL. Correção: diferença de `total_changes()`.
+- **Servidor local:** o servidor estático local não servia `.wasm` com o MIME correto.
+- **Overflow no celular** do `<details>` com `display: grid`, que se expandia até a largura máxima da tabela. Correção: bloco.
+- **Pontos animados da arquitetura** sobrepunham rótulos. Correção: rota pelas arestas do diagrama (BFS) e corte nas bordas das caixas.
+- **axe:** `role="log"` em `<ol>` e regiões roláveis sem foco. Correção: wrapper com papel próprio e `tabindex="0"`.
+- **Vazamento de idioma entre specs:** `seo.spec` persistia `lang=en`, o que quebrava os testes do Engineering Playground em ordem aleatória. Correção: limpeza das preferências no `beforeEach`.
+- **Menu com 8 itens:** ele já não cabia no cabeçalho de 1120 px, e o menu móvel aparecia em 1280 px. Correção descrita em Decisões; o e2e confirma que o menu em linha volta a aparecer.
+- **Rótulos duplicados no eixo:** o gráfico de taxa de falha com escala pequena mostrava "1%, 1%, 0%". Correção: uma casa decimal abaixo de 10.
+- **Corrida no e2e:** o teste clicava em "Concluir" numa animação que já tinha terminado. Correção: o teste espera o resultado em vez de clicar.
+
+## Requisitos não atendidos ou parciais
+
+- **Simulação em Web Worker:** a simulação de arquitetura roda na thread principal, por decisão de projeto. O SQL usa worker.
+- **Testes em aparelhos físicos:** não foram feitos; só emulação no Playwright.
+- **Leitores de tela reais** (NVDA, VoiceOver etc.): não foram testados; a verificação foi feita com axe e teclado.
+- **Lighthouse:** não foi medido de novo após o Engineering Playground.

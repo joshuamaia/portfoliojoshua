@@ -1,0 +1,63 @@
+@let t = this.t();
+<app-lab-page lab="terminal" [guide]="guide" [code]="code" [snippets]="snippets">
+  <div class="dt-toolbar">
+    <div class="lab-row" role="group" [attr.aria-label]="t.shortcuts">
+      @for (cmd of shortcuts; track cmd) {
+        <button type="button" class="btn-x btn-ghost-x dt-short" (click)="run(cmd)">{{ cmd }}</button>
+      }
+    </div>
+    <div class="lab-row">
+      <label class="lab-field">
+        {{ t.themeLabel }}
+        <select [value]="theme()" (change)="setTheme($any($event.target).value)">
+          @for (th of themes; track th) {
+            <option [value]="th" [selected]="th === theme()">{{ t.themes[th] }}</option>
+          }
+        </select>
+      </label>
+      <button type="button" class="btn-x btn-ghost-x" [class.lab-on]="typing()" [attr.aria-pressed]="typing()" (click)="toggleTyping()">
+        {{ typing() ? t.typingOn : t.typingOff }}
+      </button>
+    </div>
+  </div>
+
+  <div [class]="'dt-term dt-' + theme()" (click)="focusInput()">
+    <div class="dt-bar" aria-hidden="true"><span></span><span></span><span></span><b>bash — joshuamr</b></div>
+    <div #output class="dt-out" role="log" aria-live="polite" [attr.aria-label]="t.outputLabel" tabindex="0">
+      @for (r of lines(); track r.id) {
+        @let l = r.line;
+        @switch (l.kind) {
+          @case ('command') {
+            <p class="dt-line"><span class="dt-prompt">{{ visible(r, l.prompt) }}</span> {{ visible(r, l.text) }}</p>
+          }
+          @case ('kv') {
+            <p class="dt-line dt-kv"><span class="dt-key">{{ visible(r, l.key) }}</span><span>{{ visible(r, l.value) }}</span></p>
+          }
+          @case ('link') {
+            <p class="dt-line"><a [href]="l.href" target="_blank" rel="noopener noreferrer">{{ visible(r, l.text) }}</a></p>
+          }
+          @default {
+            <p [class]="'dt-line dt-' + l.kind">{{ visible(r, l.text) }}</p>
+          }
+        }
+      }
+    </div>
+    <div class="dt-input">
+      <label for="dt-cmd" class="dt-prompt">{{ t.prompt }}</label>
+      <input
+        #cmd
+        id="dt-cmd"
+        type="text"
+        autocomplete="off"
+        autocapitalize="off"
+        spellcheck="false"
+        enterkeyhint="send"
+        [attr.maxlength]="maxInput"
+        [attr.aria-label]="t.inputLabel"
+        [value]="input()"
+        (input)="onInput($any($event.target).value)"
+        (keydown)="onKeydown($event)"
+      />
+    </div>
+  </div>
+</app-lab-page>

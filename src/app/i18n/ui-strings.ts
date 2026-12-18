@@ -28,6 +28,7 @@ const pt = {
     certificates: 'Certificações',
     explore: 'Explorar',
     playground: 'Dev Playground',
+    engineering: 'Engineering Playground',
     toggleMenu: 'Abrir ou fechar o menu',
     language: 'Idioma',
     switchLanguage: 'Switch to English',
@@ -290,7 +291,12 @@ const pt = {
     playground: {
       title: 'Dev Playground · Joshua Maia Rodrigues',
       description:
-        'Oito jogos interativos feitos com Angular, TypeScript, Canvas e Three.js, com explicações técnicas de algoritmos como Minimax, Flood Fill, Backtracking e permutações do cubo 3D.',
+        'Doze jogos interativos feitos com Angular, TypeScript, Canvas e Three.js, com explicações técnicas de algoritmos como Minimax, A*, algoritmo genético, física 2D e um motor de xadrez com alfa-beta.',
+    },
+    engineering: {
+      title: 'Engineering Playground · Joshua Maia Rodrigues',
+      description:
+        'Laboratórios interativos executados no navegador: algoritmos passo a passo, estruturas de dados, SQLite em WebAssembly, simulador de arquitetura distribuída, terminal do currículo e desafios de system design.',
     },
   },
 };
@@ -320,6 +326,7 @@ const en: UiStrings = {
     certificates: 'Certificates',
     explore: 'Explore',
     playground: 'Dev Playground',
+    engineering: 'Engineering Playground',
     toggleMenu: 'Open or close the menu',
     language: 'Language',
     switchLanguage: 'Mudar para português',
@@ -579,7 +586,12 @@ const en: UiStrings = {
     playground: {
       title: 'Dev Playground · Joshua Maia Rodrigues',
       description:
-        'Eight interactive games built with Angular, TypeScript, Canvas and Three.js, with technical write-ups of algorithms such as Minimax, Flood Fill, Backtracking and 3D cube permutations.',
+        'Twelve interactive games built with Angular, TypeScript, Canvas and Three.js, with technical write-ups of algorithms such as Minimax, A*, a genetic algorithm, 2D physics and an alpha-beta chess engine.',
+    },
+    engineering: {
+      title: 'Engineering Playground · Joshua Maia Rodrigues',
+      description:
+        'Interactive labs that run in the browser: step-by-step algorithms, data structures, SQLite in WebAssembly, a distributed architecture simulator, a résumé terminal and system design challenges.',
     },
   },
 };

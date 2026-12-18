@@ -1,0 +1,1 @@
+function t(r){return Number.isFinite(r)?r<1?`${(r*1e3).toFixed(1)} \xB5s`:`${r.toFixed(2)} ms`:`—`}export{t};

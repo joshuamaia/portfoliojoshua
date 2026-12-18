@@ -10,22 +10,23 @@ Currículo profissional e portfólio de **Joshua Maia Rodrigues** — Tech Lead,
 
 1. [Visão geral](#visão-geral)
 2. [Dev Playground](#dev-playground)
-3. [Arquitetura](#arquitetura)
-4. [Tecnologias](#tecnologias)
-5. [Estrutura de diretórios](#estrutura-de-diretórios)
-6. [Instalação e execução](#instalação-e-execução)
-7. [Como atualizar o currículo](#como-atualizar-o-currículo)
-8. [Geração do PDF](#geração-do-pdf)
-9. [Acessibilidade](#acessibilidade)
-10. [Temas](#temas)
-11. [Internacionalização](#internacionalização)
-12. [SEO e dados estruturados](#seo-e-dados-estruturados)
-13. [Segurança e privacidade](#segurança-e-privacidade)
-14. [Testes](#testes)
-15. [Resultados obtidos](#resultados-obtidos)
-16. [Limitações conhecidas](#limitações-conhecidas)
-17. [Informações a confirmar](#informações-a-confirmar)
-18. [Publicação](#publicação)
+3. [Engineering Playground](#engineering-playground)
+4. [Arquitetura](#arquitetura)
+5. [Tecnologias](#tecnologias)
+6. [Estrutura de diretórios](#estrutura-de-diretórios)
+7. [Instalação e execução](#instalação-e-execução)
+8. [Como atualizar o currículo](#como-atualizar-o-currículo)
+9. [Geração do PDF](#geração-do-pdf)
+10. [Acessibilidade](#acessibilidade)
+11. [Temas](#temas)
+12. [Internacionalização](#internacionalização)
+13. [SEO e dados estruturados](#seo-e-dados-estruturados)
+14. [Segurança e privacidade](#segurança-e-privacidade)
+15. [Testes](#testes)
+16. [Resultados obtidos](#resultados-obtidos)
+17. [Limitações conhecidas](#limitações-conhecidas)
+18. [Informações a confirmar](#informações-a-confirmar)
+19. [Publicação](#publicação)
 
 ---
 
@@ -41,6 +42,7 @@ Currículo profissional e portfólio de **Joshua Maia Rodrigues** — Tech Lead,
 | **Certificações** (`/certificados`) | Certificações profissionais e cursos certificados, com espaço para links de validação |
 | **Explorar** (`/explore`) | Architecture Explorer, Engineering Challenges, mapa de competências, linha do tempo interativa e currículo direcionado |
 | **Dev Playground** (`/playground`) | Doze jogos que rodam no navegador para demonstrar algoritmos, estruturas de dados e tecnologias web, com IA comportamental e evolutiva, física 2D com geração procedural e um motor de xadrez implementados do zero ([detalhes](#dev-playground)) |
+| **Engineering Playground** (`/engineering-playground`) | Seis laboratórios no navegador: algoritmos, arquitetura (simulação educacional), SQL com SQLite em WebAssembly, estruturas de dados, terminal do currículo e desafios de system design ([detalhes](#engineering-playground)) |
 | **Acessibilidade** (`/acessibilidade`) | Declaração de acessibilidade |
 | **Currículo em PDF** | Versão visual e versão ATS, em português e inglês, geradas a partir dos mesmos dados do site |
 
@@ -205,6 +207,85 @@ Todas as variantes escolheram o mesmo lance com o mesmo valor (Nc3 na inicial, B
 
 ---
 
+## Engineering Playground
+
+*Laboratórios interativos de engenharia de software que rodam inteiramente no navegador.*
+
+Seção em `/engineering-playground` (item **Engineering Playground** do menu) com seis laboratórios carregados sob demanda. Não há backend, BFF, banco de dados externo, API externa, autenticação nem serviço em nuvem: o site continua 100% estático no GitHub Pages. Cada laboratório tem instruções, conceitos técnicos, um quadro **"Real × simulado"**, trechos reais do código-fonte (extraídos por `scripts/generate-snippets.mjs`), textos em português e inglês, temas claro, escuro e de alto contraste, teclado e leitores de tela, e voltas para o hub e para o currículo.
+
+![Hub do Engineering Playground com os seis laboratórios](readme/engineering/home.png)
+
+| Laboratório | Rota | O que faz |
+|---|---|---|
+| **Algorithm Lab** | `/engineering-playground/algorithms` | Bubble, Selection, Insertion, Merge, Quick e Heap Sort; busca linear e binária; BFS, DFS, Dijkstra e A* numa grade com obstáculos, pesos e labirinto gerado. Executar, pausar, continuar, passo a passo, velocidade, tamanho e dados aleatórios. Mostra complexidade, comparações, trocas/escritas, nós visitados, pseudocódigo e o **tempo do algoritmo medido separado do tempo de animação** |
+| **Architecture Lab** | `/engineering-playground/architecture` | Simulação educacional de eventos discretos com 8 cenários: monólito, microsserviços com BFF e API Gateway, load balancer, Circuit Breaker, arquitetura orientada a eventos, cache aside, retry com backoff exponencial e escalabilidade horizontal. Tráfego animado, parâmetros ajustáveis, falhas provocadas, métricas, gráficos e log de eventos |
+| **SQL Playground** | `/engineering-playground/sql` | SQLite real (sql.js/WebAssembly) num Web Worker, com uma base fictícia de e-commerce (7 tabelas com PK/FK), explorador de esquema, editor com destaque de sintaxe, 24 exemplos, 16 desafios validados pelo resultado, histórico e cancelamento de consultas longas |
+| **Data Structure Lab** | `/engineering-playground/data-structures` | Vetor, pilha, fila, fila circular, listas simples e dupla, BST, min-heap, max-heap, tabela hash e grafo. Inserir, remover, buscar, atualizar, percorrer (pré, em, pós-ordem e por nível; BFS/DFS no grafo), limpar e gerar aleatório, com ponteiros, índices, raiz, folhas, colisões e reorganização do heap |
+| **Dev Terminal** | `/engineering-playground/terminal` | O currículo como linha de comando: `help`, `about`, `experience`, `skills`, `projects`, `resume` e outros, com histórico por setas, autocompletar com Tab, sugestões para comandos digitados errado, efeito de digitação e atalhos para celular. Os dados vêm de `src/app/data` |
+| **System Design Challenge** | `/engineering-playground/challenges` | 60 questões originais (20 básicas, 20 intermediárias e 20 avançadas) em 15 categorias, cada uma com explicação e o motivo de cada alternativa errada. Modos Rápido, Por categoria, Arquitetura e Especialista (com tempo), pontuação, sequências, conquistas e estatísticas locais |
+
+### Algorithm Lab e Data Structure Lab
+
+As animações **reproduzem a execução real**: o algoritmo roda uma vez, registra cada comparação, troca ou visita como um quadro, e o reprodutor (`shared/step-player.ts`) só percorre os quadros. O tempo do algoritmo é a média de várias execuções reais sem animação nem registro de quadros. BFS e DFS são as mesmas funções (`algorithm-lab/graph-core.ts`) no Algorithm Lab, no grafo do Data Structure Lab e na rota do tráfego animado do Architecture Lab.
+
+![Data Structure Lab: max-heap desenhado como árvore e como vetor](readme/engineering/data-structures.png)
+
+### SQL Playground
+
+- **Motor:** [sql.js](https://github.com/sql-js/sql.js) 1.17 (SQLite compilado para WebAssembly, licença MIT). O `.wasm` (688 KB; 337 KB com gzip) é copiado para `assets/sqljs/` no build e servido pelo próprio site. **Não há CDN**, e ele só é baixado quando o laboratório abre.
+- **Web Worker:** todas as consultas rodam fora da thread da interface. Uma consulta síncrona não pode ser interrompida por mensagem, então **cancelar** (botão ou prazo de 5 s) encerra o worker com `terminate()` e cria outro; o banco volta ao estado inicial, e a interface avisa.
+- **Banco fictício:** `customers`, `orders`, `order_items`, `products`, `categories` (com hierarquia), `inventory` e `payments`, com chaves estrangeiras ativas e restrições `CHECK`. Os dados são gerados por uma semente fixa, com lacunas intencionais (clientes sem pedidos, produtos nunca vendidos, pagamentos recusados) e e-mails no domínio reservado `example.com`.
+- **Desafios:** a verificação cria duas cópias intactas do banco, executa a consulta do usuário e a solução, e compara quantidade de colunas, linhas e valores (tolerância de 2 casas decimais). Nomes de colunas não importam, e a ordem só conta quando o enunciado pede `ORDER BY`. Cada desafio tem dica, resultado esperado e solução comentada.
+- **Limites:** até 500 linhas exibidas por resultado (a contagem continua até 100.000), scripts de até 20.000 caracteres. O dialeto é informado na tela: **SQLite**.
+
+![SQL Playground com explorador de tabelas, editor e resultado](readme/engineering/sql.png)
+
+### Architecture Lab
+
+O modelo é uma **simulação de eventos discretos** (`sim.engine.ts`): um heap de eventos ordenado pelo tempo simulado, com chegadas de Poisson, tempos de serviço log-normais (cauda longa), estações com N instâncias × C atendimentos e fila própria, balanceamento (round-robin, least connections, aleatório), timeout do cliente, rejeição por fila cheia, retry com backoff exponencial e jitter, Circuit Breaker com janela deslizante e estado meio-aberto, cache LRU com TTL e chaves Zipf, mensageria assíncrona e autoescala com aquecimento e drenagem. Vazão, percentis (p50/p95/p99), taxa de falha, acerto de cache, backlog e tentativas por segundo são **calculados a partir das conclusões registradas** na janela dos últimos 5 s simulados. Cada ponto animado é uma requisição da simulação.
+
+A página exibe o aviso **"Simulação educacional"**: não existem servidores, rede ou banco de dados reais, e os números ilustram tendências, não medições de produtos. A simulação é determinística (semente fixa) e os testes verificam os efeitos esperados de cada padrão (por exemplo, least connections reduz o p95 com um nó degradado, o Circuit Breaker troca timeouts por fallback rápido e os microsserviços isolam a falha do pagamento).
+
+![Architecture Lab: cenário de microsserviços com métricas e gráficos](readme/engineering/architecture.png)
+
+### Real × simulado
+
+| Laboratório | Real | Simulado |
+|---|---|---|
+| Algorithm Lab | Os algoritmos, as contagens e o tempo de execução medido no navegador | Nada; a animação só reproduz os passos registrados |
+| Data Structure Lab | As estruturas e operações em TypeScript | Nada; os limites de tamanho existem só para caber na tela |
+| SQL Playground | O motor SQLite, o planejador, as chaves estrangeiras e as funções de janela | Os dados (fictícios) |
+| Architecture Lab | O modelo de filas e os algoritmos de resiliência | Todo o sistema distribuído (servidores, rede, bancos) |
+| Dev Terminal | Os dados do currículo e os links | O terminal: não há shell nem execução de comandos do sistema; a entrada passa por uma tabela fixa de comandos, sem `eval` |
+| System Design Challenge | Questões, pontuação e estatísticas | Nada |
+
+### Persistência local
+
+Preferências e progresso ficam no `localStorage` com o prefixo `engPlayground:v1` (aba escolhida, histórico do terminal, estatísticas e conquistas dos desafios, editor, histórico e desafios resolvidos do SQL, cenário e velocidade da arquitetura). Os valores são validados ao ler, e o site continua funcionando se o armazenamento estiver bloqueado ou cheio, com aviso quando não for possível salvar. O hub tem o botão **"Apagar dados salvos"** e alguns laboratórios têm limpeza própria. Nada é enviado a servidores. O banco do SQL Playground vive só na memória, e recarregar a página o restaura.
+
+### Organização do código
+
+```
+src/app/engineering-playground/
+├── engineering.routes.ts     # Rotas lazy (hub + 6 laboratórios)
+├── labs.catalog.ts           # Nome, descrição, conceitos e complexidade de cada laboratório (cards)
+├── engineering-strings.ts    # Textos comuns (pt/en)
+├── pages/                    # Hub (cards e limpeza de dados)
+├── shared/                   # LabPage (layout, guia, real × simulado, código), StepPlayer, controles,
+│                             # LabStorageService (localStorage validado), ícones e trechos de código
+└── labs/
+    ├── algorithm-lab/        # sorting, search, graph-core (BFS/DFS), grid (Dijkstra/A*, labirinto)
+    ├── data-structures/      # linear, linked-list, bst, heap, hash-table, graph-ds + views SVG
+    ├── sql-playground/       # sql.seed, sql.engine, sql.worker, sql.client, exercícios, editor
+    ├── architecture-lab/     # sim.engine, sim.parts (breaker, LRU, Zipf), scenarios, diagrama, gráficos
+    ├── dev-terminal/         # terminal.engine (tokenizador, histórico, autocompletar, despacho)
+    └── system-design/        # 60 questões, quiz.engine, quiz.stats (conquistas)
+```
+
+Componentes standalone com Signals e `OnPush`, tipagem estrita sem `any`, nenhuma manipulação direta do DOM (somente leitura de medidas no gráfico e no desenho da grade) e limpeza de timers e `requestAnimationFrame` ao sair da página. A pré-renderização gera o HTML de cada rota; o worker do SQL e o laço da simulação só começam no navegador.
+
+---
+
 ## Arquitetura
 
 ```
@@ -237,10 +318,11 @@ Todas as variantes escolheram o mesmo lance com o mesmo valor (Nc3 na inicial, B
 | Fontes | Inter, JetBrains Mono e Atkinson Hyperlegible, hospedadas no próprio site |
 | PDF | jsPDF (geração), ng2-pdf-viewer/pdf.js (visualização, carregado sob demanda) |
 | Dev Playground | Canvas 2D, SVG, Web Worker, Web Audio, Three.js (WebGL, carregado só na rota do cubo) |
+| Engineering Playground | SVG, Web Worker, sql.js (SQLite em WebAssembly, carregado só na rota do SQL), simulação de eventos discretos em TypeScript |
 | Testes | Jasmine + Karma (unitários), Playwright + axe-core (e2e e acessibilidade), Lighthouse |
 | Build e publicação | @angular/build (esbuild), scripts Node (geração estática e pré-renderização), GitHub Pages |
 
-Dependências adicionadas: `@playwright/test` e `@axe-core/playwright` (somente desenvolvimento, para os testes de acessibilidade). Para o Dev Playground: `three` (produção, carregada só na rota do cubo) e `@types/three` (desenvolvimento).
+Dependências adicionadas: `@playwright/test` e `@axe-core/playwright` (somente desenvolvimento, para os testes de acessibilidade). Para o Dev Playground: `three` (produção, carregada só na rota do cubo) e `@types/three` (desenvolvimento). Para o Engineering Playground: `sql.js` (produção, MIT), porque o SQL Playground precisa executar SQL de verdade no navegador, e o SQLite oficial compilado para WebAssembly é a forma de fazer isso sem servidor. Ele fica num chunk *lazy* (worker de 21 KB com gzip + `.wasm` de 337 KB com gzip), baixado só na rota do SQL. A tipagem usada está declarada em `src/sql-js.d.ts`, sem dependência de `@types`. Nenhuma versão existente (Angular ou outras) foi alterada.
 
 ---
 
@@ -259,6 +341,7 @@ src/
 │   ├── acessibilidade/       # Declaração de acessibilidade
 │   ├── explore/              # Architecture Explorer, Challenges, mapa, timeline, currículo direcionado
 │   ├── playground/           # Dev Playground: core/, shared/, home/ e games/<jogo>/
+│   ├── engineering-playground/  # Engineering Playground: hub, shared/ e labs/<laboratório>/
 │   ├── home/ trabalho/ escolaridades/ certificados/   # Páginas do currículo
 │   ├── menu/ topo/ rodape/ shared/                     # Navegação, cabeçalho, rodapé, componentes comuns
 │   └── testing/              # Utilitários dos testes unitários
@@ -386,6 +469,7 @@ Para criar um novo token, defina-o em `:root` e nos blocos de tema e de alto con
 - Datas e durações são formatadas por idioma, e PDFs são gerados nos dois idiomas.
 - O nível de inglês informado no currículo não foi alterado.
 - **Exceção:** os conteúdos técnicos *Architecture Explorer* e *Engineering Challenges* estão apenas em inglês, marcados com `lang="en"` e com aviso em português.
+- **Engineering Playground:** todo texto visível (cards, guias, instruções, 60 questões, exemplos e desafios de SQL, cenários e eventos da simulação, comandos do terminal) existe em português e inglês, em dicionários `Record<Lang, …>` tipados por laboratório. Trocar o idioma não reinicia a simulação, a consulta ou o quiz. Ficam no original os termos técnicos consagrados (round-robin, cache aside, Circuit Breaker) e as palavras-chave de SQL.
 
 ---
 
@@ -402,7 +486,7 @@ Para criar um novo token, defina-o em `:root` e nos blocos de tema e de alto con
 ## Segurança e privacidade
 
 - **Content Security Policy** (meta) em todas as páginas, com hash dos scripts inline, `object-src 'none'` e `base-uri 'self'`. Só são liberados os domínios do VLibras.
-- Fontes e worker do pdf.js servidos pelo próprio site (sem Google Fonts e sem jsDelivr), sem analytics nem rastreamento.
+- Fontes, worker do pdf.js e WebAssembly do SQLite servidos pelo próprio site (sem Google Fonts, jsDelivr ou outra CDN), sem analytics nem rastreamento. A CSP já permitia `'wasm-unsafe-eval'` e `worker-src 'self'`, então não foi afrouxada.
 - Links externos com `rel="noopener noreferrer"`.
 - Nenhum dado pessoal sensível (CPF, RG, endereço, telefone ou e-mail) é publicado. O contato é feito pelo LinkedIn.
 - HTTPS pelo GitHub Pages com `upgrade-insecure-requests`. Cabeçalhos HTTP (HSTS, `frame-ancestors`) não podem ser configurados no GitHub Pages.
@@ -422,25 +506,27 @@ npm run lighthouse   # Lighthouse mobile e desktop
 - **Dev Playground (unitários, aleatoriedade com semente)**: regras de cada jogo (vitória, empate, Minimax que nunca perde, Fisher-Yates, colisões, fusões, rotação SRS e 7-bag, primeiro clique seguro e abertura em BFS, solução única e classificação do Sudoku), persistência versionada e, no cubo, 4 giros de 90° restauram, movimento + inverso restauram, embaralhamentos são solucionáveis e estados impossíveis são detectados.
 - **IA do Dev Playground (unitários)**: na Caça no Labirinto, conectividade e simetria dos labirintos, fila e heap, BFS e A* com o mesmo custo em 450 pares de casas e A* visitando menos nós, heurística admissível, ausência de meia-volta, transições da máquina de estados, estratégias distintas, buffer de entrada, túnel, colisões, vidas, conclusão de fase, determinismo e nenhuma sentinela atravessando paredes em 4.000 ticks. No Voo Neural: operações matriciais, forward, Xavier, serialização, torneio, roleta com zeros e inválidos, cruzamento, mutação limitada, gaussiana, elitismo, diversidade, portais reproduzíveis, física, colisão, sensores, histórico idêntico com a mesma semente, retomada pelo snapshot (Web Worker) igual à execução direta, limites de geração, aprendizado real (semente 2026) e validação de cada tipo de arquivo inválido.
 - **Expedição Pixel (unitários)**: física (pulo parado e correndo, coyote time, buffer, altura variável, gelo, vento, ausência de tunelamento, plataformas móveis e de passagem única), as 12 fases validadas pelo grafo de alcançabilidade, vãos e degraus no limite do pulo, estratégias e transições dos inimigos, chefes, gerador determinístico por semente, segmentos rejeitados com motivo, chunks sempre válidos, câmera, culling, progresso e o componente (fases bloqueadas, Modo Desenvolvedor, semente inválida, execução assistida).
+- **Engineering Playground (unitários)**: algoritmos de ordenação conferidos contra `Array.sort` em entradas aleatórias, contagens de comparações e trocas, busca binária, Dijkstra e A* com o mesmo custo, labirinto sempre conexo; as 11 estruturas (invariantes de BST e heaps, colisões e redimensionamento da tabela hash, travessias, ponteiros das listas, fila circular cheia); o terminal (tokenizador, histórico, autocompletar, sugestões, comandos e dados vindos do currículo); as 60 questões (ids únicos, explicações, traduções), a pontuação, sequências e conquistas; no SQL, o banco real em WebAssembly no Karma (esquema, chaves estrangeiras, todos os exemplos e as soluções dos 16 desafios conferidas pelo comparador, truncamento de resultados), além do cliente do worker com tempo-limite, cancelamento e respostas atrasadas ignoradas; na arquitetura, cada um dos 8 cenários produz o efeito esperado (por exemplo, least connections reduz o p95, o Circuit Breaker troca timeouts por fallback, o retry aumenta o sucesso e amplifica a carga, a autoescala adiciona instâncias), além de determinismo, percentis, cache LRU e Circuit Breaker isolados. Os componentes também são testados, com o armazenamento local validado.
 - **Xadrez (unitários)**: perft de 1 a 4 meios-lances na posição inicial e nas posições de referência, Zobrist incremental igual ao recálculo em partidas aleatórias, transposições, roque, en passant, promoção, cravadas, todos os empates (inclusive reivindicação com lance anunciado e posição morta que não pode ser declarada enquanto houver mate possível), FEN inválido por tipo de erro, SAN com desambiguação, PGN com variantes e entradas inválidas, avaliação simétrica, TT (substituição e estatísticas), mate em 1 e em 2, captura de dama solta em todos os níveis exceto o aleatório, minimax e alfa-beta com o mesmo valor, aprofundamento iterativo (inclusive no minimax), orçamento de tempo, lance de reserva, regra dos 50 lances e repetição dentro da busca, árvore de decisão, comparador, análise de lances, relógio, cancelamento e Web Worker real, além do componente (lances legais, mate com estatística e partida arquivada, promoção, reivindicação, retomada, importação de PGN com confirmação, editor de posição, Modo Desenvolvedor e médias por lado no computador × computador).
 - **E2E (Playwright + axe-core)** sobre o build servido como no GitHub Pages:
-  - **Varredura axe** (WCAG 2.0/2.1/2.2 A e AA) em 26 páginas (incluindo o Dev Playground e os 12 jogos) × 4 combinações (pt-BR claro, en escuro, alto contraste claro e escuro) × desktop e celular.
+  - **Varredura axe** (WCAG 2.0/2.1/2.2 A e AA) em 33 páginas (incluindo o Dev Playground, os 12 jogos, o Engineering Playground e os 6 laboratórios) × 4 combinações (pt-BR claro, en escuro, alto contraste claro e escuro) × desktop e celular.
   - **Teclado**: atalho para o conteúdo, foco visível, diálogo modal com Escape e retorno do foco, abas com setas e menu móvel.
   - **Funcionais**: navegação, idioma e tema persistentes, preferências restauradas, PDFs, visualizador carregado sob demanda, links externos, páginas sem JavaScript, sitemap, robots e llms.txt.
   - **Responsividade**: 320 px em todas as páginas, texto em 200%, espaçamentos da WCAG 1.4.12, orientação horizontal e áreas de toque.
   - **Dev Playground**: cards e rotas diretas dos 12 jogos, indicador de Modo Desenvolvedor, "Por trás do código", jogada e reinício, troca de idioma e de tema sem reiniciar a partida, preferência salva, Sudoku pelo teclado, cubo (movimento + inverso, solução após embaralhar e recorde exibido no card), Caça no Labirinto (pausa, Modo Desenvolvedor, passo a passo, BFS/A*, camadas, idioma sem reiniciar) e Voo Neural (modo clássico, gerações com gráficos, exportação, importação válida e inválida, demonstração e modo acelerado em Web Worker), Expedição Pixel (fase 1-1 pelo teclado, pausa, Modo Desenvolvedor, passo a passo e semente do modo infinito) e Xadrez (lance por clique e por arraste, resposta do motor, comparador no Modo Desenvolvedor, PGN inválido rejeitado e PGN com variantes importado).
+  - **Engineering Playground**: hub com os 6 cards e navegação de ida e volta (hub e currículo), terminal com autocompletar e histórico, resposta a uma questão de system design, ordenação real conferida pelas alturas finais das barras, busca na BST, consulta SQL executada no SQLite em WebAssembly com validação de um desafio e simulação de arquitetura gerando requisições com o aviso de simulação visível.
 
 ---
 
 ## Resultados obtidos
 
-Testes de 15/12/2026, após a expansão do Dev Playground para doze jogos (Expedição Pixel e Xadrez). Lighthouse e Core Web Vitals medidos em 07/12/2026, antes do Dev Playground, sobre o build de produção servido localmente com gzip (não foram medidos de novo).
+Testes de 17/12/2026, após a inclusão do Engineering Playground. Lighthouse e Core Web Vitals medidos em 07/12/2026, antes do Dev Playground, sobre o build de produção servido localmente com gzip (não foram medidos de novo).
 
 | Verificação | Resultado |
 |---|---|
-| Testes unitários | **474 aprovados** (321 do Dev Playground, dos quais 79 da Expedição Pixel e 63 do Xadrez) |
-| Testes e2e e de acessibilidade | **330 aprovados** |
-| axe-core | **0 violações** graves ou críticas em 208 varreduras (26 páginas × 4 combinações × desktop e celular) |
+| Testes unitários | **610 aprovados** (eram 474 antes do Engineering Playground) |
+| Testes e2e e de acessibilidade | **414 aprovados** |
+| axe-core | **0 violações** graves ou críticas em 264 varreduras (33 páginas × 4 combinações × desktop e celular) |
 | Perft do Xadrez (`npm run perft`) | **todas as contagens conferem** até a profundidade 5 nas seis posições de referência |
 | Lighthouse desktop | Desempenho **99–100**, Acessibilidade **100**, Boas práticas **100**, SEO **100** |
 | Lighthouse mobile (simulação de 4G lento) | Desempenho **89–91**, Acessibilidade **100**, Boas práticas **100**, SEO **100** |
@@ -449,6 +535,8 @@ Testes de 15/12/2026, após a expansão do Dev Playground para doze jogos (Exped
 **Antes × depois (Lighthouse mobile, página inicial):** CSS inicial de 253 KB para 54 KB, JavaScript inicial de 705 KB para 328 KB e CLS de 0,29 para 0. Também saíram as requisições ao Google Fonts e ao jsDelivr.
 
 **Impacto do Dev Playground no carregamento inicial:** +4 KB de JavaScript com gzip (item de menu, rota e textos); os jogos ficam em chunks próprios (11–12 KB com gzip cada, no máximo) e o Three.js só é baixado na rota do cubo. Os dois jogos com IA não alteram o JavaScript inicial: nenhum dos seus textos ou códigos entra nos chunks iniciais (verificado no build). Seus chunks *lazy* têm 23,9 KB (Caça no Labirinto) e 30,5 KB (Voo Neural) com gzip, mais 3,6 KB do Web Worker de treino, baixado só ao ativar o modo acelerado. Expedição Pixel e Xadrez somam +0,6 KB (estimativa com compressão; +2,3 KB sem compressão) ao carregamento inicial, referentes aos cards, ícones e rotas, medidos comparando o build anterior com o atual. Seus chunks *lazy* têm 54,7 KB (Expedição Pixel) e 65,8 KB (Xadrez), mais 9,1 KB do Web Worker do motor de xadrez; boa parte de cada chunk são os textos bilíngues e os trechos de código de "Por trás do código".
+
+**Impacto do Engineering Playground:** +0,7 KB com gzip no carregamento inicial (+1,4 KB sem compressão: item de menu, rota e ícone), medido comparando os builds antes e depois. Cada laboratório é um chunk *lazy*, com gzip: System Design 44,5 KB (as 60 questões bilíngues), Architecture 29,6 KB, Data Structures 27,0 KB, SQL 25,7 KB + worker de 21,4 KB + WebAssembly do SQLite de 337 KB (688 KB sem compressão), Algorithm 18,2 KB e Terminal cerca de 16 KB. O WebAssembly só é baixado ao abrir o SQL Playground.
 
 Pontuações automáticas **não comprovam** conformidade com a WCAG: ver limitações e avaliação manual.
 
@@ -463,6 +551,7 @@ Pontuações automáticas **não comprovam** conformidade com a WCAG: ver limita
 - **VLibras:** é um serviço externo; disponibilidade, acessibilidade e privacidade dependem dele. A CSP libera `vlibras.gov.br` e o caminho `cdn.jsdelivr.net/gh/spbgovbr-vlibras/`, para onde o serviço redireciona.
 - **Segurança:** a CSP via `<meta>` exige `style-src 'unsafe-inline'` (estilos de componentes do Angular). `frame-ancestors` e HSTS dependem de cabeçalhos HTTP, indisponíveis no GitHub Pages.
 - **Dev Playground:** o cubo precisa de WebGL para a visão 3D (sem ele, há aviso, botões e planificação 2D). A demonstração do cubo apenas reproduz o inverso dos movimentos feitos; não há resolvedor para posições arbitrárias. No Sudoku, o nível difícil exige pares ocultos, X-Wing ou técnicas além delas, conforme informado na tela. Recordes ficam só no navegador do visitante. Na Caça no Labirinto, os labirintos são fixos (três layouts escritos à mão), e o tempo das buscas depende do dispositivo. No Voo Neural, a rede só enxerga o próximo portal, a aptidão é medida em um único percurso por geração e não há checkpoint do treino completo: só a melhor rede é salva, e o treino recomeça ao recarregar a página. Na Expedição Pixel, o validador prova que existe uma rota com as entradas simuladas, mas não que todo trecho seja confortável de jogar, e os inimigos não entram no grafo; a memória do heap só aparece em navegadores que expõem `performance.memory`. No Xadrez, a força do motor é modesta (sem livro de aberturas, tabelas de finais, extensões de busca ou poda nula) e os nomes dos níveis não correspondem a ratings Elo; a posição morta é detectada só por material insuficiente (bloqueios de peões não são reconhecidos); cancelar uma busca encerra e recria o Web Worker, o que descarta a tabela de transposição; desfazer um lance não devolve o tempo gasto no relógio; o PGN importado é só a primeira partida do arquivo, sem as tags de relógio (`%clk`). Os jogos com IA, a Expedição Pixel e o Xadrez não foram testados em aparelhos físicos, só em emulação de celular no Playwright.
+- **Engineering Playground:** a simulação de arquitetura é um modelo didático (filas, tempos log-normais, semente fixa). Ela não mede sistemas reais, e seus números mostram tendências, não capacidade de produtos. Ela roda na thread principal (decisão de projeto: o laço avança a simulação e atualiza a tela no mesmo quadro, e não foi movido para um Web Worker). O banco do SQL Playground fica só em memória: alterações somem ao recarregar, cancelar ou estourar o tempo-limite (o worker é recriado). O dialeto é o SQLite, sem procedures armazenadas nem tipos específicos de outros bancos. O editor de SQL tem destaque de sintaxe, mas não tem autocompletar. Com `prefers-reduced-motion`, as animações passo a passo vão direto ao resultado e o tráfego animado da arquitetura não é desenhado (métricas e gráficos continuam). Não foram feitos testes em aparelhos físicos, só emulação no Playwright.
 - **Antes da inicialização:** o HTML pré-renderizado é exibido antes do JavaScript, mas os botões só respondem depois que o Angular inicia (poucas centenas de milissegundos em conexões comuns).
 
 ---

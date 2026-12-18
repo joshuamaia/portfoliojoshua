@@ -24,6 +24,7 @@ export class MenuComponent {
     { key: 'certificates', icon: ['fas', 'certificate'], routerLink: '/certificados' },
     { key: 'explore', icon: ['fas', 'compass'], routerLink: '/explore', exact: false },
     { key: 'playground', icon: ['fas', 'gamepad'], routerLink: '/playground', exact: false },
+    { key: 'engineering', icon: ['fas', 'flask'], routerLink: '/engineering-playground', exact: false },
   ];
 
   toggleTheme(): void {

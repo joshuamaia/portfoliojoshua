@@ -284,17 +284,26 @@ function drawTile(ctx: CanvasRenderingContext2D, world: GameWorld, tile: Tile, c
     case Tile.JumpBlock:
     case Tile.SpeedBlock:
     case Tile.StarBlock: {
-      ctx.fillStyle = '#e8b931';
+      // Caixote de suprimentos: moldura escura, tábuas claras e um emblema com o conteúdo
+      ctx.fillStyle = '#5a3a1e';
       ctx.fillRect(x, y, TILE, TILE);
-      ctx.strokeStyle = '#9a6f0c';
-      ctx.lineWidth = 1;
-      ctx.strokeRect(x + 0.5, y + 0.5, TILE - 1, TILE - 1);
+      ctx.fillStyle = '#c8955a';
+      ctx.fillRect(x + 2, y + 2, TILE - 4, TILE - 4);
+      ctx.fillStyle = '#9c6b3a';
+      ctx.fillRect(x + 2, y + 6, TILE - 4, 1);
+      ctx.fillRect(x + 2, y + 10, TILE - 4, 1);
+      ctx.fillStyle = '#8a8f99';
+      for (const [dx, dy] of [[1, 1], [TILE - 3, 1], [1, TILE - 3], [TILE - 3, TILE - 3]]) ctx.fillRect(x + dx, y + dy, 2, 2);
       const power =
         tile === Tile.ShieldBlock ? 'shield' : tile === Tile.JumpBlock ? 'superJump' : tile === Tile.SpeedBlock ? 'speed' : tile === Tile.StarBlock ? 'invincibility' : null;
-      ctx.fillStyle = power ? POWER_COLORS[power] : '#7a5208';
-      ctx.font = '800 11px system-ui, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(power ? '+' : '?', x + TILE / 2, y + 12);
+      ctx.fillStyle = '#3b2410';
+      ctx.beginPath();
+      ctx.arc(x + TILE / 2, y + TILE / 2, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = power ? POWER_COLORS[power] : '#ffd23f';
+      ctx.beginPath();
+      ctx.arc(x + TILE / 2, y + TILE / 2, 3.5, 0, Math.PI * 2);
+      ctx.fill();
       break;
     }
     case Tile.UsedBlock:

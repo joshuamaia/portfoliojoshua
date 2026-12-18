@@ -49,6 +49,11 @@ const routes: Routes = [
     data: { seo: 'playground' },
     loadChildren: () => import('./playground/playground.routes').then((m) => m.PLAYGROUND_ROUTES),
   },
+  {
+    path: 'engineering-playground',
+    data: { seo: 'engineering' },
+    loadChildren: () => import('./engineering-playground/engineering.routes').then((m) => m.ENGINEERING_ROUTES),
+  },
   { path: '**', redirectTo: '' },
 ];
 

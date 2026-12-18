@@ -1,0 +1,172 @@
+@let tx = t();
+@let ph = phase();
+<app-lab-page lab="sql" [guide]="guide" [code]="code" [snippets]="snippets">
+  <div class="lab-layout">
+    <section class="lab-panel sq-main" aria-labelledby="sql-editor-label">
+      <div class="sq-head">
+        <label id="sql-editor-label" class="lab-h" for="sql-input">{{ tx.editor }}</label>
+        <p class="sq-dialect">{{ tx.dialect }}</p>
+      </div>
+      <app-sql-editor inputId="sql-input" describedBy="sql-hint" [maxLength]="maxLength" [(value)]="editor" (run)="run()"></app-sql-editor>
+      <p id="sql-hint" class="lab-note">{{ tx.editorHint }}</p>
+
+      <div class="lab-row">
+        @if (ph === 'running') {
+          <button type="button" class="btn-x btn-primary-x" (click)="cancel()">{{ tx.cancel }}</button>
+        } @else {
+          <button type="button" class="btn-x btn-primary-x" [disabled]="!ready()" (click)="run()">{{ tx.run }}</button>
+        }
+        <button type="button" class="btn-x btn-ghost-x" [disabled]="busy()" (click)="open('')">{{ tx.clearEditor }}</button>
+        <button type="button" class="btn-x btn-ghost-x" [disabled]="busy()" (click)="resetDb()">{{ tx.resetDb }}</button>
+      </div>
+
+      <div class="sq-status" role="status">
+        @switch (ph) {
+          @case ('loading') {
+            <p class="lab-note"><span class="sq-spinner" aria-hidden="true"></span>{{ tx.loading }}</p>
+          }
+          @case ('running') {
+            <p class="lab-note"><span class="sq-spinner" aria-hidden="true"></span>{{ tx.running }}</p>
+          }
+          @case ('unsupported') {
+            <p class="lab-error">{{ tx.unsupported }}</p>
+          }
+        }
+        @if (notice(); as n) {
+          <p [class.lab-error]="n.kind === 'error'" [class.lab-ok]="n.kind === 'ok'" [class.lab-note]="n.kind === 'info'">{{ n.text(tx) }}</p>
+        }
+      </div>
+      @if (ph === 'failed') {
+        <button type="button" class="btn-x btn-ghost-x sq-retry" (click)="init()">{{ tx.retry }}</button>
+      }
+
+      <h2 class="lab-h">{{ tx.results }}</h2>
+      @if (sqlError(); as err) {
+        <p class="lab-error sq-sqlerr" role="alert"><strong>{{ tx.sqlError }}:</strong> {{ err }}</p>
+      }
+      @if (outcome(); as o) {
+        <p class="sq-summary">
+          {{ tx.statements(o.statements) }} · {{ tx.changes(o.changes) }} · {{ tx.time(ms(o.ms)) }}
+        </p>
+        @for (s of o.sets; track $index; let i = $index) {
+          <app-sql-result [set]="s" [title]="tx.resultTitle(i + 1, o.sets.length)"></app-sql-result>
+        } @empty {
+          <p class="lab-note">{{ tx.noResultSet }}</p>
+        }
+      }
+    </section>
+
+    <aside class="lab-panel sq-side">
+      <div class="lab-tabs" role="tablist" [attr.aria-label]="tx.editor" (keydown)="onTabKey($event)">
+        @for (tb of tabs; track tb) {
+          <button
+            type="button"
+            role="tab"
+            class="btn-x btn-ghost-x"
+            [id]="'sql-tab-' + tb"
+            [class.lab-on]="tab() === tb"
+            [attr.aria-selected]="tab() === tb"
+            aria-controls="sql-panel"
+            [attr.tabindex]="tab() === tb ? 0 : -1"
+            (click)="select(tb)"
+          >
+            {{ tx.tabs[tb] }}
+          </button>
+        }
+      </div>
+
+      <div id="sql-panel" role="tabpanel" class="sq-panel" [attr.aria-labelledby]="'sql-tab-' + tab()">
+        @switch (tab()) {
+          @case ('tables') {
+            <app-sql-schema [tables]="schema()" (query)="open($event)"></app-sql-schema>
+          }
+          @case ('examples') {
+            @for (lv of levels; track lv) {
+              <h3 class="lab-h">{{ tx.levels[lv] }}</h3>
+              <ul class="sq-cards">
+                @for (ex of examplesOf(lv); track ex.id) {
+                  <li>
+                    <strong>{{ i18n.t(ex.title) }}</strong>
+                    <span>{{ i18n.t(ex.description) }}</span>
+                    <button type="button" class="btn-x btn-ghost-x" (click)="open(ex.sql)">{{ tx.load }}<span class="visually-hidden">: {{ i18n.t(ex.title) }}</span></button>
+                  </li>
+                }
+              </ul>
+            }
+          }
+          @case ('challenges') {
+            @let c = challenge();
+            <p class="lab-note">{{ tx.solvedCount(solved().length, challenges.length) }}</p>
+            <label class="lab-field">
+              {{ tx.tabs.challenges }}
+              <select (change)="selectChallenge($any($event.target).value)">
+                @for (lv of levels; track lv) {
+                  <optgroup [label]="tx.levels[lv]">
+                    @for (ch of challengesOf(lv); track ch.id) {
+                      <option [value]="ch.id" [selected]="ch.id === c.id">{{ isSolved(ch.id) ? '✓ ' : '' }}{{ i18n.t(ch.title) }}</option>
+                    }
+                  </optgroup>
+                }
+              </select>
+            </label>
+            <article class="sq-challenge">
+              <h3 class="lab-h">
+                {{ i18n.t(c.title) }} <span class="badge-x">{{ tx.levels[c.level] }}</span>
+                @if (isSolved(c.id)) {
+                  <span class="badge-x sq-done">✓ {{ tx.solved }}</span>
+                }
+              </h3>
+              <p>{{ i18n.t(c.statement) }}</p>
+              <p class="lab-note">{{ c.ordered ? tx.orderMatters : tx.orderFree }} {{ tx.challengeHelp }}</p>
+              <button type="button" class="btn-x btn-primary-x" [disabled]="!ready()" (click)="check()">{{ tx.check }}</button>
+              <div role="status">
+                @if (verdict(); as v) {
+                  <p [class.lab-ok]="v.ok" [class.lab-error]="!v.ok">{{ tx.verdict(v) }}</p>
+                }
+                @if (checkError(); as err) {
+                  <p class="lab-error"><strong>{{ tx.sqlError }}:</strong> {{ err }}</p>
+                }
+              </div>
+              <details class="sq-det">
+                <summary>{{ tx.hint }}</summary>
+                <p>{{ i18n.t(c.hint) }}</p>
+              </details>
+              <details class="sq-det" (toggle)="$any($event.target).open && !expected() && showExpected()">
+                <summary>{{ tx.expected }}</summary>
+                @if (expected(); as e) {
+                  <app-sql-result [set]="e" [title]="tx.expected"></app-sql-result>
+                }
+              </details>
+              <details class="sq-det">
+                <summary>{{ tx.solution }}</summary>
+                <pre class="sq-solution" tabindex="0"><code>@for (tk of solutionTokens(); track $index) {<span [class]="'tk-' + tk.kind">{{ tk.text }}</span>}</code></pre>
+              </details>
+            </article>
+          }
+          @case ('history') {
+            @for (h of history(); track h.at) {
+              <div class="sq-hist">
+                <p>
+                  <span [class]="h.ok ? 'sq-ok' : 'sq-bad'">{{ h.ok ? tx.historyOk : tx.historyFail }}</span> · {{ time(h.at) }}
+                </p>
+                <code>{{ h.sql }}</code>
+                <button type="button" class="btn-x btn-ghost-x" (click)="open(h.sql)">{{ tx.historyRestore }}</button>
+              </div>
+            } @empty {
+              <p class="lab-note">{{ tx.historyEmpty }}</p>
+            }
+            @if (history().length) {
+              <button type="button" class="btn-x btn-ghost-x" (click)="clearHistory()">{{ tx.clearHistory }}</button>
+            }
+          }
+        }
+      </div>
+
+      <p class="lab-note">{{ tx.dataNote }}</p>
+      @if (storageFailed()) {
+        <p class="lab-error">{{ tx.storageFailed }}</p>
+      }
+      <button type="button" class="btn-x btn-ghost-x" (click)="clearData()">{{ tx.clearData }}</button>
+    </aside>
+  </div>
+</app-lab-page>

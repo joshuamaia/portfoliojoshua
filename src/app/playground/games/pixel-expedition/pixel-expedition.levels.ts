@@ -4,7 +4,7 @@ import { LevelDef } from './pixel-expedition.level-format';
  * As 12 fases da campanha, escritas à mão (4 mundos × 3 fases).
  * Cada fase é a junção horizontal de seções de texto; legenda dos caracteres:
  *
- *   .  vazio        #  chão         %  pedra        B  tijolo     ?  bloco de moeda
+ *   .  vazio        #  chão         %  pedra        B  tijolo     ?  caixote de moeda
  *   1  escudo       2  super pulo   3  velocidade   4  invencibilidade
  *   =  passagem única (sólida só por cima)          o  moeda      ^  espinhos
  *   L  lava         I  gelo         F  jato de fogo T  plataforma que desmorona

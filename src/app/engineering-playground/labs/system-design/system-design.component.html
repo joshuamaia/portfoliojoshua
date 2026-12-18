@@ -1,0 +1,279 @@
+@let t = this.t();
+<app-lab-page lab="challenges" [guide]="guide" [code]="code" [snippets]="snippets">
+  @switch (screen()) {
+    @case ('menu') {
+      <div class="lab-layout">
+        <section class="lab-panel" aria-labelledby="sd-modes">
+          <h2 id="sd-modes" class="lab-h">{{ t.modesTitle }}</h2>
+          <div class="sd-modes" role="radiogroup" [attr.aria-labelledby]="'sd-modes'">
+            @for (m of modes; track m) {
+              <label class="sd-mode" [class.lab-on]="mode() === m">
+                <input type="radio" name="sd-mode" class="visually-hidden" [value]="m" [checked]="mode() === m" (change)="mode.set(m)" />
+                <strong>{{ t.modes[m].name }}</strong>
+                <span>{{ t.modes[m].desc }}</span>
+              </label>
+            }
+          </div>
+
+          @if (mode() === 'category') {
+            <fieldset class="sd-cats">
+              <legend>{{ t.categoriesLabel }}</legend>
+              <div class="lab-row">
+                <button type="button" class="btn-x btn-ghost-x" (click)="selectAll(true)">{{ t.selectAll }}</button>
+                <button type="button" class="btn-x btn-ghost-x" (click)="selectAll(false)">{{ t.selectNone }}</button>
+                <span class="lab-note" aria-live="polite">{{ t.available(available()) }}</span>
+              </div>
+              <div class="sd-catlist">
+                @for (c of categories; track c) {
+                  <label><input type="checkbox" [checked]="selected().has(c)" (change)="toggleCategory(c)" /> {{ t.categories[c] }}</label>
+                }
+              </div>
+            </fieldset>
+          }
+
+          <div class="lab-row">
+            <button type="button" class="btn-x btn-primary-x" [disabled]="mode() === 'category' && available() === 0" (click)="start()">{{ t.start }}</button>
+            @if (mode() === 'category' && available() === 0) {
+              <span class="lab-error">{{ t.pickCategory }}</span>
+            }
+          </div>
+          <p class="lab-note">{{ t.keyboardHint }}</p>
+        </section>
+
+        <aside class="lab-panel" aria-labelledby="sd-stats">
+          @let s = stats();
+          <h2 id="sd-stats" class="lab-h">{{ t.statsTitle }}</h2>
+          <dl class="lab-stats">
+            <div><dt>{{ t.games }}</dt><dd>{{ s.games }}</dd></div>
+            <div><dt>{{ t.answered }}</dt><dd>{{ s.answered }}</dd></div>
+            <div><dt>{{ t.accuracy }}</dt><dd>{{ accuracy() }}%</dd></div>
+            <div><dt>{{ t.bestStreak }}</dt><dd>{{ s.bestStreak }}</dd></div>
+          </dl>
+
+          <h3 class="sd-h3">{{ t.records }}</h3>
+          <dl class="lab-stats">
+            @for (m of modes; track m) {
+              <div><dt>{{ t.modes[m].name }}</dt><dd>{{ s.records[m] ?? t.noRecord }}</dd></div>
+            }
+          </dl>
+
+          <details class="sd-more">
+            <summary>{{ t.perCategory }}</summary>
+            <ul class="sd-list">
+              @for (c of categories; track c) {
+                @let p = categoryPercent(c);
+                <li>
+                  <span>{{ t.categories[c] }}</span>
+                  <span>{{ p === null ? t.notPlayed : p + '%' }}</span>
+                </li>
+              }
+            </ul>
+          </details>
+
+          <details class="sd-more">
+            <summary>{{ t.achievementsTitle }} ({{ achievementIds.length }})</summary>
+            <ul class="sd-ach">
+              @for (a of achievementIds; track a) {
+                @let date = s.achievements[a];
+                <li [class.sd-got]="date">
+                  <strong>{{ t.achievements[a].name }}</strong>
+                  <span>{{ t.achievements[a].desc }}</span>
+                  <small>{{ date ? t.unlockedOn(formatDate(date)) : t.locked }}</small>
+                </li>
+              }
+            </ul>
+          </details>
+
+          <details class="sd-more">
+            <summary>{{ t.historyTitle }}</summary>
+            @if (s.history.length) {
+              <ul class="sd-list">
+                @for (h of s.history; track $index) {
+                  <li>
+                    <span>{{ formatDate(h.date) }} · {{ t.modes[h.mode].name }}</span>
+                    <span>{{ t.historyRow(h.correct, h.total, h.score) }} · {{ t.duration(h.durationMs) }}</span>
+                  </li>
+                }
+              </ul>
+            } @else {
+              <p class="lab-note">{{ t.noHistory }}</p>
+            }
+          </details>
+
+          @if (s.games > 0) {
+            @if (confirmingReset()) {
+              <p class="lab-note" role="alert">{{ t.resetConfirm }}</p>
+              <div class="lab-row">
+                <button type="button" class="btn-x btn-primary-x" (click)="resetStats()">{{ t.confirmReset }}</button>
+                <button type="button" class="btn-x btn-ghost-x" (click)="confirmingReset.set(false)">{{ t.cancel }}</button>
+              </div>
+            } @else {
+              <button type="button" class="btn-x btn-ghost-x" (click)="confirmingReset.set(true)">{{ t.resetStats }}</button>
+            }
+          }
+        </aside>
+      </div>
+    }
+
+    @case ('quiz') {
+      @if (current(); as cur) {
+        @let c = cur.c;
+        @let last = lastAnswer();
+        <section class="lab-panel sd-quiz" aria-labelledby="sd-q">
+          <div class="sd-top">
+            <span>{{ t.questionOf(index() + 1, questions().length) }}</span>
+            <span class="badge-x">{{ t.categories[c.category] }}</span>
+            <span class="badge-x">{{ t.difficulties[c.difficulty] }} · {{ t.points(basePoints[c.difficulty]) }}</span>
+          </div>
+          <progress class="sd-progress" [max]="questions().length" [value]="index() + (revealed() ? 1 : 0)" [attr.aria-label]="t.progress"></progress>
+          <dl class="sd-score">
+            <div><dt>{{ t.score }}</dt><dd>{{ score() }}</dd></div>
+            <div><dt>{{ t.streak }}</dt><dd>{{ streak() }}</dd></div>
+            @if (mode() === 'expert') {
+              <div [class.sd-hurry]="remaining() <= 10">
+                <dt>{{ t.timeLeft }}</dt>
+                <dd><span aria-hidden="true">{{ t.seconds(remaining()) }}</span><progress class="sd-timer" [max]="expertSeconds" [value]="remaining()" [attr.aria-label]="t.timeLeft + ': ' + t.seconds(remaining())"></progress></dd>
+              </div>
+            }
+          </dl>
+
+          <h2 id="sd-q" #qHeading tabindex="-1" class="sd-title">{{ tr(c.title) }}</h2>
+          <p class="sd-context"><strong>{{ t.contextLabel }}:</strong> {{ tr(c.context) }}</p>
+          <fieldset class="sd-options" [disabled]="revealed()">
+            <legend>{{ tr(c.question) }}</legend>
+            @for (orig of cur.q.order; track orig; let i = $index) {
+              <label class="sd-opt" [class.sd-right]="revealed() && orig === c.answer" [class.sd-wrong]="revealed() && last?.chosen === orig && orig !== c.answer" [class.sd-sel]="choice() === i">
+                <input type="radio" name="sd-answer" [checked]="choice() === i" (change)="choice.set(i)" />
+                <span class="sd-key" aria-hidden="true">{{ i + 1 }}</span>
+                <span>{{ tr(c.options[orig].text) }}</span>
+              </label>
+            }
+          </fieldset>
+
+          <div role="status" class="sd-feedback">
+            @if (last) {
+              <p [class]="last.correct ? 'lab-ok' : 'lab-error'">
+                <strong>{{ last.correct ? t.correct(last.points) : last.chosen === null ? t.timeout : t.wrong }}</strong>
+              </p>
+            }
+          </div>
+          @if (last) {
+            <div class="sd-explain">
+              <p><strong>{{ t.explanation }}:</strong> {{ tr(c.explanation) }}</p>
+              <p><strong>{{ t.whyWrong }}</strong></p>
+              <ul>
+                @for (orig of cur.q.order; track orig) {
+                  @if (c.options[orig].why; as why) {
+                    <li><em>{{ tr(c.options[orig].text) }}</em> — {{ tr(why) }}</li>
+                  }
+                }
+              </ul>
+            </div>
+          }
+
+          <div class="lab-row">
+            @if (!revealed()) {
+              <button type="button" class="btn-x btn-primary-x" [disabled]="choice() === null" (click)="confirm()">{{ t.confirm }}</button>
+            } @else {
+              <button #nextBtn type="button" class="btn-x btn-primary-x" (click)="next()">{{ isLast() ? t.finish : t.next }}</button>
+            }
+            <button type="button" class="btn-x btn-ghost-x" (click)="quit()">{{ t.quit }}</button>
+          </div>
+        </section>
+      }
+    }
+
+    @case ('result') {
+      @if (result(); as r) {
+        <section class="lab-panel sd-result" aria-labelledby="sd-r">
+          <h2 id="sd-r" #rHeading tabindex="-1" class="lab-h">{{ t.resultTitle }} · {{ t.modes[r.mode].name }}</h2>
+          <p class="sd-rating"><strong>{{ t.ratings[r.rating].title }}</strong> — {{ t.ratings[r.rating].text }}</p>
+          <dl class="lab-stats">
+            <div><dt>{{ t.score }}</dt><dd>{{ r.score }} / {{ r.maxScore }}</dd></div>
+            <div><dt>{{ t.percent }}</dt><dd>{{ r.correct }}/{{ r.total }} ({{ r.percent }}%)</dd></div>
+            <div><dt>{{ t.time }}</dt><dd>{{ t.duration(r.durationMs) }}</dd></div>
+            <div><dt>{{ t.bestStreak }}</dt><dd>{{ r.bestStreak }}</dd></div>
+          </dl>
+          @if (newRecord()) {
+            <p class="lab-ok">{{ t.newRecord }}</p>
+          }
+          @if (saveFailed()) {
+            <p class="lab-error">{{ t.storageFailed }}</p>
+          }
+          @if (unlocked().length) {
+            <h3 class="sd-h3">{{ t.unlocked }}</h3>
+            <ul class="chips">
+              @for (a of unlocked(); track a) {
+                <li class="chip">{{ t.achievements[a].name }}</li>
+              }
+            </ul>
+          }
+
+          <h3 class="sd-h3">{{ t.byCategory }}</h3>
+          <div class="lab-scroll">
+            <table class="lab-table">
+              <thead>
+                <tr>
+                  <th scope="col">{{ t.categoriesLabel }}</th>
+                  <th scope="col">{{ t.percent }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (c of categories; track c) {
+                  @if (r.byCategory[c]; as s) {
+                    <tr>
+                      <th scope="row">{{ t.categories[c] }}</th>
+                      <td>{{ s.correct }}/{{ s.answered }}</td>
+                    </tr>
+                  }
+                }
+              </tbody>
+            </table>
+          </div>
+
+          <h3 class="sd-h3">{{ t.studyTitle }}</h3>
+          @if (r.study.length) {
+            <p>{{ t.studyText }}</p>
+            <ul class="chips">
+              @for (c of r.study; track c) {
+                <li class="chip">{{ t.categories[c] }}</li>
+              }
+            </ul>
+          } @else {
+            <p>{{ t.noStudy }}</p>
+          }
+
+          <h3 class="sd-h3">{{ t.review }}</h3>
+          <ol class="sd-review">
+            @for (a of r.answers; track a.id) {
+              @let c = challengeById(a.id);
+              <li>
+                <details>
+                  <summary>
+                    <span [class]="a.correct ? 'sd-yes' : 'sd-no'" aria-hidden="true">{{ a.correct ? '✓' : '✗' }}</span>
+                    <span class="visually-hidden">{{ a.correct ? t.right : t.missed }}:</span>
+                    {{ tr(c.title) }} · {{ t.categories[c.category] }}
+                  </summary>
+                  <p>{{ tr(c.question) }}</p>
+                  <p><strong>{{ t.yourAnswer }}:</strong> {{ a.chosen === null ? t.noAnswer : tr(c.options[a.chosen].text) }}</p>
+                  @if (!a.correct) {
+                    <p><strong>{{ t.correctAnswer }}:</strong> {{ tr(c.options[c.answer].text) }}</p>
+                    @if (a.chosen !== null && c.options[a.chosen].why; as why) {
+                      <p>{{ tr(why) }}</p>
+                    }
+                  }
+                  <p><strong>{{ t.explanation }}:</strong> {{ tr(c.explanation) }}</p>
+                </details>
+              </li>
+            }
+          </ol>
+
+          <div class="lab-row">
+            <button type="button" class="btn-x btn-primary-x" (click)="start()">{{ t.playAgain }}</button>
+            <button type="button" class="btn-x btn-ghost-x" (click)="backToMenu()">{{ t.backToMenu }}</button>
+          </div>
+        </section>
+      }
+    }
+  }
+</app-lab-page>

@@ -1,0 +1,55 @@
+@let ep = this.ep();
+@let lab = info();
+<div class="container-x page lab-page">
+  <nav class="lab-back" [attr.aria-label]="ep.eyebrow">
+    <a routerLink="/engineering-playground"><fa-icon [icon]="faArrowLeft"></fa-icon> {{ ep.backToHub }}</a>
+    <a routerLink="/"><fa-icon [icon]="faHouse"></fa-icon> {{ ep.backToCv }}</a>
+  </nav>
+
+  <header class="lab-head">
+    <span class="eyebrow">{{ ep.eyebrow }} · {{ ep.complexityLabel }}: {{ ep.complexity[lab.complexity] }}</span>
+    <h1 class="page-title">{{ i18n.t(lab.name) }}</h1>
+    <p class="page-subtitle">{{ i18n.t(lab.description) }}</p>
+    @if (lab.simulated) {
+      <p class="lab-sim">{{ ep.simulatedBadge }}</p>
+    }
+  </header>
+
+  @if (!storageAvailable) {
+    <p class="lab-alert" role="note">{{ ep.storageUnavailable }}</p>
+  }
+
+  <ng-content></ng-content>
+
+  <div class="lab-guide">
+    <details class="lab-details" open>
+      <summary>{{ ep.howToUse }}</summary>
+      <ol class="lab-steps">
+        @for (step of guide().steps; track $index) {
+          <li>{{ i18n.t(step) }}</li>
+        }
+      </ol>
+    </details>
+    <details class="lab-details">
+      <summary>{{ ep.conceptsTitle }}</summary>
+      <dl class="lab-concepts">
+        @for (c of guide().concepts; track $index) {
+          <div>
+            <dt>{{ i18n.t(c.title) }}</dt>
+            <dd>{{ i18n.t(c.text) }}</dd>
+          </div>
+        }
+      </dl>
+    </details>
+    <details class="lab-details">
+      <summary>{{ ep.realVsSimulated }}</summary>
+      <p class="lab-steps">{{ i18n.t(guide().realVsSimulated) }}</p>
+    </details>
+    @if (code().length) {
+      <details class="lab-details">
+        <summary>{{ ep.codeTitle }}</summary>
+        <app-lab-code [refs]="code()" [snippets]="snippets()"></app-lab-code>
+      </details>
+    }
+  </div>
+</div>

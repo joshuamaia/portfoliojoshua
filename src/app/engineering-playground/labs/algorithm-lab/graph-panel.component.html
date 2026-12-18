@@ -1,0 +1,82 @@
+@let t = this.t();
+@let r = result();
+<div class="lab-layout">
+  <section class="lab-panel">
+    <div class="lab-row">
+      <label class="lab-field">
+        {{ t.algorithm }}
+        <select (change)="setAlgorithm($any($event.target).value)">
+          @for (a of algorithms; track a) {
+            <option [value]="a" [selected]="a === algorithm()">{{ i18n.t(info[a].name) }}</option>
+          }
+        </select>
+      </label>
+      <label class="lab-field">
+        {{ t.gridSize }}
+        <select (change)="resize($any($event.target).value)">
+          @for (s of sizes; track s) {
+            <option [value]="s" [selected]="s === size()">{{ t.sizes[s] }}</option>
+          }
+        </select>
+      </label>
+      <button type="button" class="btn-x btn-ghost-x" (click)="maze()">{{ t.maze }}</button>
+      <button type="button" class="btn-x btn-ghost-x" (click)="weights()">{{ t.randomWeights }}</button>
+      <button type="button" class="btn-x btn-ghost-x" (click)="clear()">{{ t.clearWalls }}</button>
+    </div>
+    <div class="lab-row" role="radiogroup" [attr.aria-label]="t.tool">
+      @for (tl of tools; track tl) {
+        <button type="button" role="radio" class="btn-x btn-ghost-x" [class.lab-on]="tool() === tl" [attr.aria-checked]="tool() === tl" (click)="tool.set(tl)">
+          <i [class]="'gp-swatch gp-' + tl" aria-hidden="true"></i>{{ t.tools[tl] }}
+        </button>
+      }
+    </div>
+
+    <app-step-controls [player]="player" (reset)="prepare()"></app-step-controls>
+
+    <div
+      class="gp-grid lab-focus"
+      role="application"
+      tabindex="0"
+      [attr.aria-label]="t.gridLabel"
+      [attr.aria-describedby]="'gp-cursor'"
+      [style.grid-template-columns]="columns()"
+      (pointerdown)="onPointerDown($event)"
+      (pointermove)="onPointerMove($event)"
+      (pointerup)="onPointerUp()"
+      (pointercancel)="onPointerUp()"
+      (keydown)="onKeydown($event)"
+      (focus)="describeCursor()"
+    >
+      @for (c of cells(); track $index) {
+        <span [class]="c" [attr.data-i]="$index" aria-hidden="true"></span>
+      }
+    </div>
+    <p id="gp-cursor" class="visually-hidden" aria-live="polite">{{ cursorText() }}</p>
+    <ul class="gp-legend" [attr.aria-label]="t.legend">
+      <li><i class="gp-swatch gp-start"></i>{{ t.cellKinds.start }}</li>
+      <li><i class="gp-swatch gp-end"></i>{{ t.cellKinds.end }}</li>
+      <li><i class="gp-swatch gp-wall"></i>{{ t.legendWall }}</li>
+      <li><i class="gp-swatch gp-weight"></i>{{ t.legendWeight }}</li>
+      <li><i class="gp-swatch gp-visited"></i>{{ t.legendVisited }}</li>
+      <li><i class="gp-swatch gp-path"></i>{{ t.legendPath }}</li>
+    </ul>
+    <p class="lab-note">{{ t.gridHelp }} {{ t.weightNote(heavy) }}</p>
+    <p class="lab-note" role="status">{{ status() }}</p>
+  </section>
+
+  <aside class="lab-panel">
+    <dl class="lab-stats">
+      <div><dt>{{ t.visited }}</dt><dd>{{ visitedShown() }} / {{ r?.visited?.length ?? 0 }}</dd></div>
+      <div><dt>{{ t.pathLength }}</dt><dd>{{ r && r.path.length ? r.path.length - 1 : '—' }}</dd></div>
+      <div><dt>{{ t.pathCost }}</dt><dd>{{ r?.cost ?? '—' }}</dd></div>
+      <div><dt>{{ t.algoTime }}</dt><dd>{{ timing() ? formatMs(timing()!.ms) : '—' }}</dd></div>
+    </dl>
+    @if (r && !r.path.length) {
+      <p class="lab-error">{{ t.noPath }}</p>
+    }
+    @if (timing(); as tm) {
+      <p class="lab-note">{{ t.runsNote(tm.runs) }}</p>
+    }
+    <app-algo-info [algorithm]="algorithm()"></app-algo-info>
+  </aside>
+</div>

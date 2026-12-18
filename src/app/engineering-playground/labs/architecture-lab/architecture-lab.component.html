@@ -1,0 +1,277 @@
+@let tx = t();
+@let sc = scenario();
+@let s = settings();
+@let m = metrics();
+<app-lab-page lab="architecture" [guide]="guide" [code]="code" [snippets]="snippets">
+  <p class="al-banner" role="note"><strong>⚠</strong> {{ tx.banner }}</p>
+
+  <section class="lab-panel al-intro" aria-labelledby="al-scenario-title">
+    <label class="lab-field">
+      {{ tx.scenario }}
+      <select (change)="selectScenario($any($event.target).value)">
+        @for (x of scenarios; track x.id; let i = $index) {
+          <option [value]="x.id" [selected]="x.id === sc.id">{{ i + 1 }}. {{ i18n.t(x.name) }}</option>
+        }
+      </select>
+    </label>
+    <h2 id="al-scenario-title" class="lab-h">{{ i18n.t(sc.name) }}</h2>
+    <p class="al-text">{{ i18n.t(sc.summary) }}</p>
+    <h3 class="lab-h">{{ tx.lessonsTitle }}</h3>
+    <ul class="al-lessons">
+      @for (l of sc.lessons; track $index) {
+        <li>{{ i18n.t(l) }}</li>
+      }
+    </ul>
+  </section>
+
+  <div class="lab-layout">
+    <section class="lab-panel" [attr.aria-label]="tx.diagram">
+      <div class="lab-row">
+        <button type="button" class="btn-x btn-primary-x" (click)="toggle()">{{ running() ? tx.pause : started() ? tx.resume : tx.play }}</button>
+        <button type="button" class="btn-x btn-ghost-x" (click)="reset()">{{ tx.reset }}</button>
+        <label class="lab-field al-inline">
+          {{ tx.speed }}
+          <select (change)="setSpeed($any($event.target).value)">
+            @for (v of speeds; track v) {
+              <option [value]="v" [selected]="v === speed()">{{ tx.speedValue(v) }}</option>
+            }
+          </select>
+        </label>
+        <span class="al-clock">{{ tx.clock(clock()) }}{{ running() ? '' : ' · ' + tx.paused }}</span>
+      </div>
+      @if (reducedMotion) {
+        <p class="lab-note">{{ tx.reducedMotion }}</p>
+      }
+
+      <app-arch-diagram
+        [nodes]="nodes()"
+        [edges]="edges()"
+        [dots]="dots()"
+        [breaker]="breakerBadge()"
+        [label]="tx.diagramLabel(i18n.t(sc.name), sc.nodes.length)"
+      ></app-arch-diagram>
+
+      <ul class="al-legend" [attr.aria-label]="tx.legendTitle">
+        <li><i class="al-sw al-request"></i>{{ tx.legend.request }}</li>
+        @if (sc.asyncPlans) {
+          <li><i class="al-sw al-async"></i>{{ tx.legend.async }}</li>
+        }
+        <li><i class="al-sw al-ok"></i>{{ tx.legend.ok }}</li>
+        @if (sc.breaker) {
+          <li><i class="al-sw al-fallback"></i>{{ tx.legend.fallback }}</li>
+        }
+        <li><i class="al-sw al-error"></i>{{ tx.legend.error }}</li>
+      </ul>
+      @if (multiInstance()) {
+        <p class="lab-note">{{ tx.instanceLegend }}</p>
+      }
+
+      <details class="al-det">
+        <summary>{{ tx.tableTitle }}</summary>
+        <div class="lab-scroll" tabindex="0" role="region" [attr.aria-label]="tx.tableTitle">
+          <table class="lab-table">
+            <thead>
+              <tr>
+                <th scope="col">{{ tx.colComponent }}</th>
+                <th scope="col">{{ tx.colInstances }}</th>
+                <th scope="col">{{ tx.colUtil }}</th>
+                <th scope="col">{{ tx.colBusy }}</th>
+                <th scope="col">{{ tx.colQueue }}</th>
+                <th scope="col">{{ tx.colServed }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (n of nodes(); track n.id) {
+                @if (n.view; as v) {
+                  <tr>
+                    <th scope="row">{{ n.label }}</th>
+                    <td>{{ instancesCell(v) }}</td>
+                    <td>{{ pct(v.utilization) }}</td>
+                    <td>{{ v.busy }}</td>
+                    <td>{{ v.queue }}</td>
+                    <td>{{ v.served }}</td>
+                  </tr>
+                }
+              }
+            </tbody>
+          </table>
+        </div>
+      </details>
+
+      <h2 class="lab-h">{{ tx.dashboard }}</h2>
+      @if (m) {
+        <dl class="al-tiles">
+          <div><dt>{{ tx.throughput }}</dt><dd>{{ tx.perSecond(fmt(m.throughput)) }}</dd></div>
+          <div><dt>{{ tx.successRate }}</dt><dd>{{ successRate(m) }}</dd></div>
+          <div><dt>{{ tx.p50 }}</dt><dd>{{ ms(m.p50) }}</dd></div>
+          <div><dt>{{ tx.p95 }}</dt><dd>{{ ms(m.p95) }}</dd></div>
+          <div><dt>{{ tx.p99 }}</dt><dd>{{ ms(m.p99) }}</dd></div>
+          <div><dt>{{ tx.inflight }}</dt><dd>{{ fmt(m.inflight, 0) }}</dd></div>
+          @if (sc.retry) {
+            <div><dt>{{ tx.attempts }}</dt><dd>{{ fmt(m.attemptsPerSecond) }}</dd></div>
+            <div><dt>{{ tx.retries }}</dt><dd>{{ fmt(m.retries, 0) }}</dd></div>
+          }
+          @if (m.cacheHitRatio !== null) {
+            <div><dt>{{ tx.cacheHit }}</dt><dd>{{ pct(m.cacheHitRatio) }}</dd></div>
+          }
+          @if (m.breaker) {
+            <div><dt>{{ tx.breaker }}</dt><dd [class]="'al-cb-' + m.breaker">{{ tx.breakerStates[m.breaker] }}</dd></div>
+          }
+          @if (sc.asyncPlans) {
+            <div><dt>{{ tx.backlog }}</dt><dd>{{ fmt(m.backlog, 0) }}</dd></div>
+            <div><dt>{{ tx.asyncDone }}</dt><dd>{{ fmt(m.asyncDone, 0) }}</dd></div>
+            <div><dt>{{ tx.asyncP95 }}</dt><dd>{{ ms(m.asyncP95) }}</dd></div>
+          }
+          <div><dt>{{ tx.totalStarted }}</dt><dd>{{ fmt(m.started, 0) }}</dd></div>
+        </dl>
+
+        <h3 class="lab-h">{{ tx.outcomesTitle }}</h3>
+        <ul class="al-outcomes">
+          @for (o of outcomes; track o) {
+            <li [class]="'al-o-' + o"><span>{{ tx.outcomes[o] }}</span> <strong>{{ m.window[o] }}</strong></li>
+          }
+        </ul>
+
+        @if (typeRows().length) {
+          <h3 class="lab-h">{{ tx.byTypeTitle }}</h3>
+          <div class="lab-scroll" tabindex="0" role="region" [attr.aria-label]="tx.byTypeTitle">
+            <table class="lab-table">
+              <thead>
+                <tr>
+                  <th scope="col">{{ tx.colType }}</th>
+                  <th scope="col">{{ tx.colOk }}</th>
+                  <th scope="col">{{ tx.colFallback }}</th>
+                  <th scope="col">{{ tx.colFailed }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (r of typeRows(); track r.label) {
+                  <tr>
+                    <th scope="row">{{ r.label }}</th>
+                    <td>{{ r.ok }}</td>
+                    <td>{{ r.fallback }}</td>
+                    <td>{{ r.failed }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      }
+
+      <h3 class="lab-h">{{ tx.charts }}</h3>
+      @if (series().length >= 2) {
+        <div class="al-charts">
+          <app-arch-chart [title]="tx.chartThroughput" [times]="chartTimes()" [values]="throughputSeries()" [format]="fmtRate" [timeLabel]="timeLabel" [summaryLabel]="labelThroughput"></app-arch-chart>
+          <app-arch-chart [title]="tx.chartP95" [times]="chartTimes()" [values]="p95Series()" [format]="fmtMs" [timeLabel]="timeLabel" [summaryLabel]="labelP95"></app-arch-chart>
+          <app-arch-chart [title]="tx.chartErrors" [times]="chartTimes()" [values]="errorSeries()" [format]="fmtPct" [timeLabel]="timeLabel" [summaryLabel]="labelErrors"></app-arch-chart>
+        </div>
+        <details class="al-det">
+          <summary>{{ tx.chartData }}</summary>
+          <div class="lab-scroll al-data" tabindex="0" role="region" [attr.aria-label]="tx.chartData">
+            <table class="lab-table">
+              <thead>
+                <tr>
+                  <th scope="col">{{ tx.colTime }}</th>
+                  <th scope="col">{{ tx.chartThroughput }}</th>
+                  <th scope="col">{{ tx.chartP95 }}</th>
+                  <th scope="col">{{ tx.chartErrors }}</th>
+                  <th scope="col">{{ tx.colInstancesShort }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (p of series(); track p.t) {
+                  <tr>
+                    <td>{{ fmt(p.t / 1000, 0) }}</td>
+                    <td>{{ fmt(p.throughput) }}</td>
+                    <td>{{ fmt(p.p95, 0) }}</td>
+                    <td>{{ fmt(p.errorRate * 100) }}</td>
+                    <td>{{ p.instances }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </details>
+      } @else {
+        <p class="lab-note">{{ tx.noData }}</p>
+      }
+
+      <h3 class="lab-h">{{ tx.log }}</h3>
+      <div class="al-log" role="log" aria-live="polite" tabindex="0" [attr.aria-label]="tx.log">
+        @if (events().length) {
+          <ol>
+            @for (e of events(); track $index) {
+              <li>{{ tx.event(e, eventName) }}</li>
+            }
+          </ol>
+        } @else {
+          <p class="lab-note">{{ tx.logEmpty }}</p>
+        }
+      </div>
+    </section>
+
+    <aside class="lab-panel al-side">
+      <h2 class="lab-h">{{ tx.settings }}</h2>
+      <p class="lab-note">{{ tx.focusOf(focusName()) }}</p>
+      <label class="lab-field">
+        <span>{{ tx.rps }}: <output>{{ s.rps }}</output></span>
+        <input type="range" min="1" max="300" step="1" [value]="s.rps" (input)="set('rps', $event)" (change)="set('rps', $event, 1, true)" />
+      </label>
+      <label class="lab-field">
+        <span>{{ tx.latency }}: <output>{{ s.latency }}</output></span>
+        <input type="range" min="1" max="1000" step="1" [value]="s.latency" (input)="set('latency', $event)" (change)="set('latency', $event, 1, true)" />
+      </label>
+      <label class="lab-field">
+        <span>{{ tx.failure }}: <output>{{ fmt(s.failure * 100, 0) }}</output></span>
+        <input type="range" min="0" max="100" step="1" [value]="s.failure * 100" (input)="set('failure', $event, 100)" (change)="set('failure', $event, 100, true)" />
+      </label>
+      <label class="lab-field">
+        <span>{{ tx.instances }}: <output>{{ s.instances }}</output></span>
+        <input type="range" min="1" max="8" step="1" [value]="s.instances" (input)="set('instances', $event)" (change)="set('instances', $event, 1, true)" />
+      </label>
+      <label class="lab-field">
+        <span>{{ tx.capacity }}: <output>{{ s.capacity }}</output></span>
+        <input type="range" min="1" max="50" step="1" [value]="s.capacity" (input)="set('capacity', $event)" (change)="set('capacity', $event, 1, true)" />
+      </label>
+      <label class="lab-field">
+        <span>{{ tx.queueSize }}: <output>{{ s.queueSize }}</output></span>
+        <input type="range" min="0" [max]="s.queueSize > 500 ? 5000 : 500" step="1" [value]="s.queueSize" (input)="set('queueSize', $event)" (change)="set('queueSize', $event, 1, true)" />
+      </label>
+      <label class="lab-field">
+        <span>{{ tx.timeout }}: <output>{{ s.timeout }}</output></span>
+        <input type="range" min="200" max="10000" step="100" [value]="s.timeout" (input)="set('timeout', $event)" (change)="set('timeout', $event, 1, true)" />
+      </label>
+      <label class="lab-field">
+        {{ tx.lb }}
+        <select (change)="setLb($any($event.target).value)">
+          @for (lb of strategies; track lb) {
+            <option [value]="lb" [selected]="lb === s.lb">{{ tx.lbNames[lb] }}</option>
+          }
+        </select>
+      </label>
+
+      @if (sc.breaker || sc.retry || sc.autoscale) {
+        <fieldset class="al-fs">
+          <legend>{{ tx.features }}</legend>
+          @if (sc.breaker) {
+            <label><input type="checkbox" [checked]="features().breaker" (change)="setFeature('breaker', $any($event.target).checked)" /> {{ tx.breakerOn }}</label>
+          }
+          @if (sc.retry) {
+            <label><input type="checkbox" [checked]="features().retry" (change)="setFeature('retry', $any($event.target).checked)" /> {{ tx.retryOn }}</label>
+            <label><input type="checkbox" [checked]="features().jitter" (change)="setFeature('jitter', $any($event.target).checked)" /> {{ tx.jitterOn }}</label>
+          }
+          @if (sc.autoscale) {
+            <label><input type="checkbox" [checked]="features().autoscale" (change)="setFeature('autoscale', $any($event.target).checked)" /> {{ tx.autoscaleOn }}</label>
+          }
+        </fieldset>
+      }
+
+      <fieldset class="al-fs">
+        <legend>{{ tx.actions }}</legend>
+        <button type="button" class="btn-x btn-ghost-x" [disabled]="!canKill()" (click)="kill()">{{ tx.kill }}</button>
+        <button type="button" class="btn-x btn-ghost-x" [disabled]="!canRecover()" (click)="recover()">{{ tx.recover }}</button>
+      </fieldset>
+    </aside>
+  </div>
+</app-lab-page>

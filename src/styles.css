@@ -647,14 +647,20 @@ img {
   }
 }
 
-/* Menu em linha: só rótulos (em pt-BR eles são longos); os ícones aparecem no menu móvel */
+/* Menu em linha: só rótulos (em pt-BR eles são longos); os ícones aparecem no menu móvel.
+   Com 8 itens, o cabeçalho usa a largura da janela (e não os 1120 px do conteúdo)
+   para o menu em linha caber a partir de 1241 px (medido em pt-BR e en). */
 @media (min-width: 1241px) {
+  .header-inner {
+    max-width: none;
+  }
+
   .nav-link-x fa-icon {
     display: none;
   }
 
   .nav-link-x {
-    padding-inline: 9px;
+    padding-inline: 7px;
   }
 }
 
