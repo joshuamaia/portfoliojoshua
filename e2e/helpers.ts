@@ -18,6 +18,8 @@ export const ROUTES = [
   ...['tic-tac-toe', 'memory', 'snake', 'number-merge', 'block-drop', 'minesweeper', 'sudoku', 'cube', 'maze-chase', 'neural-flight', 'pixel-expedition', 'chess'].map((id) => `/playground/${id}/`),
   '/engineering-playground/',
   ...['algorithms', 'architecture', 'sql', 'data-structures', 'terminal', 'challenges', 'concurrency', 'design-patterns', 'debugging', 'workflow', 'security', 'performance'].map((id) => `/engineering-playground/${id}/`),
+  '/ai-playground/',
+  ...['tokenization', 'embeddings', 'rag', 'sampling', 'agent', 'context-window'].map((id) => `/ai-playground/${id}/`),
 ];
 
 export interface Prefs {

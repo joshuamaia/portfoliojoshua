@@ -1,0 +1,126 @@
+@let t = this.t();
+@let r = run();
+@let names = stateNames();
+<app-ai-lab-page lab="agent" [education]="education" [code]="code" [snippets]="snippets">
+  <p class="ai-sim-note ag-note"><strong>{{ t.noLlm }}:</strong> {{ t.noLlmText }}</p>
+  <div class="lab-layout">
+    <section class="lab-panel" [attr.aria-label]="t.goal">
+      <div class="lab-row" role="group" [attr.aria-label]="t.scenarios">
+        @for (s of scenarios; track s.id) {
+          <button type="button" class="btn-x btn-ghost-x" [class.lab-on]="goal() === i18n.t(s.goal)" [attr.aria-pressed]="goal() === i18n.t(s.goal)" (click)="choose(s)">{{ i18n.t(s.name) }}</button>
+        }
+      </div>
+      <label class="lab-field">
+        <span class="lab-h">{{ t.goal }}</span>
+        <input type="text" [maxLength]="limits.maxGoal" [value]="goal()" (change)="editGoal($any($event.target).value)" aria-describedby="ag-goal-hint" />
+      </label>
+      <p id="ag-goal-hint" class="lab-note">{{ t.goalHint }}</p>
+
+      <div class="lab-row ag-controls">
+        <button type="button" class="btn-x btn-primary-x" [disabled]="finished() || auto()" (click)="next()">{{ t.step }}</button>
+        <button type="button" class="btn-x btn-ghost-x" [attr.aria-pressed]="auto()" (click)="toggleAuto()">{{ auto() ? t.pause : t.auto }}</button>
+        <button type="button" class="btn-x btn-ghost-x" [disabled]="finished()" (click)="finish()">{{ t.finish }}</button>
+        <button type="button" class="btn-x btn-ghost-x" (click)="reset()">{{ t.reset }}</button>
+      </div>
+
+      <h2 class="lab-h">{{ t.flow }}</h2>
+      <ol class="ag-flow">
+        @for (s of cycle; track s; let i = $index) {
+          <li class="ag-state" [class.ag-on]="r.state === s" [class.ag-fail]="r.state === 'failed' && i === 6" [attr.aria-current]="r.state === s ? 'step' : null">
+            <span class="ag-dot">{{ i + 1 }}</span>{{ r.state === 'failed' && i === 6 ? names.failed : names[s] }}
+          </li>
+        }
+      </ol>
+      <p class="lab-note">{{ t.loop }}</p>
+
+      <div class="ag-current" aria-live="polite">
+        <p class="lab-sub">{{ t.current }}: <span class="ai-badge" [class.ag-bad]="r.state === 'failed'">{{ names[r.state] }}</span>
+          @if (r.scenario && !finished()) { · {{ t.stepOf }} {{ r.stepIndex + 1 }}/{{ r.scenario.steps.length }} · {{ t.attempt }} {{ r.attempt + 1 }} }</p>
+        @if (r.call && !finished()) {
+          <p class="lab-mono">{{ t.call }}: {{ display(r.call) }}</p>
+        }
+        @if (r.observation && !finished()) {
+          <p class="lab-mono" [class.ag-err]="!r.observation.ok">{{ t.observation }}: {{ r.observation.summary }}</p>
+        }
+      </div>
+
+      @if (r.state === 'done') {
+        <section class="ag-conclusion" [attr.aria-label]="t.conclusion">
+          <h3 class="lab-sub">{{ t.conclusion }}</h3>
+          <p>{{ r.conclusion }}</p>
+          <p class="lab-note">{{ t.conclusionNote }}</p>
+        </section>
+      } @else if (r.state === 'failed') {
+        <p class="lab-error" role="alert"><strong>{{ t.failed }}:</strong> {{ i18n.t(r.failure!) }}</p>
+      }
+
+      <h2 class="lab-h">{{ t.plan }}</h2>
+      @if (r.scenario) {
+        <ol class="ag-plan">
+          @for (s of r.scenario.steps; track s.id; let i = $index) {
+            <li [class]="'ag-' + r.statuses[i]">
+              <span class="ai-badge">{{ toolName(s.tool) }}</span> {{ i18n.t(s.purpose) }}
+              <span class="ag-status">{{ statusText()[r.statuses[i]] }}</span>
+            </li>
+          }
+        </ol>
+      } @else {
+        <p class="lab-note">{{ t.noPlan }}</p>
+      }
+    </section>
+
+    <aside class="lab-panel">
+      <h2 class="lab-h">{{ t.settings }}</h2>
+      <label class="ai-range">
+        <span>{{ t.failureRate }}: <output>{{ (failureRate() * 100).toFixed(0) }}%</output></span>
+        <input type="range" min="0" [max]="limits.maxFailureRate" step="0.05" [value]="failureRate()" (input)="failureRate.set(+$any($event.target).value)" />
+      </label>
+      <label class="ai-range">
+        <span>{{ t.retries }}: <output>{{ retries() }}</output></span>
+        <input type="range" min="0" [max]="limits.maxRetries" step="1" [value]="retries()" (input)="retries.set(+$any($event.target).value)" />
+      </label>
+      <label class="ai-range">
+        <span>{{ t.maxIterations }}: <output>{{ maxIterations() }}</output></span>
+        <input type="range" [min]="limits.minIterations" [max]="limits.maxIterations" step="1" [value]="maxIterations()" (input)="maxIterations.set(+$any($event.target).value)" />
+      </label>
+      <label class="lab-field">{{ t.unavailable }}
+        <select [value]="unavailable() ?? ''" (change)="setUnavailable($any($event.target).value)">
+          <option value="">{{ t.none }}</option>
+          @for (tool of tools; track tool.id) {
+            <option [value]="tool.id">{{ i18n.t(tool.name) }}</option>
+          }
+        </select>
+      </label>
+      <label class="lab-field">{{ t.seed }}<input type="number" min="0" max="999999" [value]="seed()" (change)="setSeed(+$any($event.target).value)" /></label>
+
+      <h2 class="lab-h">{{ t.metrics }}</h2>
+      <dl class="lab-stats">
+        <div><dt>{{ t.iterations }}</dt><dd>{{ r.iterations }}/{{ maxIterations() }}</dd></div>
+        <div><dt>{{ t.toolCalls }}</dt><dd>{{ r.metrics.toolCalls }}</dd></div>
+        <div><dt>{{ t.failures }}</dt><dd>{{ r.metrics.failures }}</dd></div>
+        <div><dt>{{ t.retriesDone }}</dt><dd>{{ r.metrics.retries }}</dd></div>
+        <div><dt>{{ t.success }}</dt><dd>{{ r.metrics.toolCalls ? (successRate() * 100).toFixed(0) + '%' : '—' }}</dd></div>
+      </dl>
+
+      <h2 class="lab-h">{{ t.tools }}</h2>
+      <dl class="lab-concepts ag-tools">
+        @for (tool of tools; track tool.id) {
+          <div><dt>{{ i18n.t(tool.name) }}</dt><dd>{{ i18n.t(tool.description) }}</dd></div>
+        }
+      </dl>
+    </aside>
+  </div>
+
+  <section class="lab-panel ag-gap" [attr.aria-label]="t.log">
+    <h2 class="lab-h">{{ t.log }} ({{ r.log.length }})</h2>
+    @if (r.log.length) {
+      <ol class="ag-log lab-focus" tabindex="0" [attr.aria-label]="t.log">
+        @for (e of r.log; track e.n) {
+          <li [class]="'ag-' + e.kind"><span class="lab-mono ag-n">#{{ e.n }}</span> <span class="ai-badge">{{ names[e.state] }}</span> {{ i18n.t(e.text) }}</li>
+        }
+      </ol>
+    } @else {
+      <p class="lab-note">{{ t.emptyLog }}</p>
+    }
+  </section>
+</app-ai-lab-page>

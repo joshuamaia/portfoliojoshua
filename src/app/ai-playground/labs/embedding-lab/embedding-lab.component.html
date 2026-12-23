@@ -1,0 +1,128 @@
+@let t = this.t();
+@let s = space();
+<app-ai-lab-page lab="embeddings" [education]="education" [code]="code" [snippets]="snippets">
+  <p class="ai-sim-note em-disclaimer"><strong>{{ t.note }}:</strong> {{ t.disclaimer }}</p>
+  <div class="lab-layout">
+    <section class="lab-panel" [attr.aria-label]="t.sentences">
+      <h2 class="lab-h">{{ t.sentences }}</h2>
+      <ol class="em-list">
+        @for (text of sentences(); track $index; let i = $index) {
+          <li>
+            <label class="lab-field">
+              <span><span class="ai-badge">F{{ i + 1 }}</span> {{ t.sentence }} {{ i + 1 }}</span>
+              <input type="text" [maxLength]="limits.chars" [value]="text" (input)="edit(i, $any($event.target).value)" />
+            </label>
+            <button type="button" class="btn-x btn-ghost-x" [disabled]="sentences().length <= limits.min" [attr.aria-label]="t.remove + ' F' + (i + 1)" (click)="remove(i)">×</button>
+            @if (!s.vectors[i].size) {
+              <p class="lab-note em-warn">{{ t.emptyVector }}</p>
+            }
+          </li>
+        }
+      </ol>
+      <div class="lab-row">
+        <button type="button" class="btn-x btn-ghost-x" [disabled]="sentences().length >= limits.max" (click)="add()">+ {{ t.add }} ({{ sentences().length }}/{{ limits.max }})</button>
+      </div>
+      <div class="lab-row" role="group" [attr.aria-label]="t.examples">
+        <span class="lab-note">{{ t.examples }}:</span>
+        @for (set of sets; track set.id) {
+          <button type="button" class="btn-x btn-ghost-x" (click)="load(set)">{{ i18n.t(set.label) }}</button>
+        }
+      </div>
+      <fieldset class="em-opts">
+        <legend class="lab-h">{{ t.options }}</legend>
+        <label><input type="checkbox" [checked]="stopwords()" (change)="stopwords.set(!stopwords())" /> {{ t.stopwords }}</label>
+        <label><input type="checkbox" [checked]="idf()" (change)="idf.set(!idf())" /> {{ t.idf }}</label>
+      </fieldset>
+      <dl class="lab-stats">
+        <div><dt>{{ t.vocabulary }}</dt><dd>{{ s.model.vocabulary.length }}</dd></div>
+        <div><dt>{{ t.dimensions }}</dt><dd>{{ s.model.vocabulary.length }}</dd></div>
+      </dl>
+    </section>
+
+    <aside class="lab-panel">
+      <h2 class="lab-h">{{ t.ranking }}</h2>
+      <ol class="lab-list">
+        @for (p of s.pairs.slice(0, 4); track p.a + '-' + p.b) {
+          <li><button type="button" class="em-link" (click)="selectPair(p.a, p.b)">F{{ p.a + 1 }} × F{{ p.b + 1 }}</button>: <strong class="lab-mono">{{ percent(p.score) }}</strong></li>
+        }
+      </ol>
+      <h2 class="lab-h">{{ t.projection }}</h2>
+      <svg class="ai-chart em-plot" [attr.viewBox]="'0 0 ' + chart.width + ' ' + chart.height" role="img" [attr.aria-label]="t.chartLabel">
+        <rect x="1" y="1" [attr.width]="chart.width - 2" [attr.height]="chart.height - 2" rx="8" class="em-frame" />
+        @if (points()[pairA()] && points()[pairB()]) {
+          <line [attr.x1]="points()[pairA()].x" [attr.y1]="points()[pairA()].y" [attr.x2]="points()[pairB()].x" [attr.y2]="points()[pairB()].y" class="em-link-line" />
+        }
+        @for (p of points(); track $index; let i = $index) {
+          <g class="em-pt" [class.em-sel]="i === pairA() || i === pairB()" [attr.transform]="'translate(' + p.x + ' ' + p.y + ')'">
+            <title>F{{ i + 1 }}: {{ sentences()[i] }}</title>
+            <circle r="8" />
+            <text x="11" y="4">F{{ i + 1 }}</text>
+          </g>
+        }
+      </svg>
+      <p class="lab-note">{{ t.projectionText }} {{ t.explained }}: {{ percent(s.projection.explained[0]) }} + {{ percent(s.projection.explained[1]) }}.</p>
+    </aside>
+  </div>
+
+  <section class="lab-panel em-gap" [attr.aria-label]="t.matrix">
+    <h2 class="lab-h">{{ t.matrix }}</h2>
+    <p class="lab-note">{{ t.matrixHint }}</p>
+    <div class="lab-scroll">
+      <table class="lab-table em-matrix">
+        <thead>
+          <tr><td></td>@for (x of sentences(); track $index) {<th scope="col">F{{ $index + 1 }}</th>}</tr>
+        </thead>
+        <tbody>
+          @for (row of s.matrix; track $index; let i = $index) {
+            <tr>
+              <th scope="row" [title]="sentences()[i]">F{{ i + 1 }}</th>
+              @for (v of row; track $index; let j = $index) {
+                <td [style.background]="shade(v)">
+                  @if (i !== j) {
+                    <button type="button" class="em-cell" [class.em-cur]="(i === pairA() && j === pairB()) || (i === pairB() && j === pairA())" [attr.aria-label]="'F' + (i + 1) + ' × F' + (j + 1) + ': ' + percent(v)" (click)="selectPair(i, j)">{{ percent(v) }}</button>
+                  } @else {
+                    <span>{{ percent(v) }}</span>
+                  }
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  @if (detail(); as d) {
+    <section class="lab-panel em-gap" [attr.aria-label]="t.pair">
+      <h2 class="lab-h">{{ t.pair }}: F{{ pairA() + 1 }} × F{{ pairB() + 1 }} = {{ percent(d.cosine) }}</h2>
+      <div class="lab-two">
+        <div>
+          <p class="lab-sub">{{ t.formula }}</p>
+          <p class="lab-code em-formula">cos(θ) = (A · B) / (‖A‖ × ‖B‖)
+       = {{ d.dot.toFixed(4) }} / ({{ d.normA.toFixed(4) }} × {{ d.normB.toFixed(4) }})
+       = {{ d.cosine.toFixed(4) }} → {{ percent(d.cosine) }}</p>
+          <p class="lab-sub">{{ t.shared }}</p>
+          <p class="lab-mono">{{ d.shared.length ? d.shared.join(', ') : t.none }}</p>
+        </div>
+        <div>
+          <p class="lab-sub">{{ t.vectors }}</p>
+          <div class="lab-scroll em-bars-wrap lab-focus" tabindex="0" role="region" [attr.aria-label]="t.weightsCaption">
+            <table class="lab-table em-bars">
+              <caption>{{ t.weightsCaption }}</caption>
+              <thead><tr><th scope="col">{{ t.term }}</th><th scope="col">A = F{{ pairA() + 1 }}</th><th scope="col">B = F{{ pairB() + 1 }}</th></tr></thead>
+              <tbody>
+                @for (r of d.rows; track r.term) {
+                  <tr [class.em-shared]="r.shared">
+                    <th scope="row">{{ r.term }}</th>
+                    <td><span class="em-bar"><span [style.width.%]="r.wa"></span></span> {{ r.a.toFixed(2) }}</td>
+                    <td><span class="em-bar em-b"><span [style.width.%]="r.wb"></span></span> {{ r.b.toFixed(2) }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  }
+</app-ai-lab-page>

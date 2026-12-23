@@ -29,6 +29,7 @@ const pt = {
     explore: 'Explorar',
     playground: 'Dev Playground',
     engineering: 'Engineering Playground',
+    ai: 'AI Playground',
     toggleMenu: 'Abrir ou fechar o menu',
     language: 'Idioma',
     switchLanguage: 'Switch to English',
@@ -298,6 +299,11 @@ const pt = {
       description:
         'Laboratórios interativos executados no navegador: algoritmos, estruturas de dados, SQLite em WebAssembly, arquitetura distribuída, concorrência, padrões de projeto, incidentes, BPMN, segurança e desempenho.',
     },
+    ai: {
+      title: 'AI Playground · Joshua Maia Rodrigues',
+      description:
+        'Laboratórios de IA executados localmente no navegador, sem APIs nem custos: tokenização BPE real, similaridade TF-IDF, RAG com recuperação real, temperatura e amostragem, agente por máquina de estados e janela de contexto.',
+    },
   },
 };
 
@@ -327,6 +333,7 @@ const en: UiStrings = {
     explore: 'Explore',
     playground: 'Dev Playground',
     engineering: 'Engineering Playground',
+    ai: 'AI Playground',
     toggleMenu: 'Open or close the menu',
     language: 'Language',
     switchLanguage: 'Mudar para português',
@@ -592,6 +599,11 @@ const en: UiStrings = {
       title: 'Engineering Playground · Joshua Maia Rodrigues',
       description:
         'Interactive labs that run in the browser: algorithms, data structures, SQLite in WebAssembly, distributed architecture, concurrency, design patterns, incidents, BPMN, security and performance.',
+    },
+    ai: {
+      title: 'AI Playground · Joshua Maia Rodrigues',
+      description:
+        'AI labs that run locally in the browser, with no APIs or costs: real BPE tokenization, TF-IDF similarity, RAG with real retrieval, temperature and sampling, a state-machine agent and the context window.',
     },
   },
 };

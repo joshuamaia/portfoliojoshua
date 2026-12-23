@@ -1,0 +1,46 @@
+@let ai = this.ai();
+<section class="container-x page">
+  <app-page-header [eyebrow]="ai.eyebrow" [title]="ai.title" [subtitle]="ai.subtitle"></app-page-header>
+
+  <div class="ah-intro">
+    <p>{{ ai.intro }}</p>
+    <ul class="ah-guarantees" [attr.aria-label]="ai.indicators">
+      <li><fa-icon [icon]="icons.local"></fa-icon><span><strong>{{ ai.local }}</strong> {{ ai.localText }}</span></li>
+      <li><fa-icon [icon]="icons.noCost"></fa-icon><span><strong>{{ ai.noCost }}</strong> {{ ai.noCostText }}</span></li>
+      <li><fa-icon [icon]="icons.noData"></fa-icon><span><strong>{{ ai.noData }}</strong> {{ ai.noDataText }}</span></li>
+    </ul>
+    <p class="ah-note"><strong class="ah-count">{{ labs.length }}</strong> {{ ai.countLabs }} · {{ ai.legend }}</p>
+  </div>
+
+  <ul class="ah-grid">
+    @for (lab of labs; track lab.id; let i = $index) {
+      @let name = i18n.t(lab.name);
+      <li class="card-x ah-card" [style.--delay]="i * 40 + 'ms'">
+        <div class="ah-top">
+          <app-ai-icon [lab]="lab.id"></app-ai-icon>
+          <span [class]="'badge-x ah-' + lab.complexity">
+            <span class="visually-hidden">{{ ai.complexityLabel }}: </span>{{ ai.complexity[lab.complexity] }}
+          </span>
+        </div>
+        <h2 class="card-title ah-title">{{ name }}</h2>
+        <p class="ah-desc">{{ i18n.t(lab.description) }}</p>
+        <p class="ah-real"><strong>{{ ai.realLabel }}:</strong> {{ i18n.t(lab.real) }}</p>
+        @if (lab.simulated) {
+          <p class="ah-sim"><strong>{{ ai.simulatedLabel }}:</strong> {{ i18n.t(lab.simulated) }}</p>
+        }
+        <p class="visually-hidden">{{ ai.conceptsLabel }}:</p>
+        <ul class="chips ah-chips">
+          @for (c of lab.concepts; track $index) {
+            <li class="chip">{{ i18n.t(c) }}</li>
+          }
+        </ul>
+        <a class="btn-x btn-primary-x ah-open" [routerLink]="['/ai-playground', lab.id]" [attr.aria-label]="ai.openLab(name)">
+          {{ ai.open }}
+          <fa-icon [icon]="faArrowRight"></fa-icon>
+        </a>
+      </li>
+    }
+  </ul>
+
+  <p class="ah-note ah-foot"><a routerLink="/engineering-playground">{{ ai.engineeringLink }}</a></p>
+</section>

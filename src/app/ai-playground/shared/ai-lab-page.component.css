@@ -1,0 +1,20 @@
+/* Estilos compartilhados dos laboratórios de IA (ViewEncapsulation.None, prefixo .ai-) */
+.ai-tags{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0;padding:0;list-style:none}
+.ai-tag{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border:1px solid var(--border-strong);border-radius:999px;font-size:.78rem;color:var(--text)}
+.ai-local{border-color:var(--accent-border);color:var(--accent)}
+.ai-real{border-color:var(--success);color:var(--success)}
+.ai-sim{border:1px dashed var(--warning);color:var(--warning)}
+.ai-range{display:grid;gap:2px;font-size:.82rem;color:var(--text-soft)}
+.ai-range input{width:100%;accent-color:var(--accent)}
+.ai-range output{font:700 .9rem var(--font-mono);color:var(--heading)}
+.ai-bar{position:relative;height:12px;border-radius:999px;background:var(--surface-2);overflow:hidden}
+.ai-bar>span{position:absolute;inset:0 auto 0 0;border-radius:inherit;background:var(--accent);transition:width .25s ease}
+.ai-badge{display:inline-block;padding:1px 8px;border-radius:999px;font:600 .72rem var(--font-mono);background:var(--surface-2);color:var(--heading)}
+.ai-sim-note{margin:0;padding:8px 12px;border:1px dashed var(--warning);border-radius:var(--radius-sm);color:var(--heading);font-size:.88rem}
+.ai-sim-note strong{color:var(--warning)}
+.ai-chart{width:100%;height:auto;display:block}
+.ai-chart text{fill:var(--text-soft);font:11px var(--font-mono)}
+mark.ai-hit{padding:0 1px;border-radius:3px;background:var(--accent-soft);color:var(--heading);box-shadow:inset 0 -2px 0 var(--accent)}
+@media (prefers-reduced-motion:reduce){.ai-bar>span{transition:none}}
+html.a11y-reduce-motion .ai-bar>span{transition:none}
+.ai-page .lab-scroll{position:relative}

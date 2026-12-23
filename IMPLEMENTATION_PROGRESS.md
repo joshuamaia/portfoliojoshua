@@ -513,3 +513,71 @@ Acrescenta Concurrency, Design Patterns, Debugging, Workflow, Security e Perform
 - **Arrastar no celular:** a paleta do bpmn-js não aparece em telas estreitas. A alternativa é o painel de propriedades.
 - **Firefox, Safari, aparelhos físicos e leitores de tela reais:** não foram testados.
 - **Lighthouse:** não foi medido de novo.
+
+---
+
+# AI Playground
+
+Nova seção em `/ai-playground` com seis laboratórios de IA. Funciona só no frontend: sem APIs de IA, chaves, custos, download de modelos ou serviços externos. Cada laboratório indica na tela o que é algoritmo real e o que é simulado.
+
+## Etapas
+
+| Etapa | Situação |
+|---|---|
+| 1. Menu (ícone de cérebro), rota lazy, SEO, sitemap, `llms.txt` e pré-renderização | concluída |
+| 2. Hub: indicadores "processamento local" e "sem custos com APIs", cards, legenda e volta | concluída |
+| 3. Registro central (`ai-labs.catalog.ts` + `AI_LAB_LOADERS`), pronto para mais laboratórios | concluída |
+| 4. Núcleo compartilhado (`core/`): texto, TF-IDF, cosseno, PCA, chunking, softmax/amostragem e tokenizador em Web Worker | concluída |
+| 5. Tokenization Lab | concluída |
+| 6. Embedding & Similarity Lab | concluída |
+| 7. RAG Lab | concluída |
+| 8. Temperature & Sampling Lab | concluída |
+| 9. AI Agent Lab (4 cenários) | concluída |
+| 10. Context Window Lab | concluída |
+| 11. Conteúdo educacional (o que é, como funciona, onde é usado, problema, uso corporativo, algoritmos, limitações, demo × produção, código) | concluída |
+| 12. i18n, acessibilidade, responsividade e movimento reduzido | concluída |
+| 13. Testes unitários e e2e, build de produção e README | concluída |
+
+## Decisões
+
+- **Tokenizador real** em vez de uma aproximação: gpt-tokenizer com o vocabulário cl100k_base, num Web Worker (`core/tokenizer.worker.ts`). O serviço cria o worker só no primeiro uso, e sem Workers recorre a um `import()` dinâmico do mesmo núcleo. O hub e os laboratórios que não contam tokens não baixam o vocabulário.
+- **Bytes UTF-8 parciais:** decodificar um token isolado pode gerar U+FFFD, e `groupPieces` junta tokens vizinhos até formar caracteres válidos.
+- **Algoritmos separados da interface:** funções puras em `core/` e nos `*.engine.ts`; o agente avança por `step(run)` puro, o que permite testar sem componente e repetir pela semente.
+- **Sem LLM:** a geração do RAG e a compactação do contexto são extrativas, e o planejamento do agente é por regras. A tela diz isso.
+- **Reutilização do Engineering Playground:** layout dos laboratórios (`lab-page.component.css`), `labText`/`labPairs`/`l()`, `prefersReducedMotion`, o gerador com semente (`rng`) e o interpretador de expressões sem `eval` do Workflow Lab (calculadora do agente).
+- **`asyncValue` em vez de `resource()`:** a API `resource()` do Angular, usada nos chunks lazy, levava cerca de 6,5 KB para o chunk inicial compartilhado. O helper próprio (`shared/async-value.ts`, baseado em `effect`) ignora respostas atrasadas e mantém o último valor enquanto recalcula.
+- **Menu com 9 itens:** entre 1241 e 1439 px, o subtítulo do cabeçalho some e o espaçamento dos links diminui, sem estouro em 1241, 1280, 1366 e 1440 px nos dois idiomas.
+
+## Dependências
+
+| Pacote | Tipo | Motivo |
+|---|---|---|
+| `gpt-tokenizer` ^4.1.2 (MIT) | produção, lazy | Tokenizador BPE real (cl100k_base) no navegador. Worker de 1,05 MB, cerca de 374 KB com gzip, carregado só no Tokenization, RAG e Context Window Lab |
+
+## Verificação (22/12/2026)
+
+| Verificação | Resultado |
+|---|---|
+| Suíte unitária completa | **778 SUCCESS** (726 anteriores + 52) |
+| e2e Playwright completo | **576 passed** (axe em 46 páginas × 4 combinações × 2 dispositivos; 7 testes de fluxo do AI Playground sem requisições externas, erros de CSP ou erros na página) |
+| Verificação de tipos do worker | `tsc -p tsconfig.worker.json` sem erros |
+| Build de produção | sem erros nem avisos; 7 rotas novas pré-renderizadas |
+| Carregamento inicial | 157,31 → 158,14 KB com gzip (+0,8 KB; 603,26 → 605,91 KB sem compressão) |
+| Chunks *lazy* (gzip, aprox.) | Agent 19,8 KB, Context Window 16,7 KB, RAG 16,3 KB, Embedding 11,8 KB, Tokenization 11,8 KB, Sampling 11,5 KB, hub 3,3 KB; worker do tokenizador 374 KB |
+
+## Problemas encontrados e corrigidos
+
+- **`resource()` no chunk inicial** (+2,5 KB com gzip para todos os visitantes): trocado por `asyncValue`.
+- **Respostas do RAG com fragmentos** cortados na borda dos chunks: a resposta extrativa passou a usar só frases completas.
+- **Palavras de pergunta** ("quanto", "devo", "should") contavam como termos e puxavam chunks irrelevantes: entraram nas stopwords.
+- **Etapa de indexação do RAG** mostrava o tamanho do vocabulário como se fossem associações: agora conta as associações termo → chunk.
+- **Contraste na matriz de similaridade** (axe) com células escuras: sombreamento limitado e texto na cor de título; regiões roláveis ganharam foco e nome.
+- **Estouro horizontal em 320 px** no Sampling Lab: um texto oculto para leitores de tela escapava da área rolável (`position: relative` no contêiner).
+- **Conflito de classe** no Context Window Lab: o resumo usava a mesma classe do segmento da barra, que ficava transparente.
+- **Percentuais no agente** saíam no formato inglês em português (4.5% → 4,5%), e a referência ao runbook repetia o nome.
+
+## Requisitos não atendidos ou parciais
+
+- **Outros tokenizadores** (o200k_base, Llama, Claude): só o cl100k_base, informado na tela.
+- **Firefox, Safari, aparelhos físicos e leitores de tela reais:** não foram testados.
+- **Lighthouse:** não foi medido de novo.

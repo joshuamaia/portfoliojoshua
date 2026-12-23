@@ -1,0 +1,1 @@
+var a={name:`cl100k_base`,library:`gpt-tokenizer`,vocabularySize:100256,maxChars:2e4};export{a as t};

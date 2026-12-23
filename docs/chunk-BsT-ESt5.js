@@ -1,0 +1,1 @@
+var c=(o,t)=>({pt:o,en:t});export{c as t};

@@ -70,11 +70,13 @@ import {
   faEnvelope,
   faGamepad,
   faFlask,
+  faBrain,
 } from '@fortawesome/free-solid-svg-icons';
 
 export const fontAwesomeIcons = [
   faGamepad,
   faFlask,
+  faBrain,
   faLinkedin,
   faGithub,
   faJava,

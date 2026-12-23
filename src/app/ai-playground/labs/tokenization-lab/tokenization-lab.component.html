@@ -1,0 +1,108 @@
+@let t = this.t();
+@let s = stats();
+<app-ai-lab-page lab="tokenization" [education]="education" [code]="code" [snippets]="snippets">
+  <div class="lab-layout">
+    <section class="lab-panel" [attr.aria-label]="t.input">
+      <label class="lab-field tz-input">
+        <span class="lab-h">{{ t.input }}</span>
+        <textarea #area rows="5" [maxLength]="maxInput" [value]="text()" (input)="setText(area.value)" (click)="fromCaret(area)" (keyup)="fromCaret(area)" aria-describedby="tz-hint"></textarea>
+      </label>
+      <p id="tz-hint" class="lab-note">{{ t.inputHint }} ({{ text().length }}/{{ maxInput }})</p>
+      <div class="lab-row" role="group" [attr.aria-label]="t.presets">
+        @for (p of presets; track $index) {
+          <button type="button" class="btn-x btn-ghost-x" (click)="setText(p.text)">{{ i18n.t(p.label) }}</button>
+        }
+        <button type="button" class="btn-x btn-ghost-x" (click)="setText('')">{{ t.clear }}</button>
+        <button type="button" class="btn-x btn-ghost-x" (click)="reset()">{{ t.reset }}</button>
+      </div>
+
+      <div class="lab-row tz-tools">
+        <h2 class="lab-h tz-grow">{{ t.tokens }}</h2>
+        <div class="lab-row" role="group" [attr.aria-label]="t.view">
+          <button type="button" class="btn-x btn-ghost-x" [class.lab-on]="view() === 'text'" [attr.aria-pressed]="view() === 'text'" (click)="view.set('text')">{{ t.viewText }}</button>
+          <button type="button" class="btn-x btn-ghost-x" [class.lab-on]="view() === 'ids'" [attr.aria-pressed]="view() === 'ids'" (click)="view.set('ids')">{{ t.viewIds }}</button>
+        </div>
+        <label class="tz-check"><input type="checkbox" [checked]="showSpaces()" (change)="showSpaces.set(!showSpaces())" /> {{ t.showSpaces }}</label>
+      </div>
+
+      @if (result.error()) {
+        <p class="lab-error" role="alert">{{ t.error }}</p>
+      } @else if (!text()) {
+        <p class="lab-note">{{ t.empty }}</p>
+      } @else if (!result.hasValue()) {
+        <p class="lab-note" role="status">{{ t.loading }}</p>
+      } @else {
+        <div #list class="tz-tokens" role="listbox" [attr.aria-label]="t.listLabel" (keydown)="onKey($event)">
+          @for (p of pieces(); track $index; let i = $index) {
+            <span role="option" [attr.data-i]="i" [class]="'tz-tok tz-c' + (i % 6)" [class.tz-on]="i === selected()" [attr.aria-selected]="i === selected()" [tabindex]="i === selected() ? 0 : -1" [title]="'#' + i + ' · ID ' + p.ids.join(', ')" (click)="select(i)">{{ view() === 'ids' ? p.ids.join(' ') : display(p.text) }}</span>
+          }
+        </div>
+      }
+      <p class="visually-hidden" aria-live="polite">{{ summary() }}</p>
+
+      <dl class="lab-stats">
+        <div><dt>{{ t.tokens }}</dt><dd>{{ s.tokens }}</dd></div>
+        <div><dt>{{ t.chars }}</dt><dd>{{ s.chars }}</dd></div>
+        <div><dt>{{ t.words }}</dt><dd>{{ s.words }}</dd></div>
+        <div><dt>{{ t.bytes }}</dt><dd>{{ s.bytes }}</dd></div>
+        <div><dt>{{ t.ratio }}</dt><dd>{{ s.ratio.toFixed(2) }}</dd></div>
+      </dl>
+    </section>
+
+    <aside class="lab-panel">
+      <h2 class="lab-h">{{ t.selected }}</h2>
+      @if (current(); as c) {
+        <p class="tz-big"><span [class]="'tz-tok tz-c' + (selected() % 6)">{{ display(c.piece.text) }}</span></p>
+        <dl class="lab-stats tz-detail">
+          <div><dt>{{ t.id }}</dt><dd>{{ c.piece.ids.join(', ') }}</dd></div>
+          <div><dt>{{ t.position }}</dt><dd>{{ c.piece.start }}–{{ c.piece.end }}</dd></div>
+          <div><dt>{{ t.bytes }}</dt><dd>{{ c.piece.bytes }}</dd></div>
+        </dl>
+        <p class="lab-mono tz-hex">{{ t.hex }}: {{ c.hex }}</p>
+        @if (c.piece.ids.length > 1) {
+          <p class="ai-sim-note">{{ t.multi }}</p>
+        }
+        <p class="lab-sub">{{ t.inContext }}</p>
+        <p class="lab-mono tz-context">{{ c.before }}<mark class="ai-hit">{{ c.piece.text }}</mark>{{ c.after }}</p>
+      } @else {
+        <p class="lab-note">{{ t.empty }}</p>
+      }
+      <h2 class="lab-h">{{ t.tokenizerTitle }}</h2>
+      <p class="lab-note">{{ t.tokenizerText }}</p>
+      <p class="ai-sim-note">{{ t.otherModels }}</p>
+    </aside>
+  </div>
+
+  <section class="lab-panel tz-compare" [attr.aria-label]="t.compare">
+    <h2 class="lab-h">{{ t.compare }}</h2>
+    <p class="lab-note">{{ t.compareText }}</p>
+    @if (comparison.value(); as cmp) {
+      <div class="lab-scroll">
+        <table class="lab-table">
+          <caption>{{ t.compareCaption }}</caption>
+          <thead>
+            <tr><th scope="col">{{ t.sentencePt }}</th><th scope="col">{{ t.tokens }}</th><th scope="col">{{ t.sentenceEn }}</th><th scope="col">{{ t.tokens }}</th><th scope="col">{{ t.diff }}</th></tr>
+          </thead>
+          <tbody>
+            @for (r of cmp.rows; track $index) {
+              <tr>
+                <td><button type="button" class="tz-link" (click)="setText(r.pt)">{{ r.pt }}</button></td>
+                <td class="lab-mono">{{ r.ptTokens }}</td>
+                <td lang="en"><button type="button" class="tz-link" (click)="setText(r.en)">{{ r.en }}</button></td>
+                <td class="lab-mono">{{ r.enTokens }}</td>
+                <td class="lab-mono">{{ r.ptTokens - r.enTokens > 0 ? '+' : '' }}{{ r.ptTokens - r.enTokens }}</td>
+              </tr>
+            }
+          </tbody>
+          <tfoot>
+            <tr><th scope="row">{{ t.total }}</th><td class="lab-mono">{{ cmp.pt }}</td><td></td><td class="lab-mono">{{ cmp.en }}</td><td class="lab-mono">{{ cmp.en ? '+' + (((cmp.pt / cmp.en) - 1) * 100).toFixed(0) + '%' : '' }}</td></tr>
+          </tfoot>
+        </table>
+      </div>
+    } @else if (comparison.error()) {
+      <p class="lab-error" role="alert">{{ t.error }}</p>
+    } @else {
+      <p class="lab-note" role="status">{{ t.loading }}</p>
+    }
+  </section>
+</app-ai-lab-page>

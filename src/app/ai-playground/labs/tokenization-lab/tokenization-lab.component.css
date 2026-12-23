@@ -1,0 +1,19 @@
+.tz-input textarea{resize:vertical;font:.95rem/1.5 var(--font-mono)}
+.tz-tools{align-items:center}
+.tz-grow{flex:1 1 auto}
+.tz-check{display:inline-flex;gap:6px;align-items:center;font-size:.85rem;color:var(--text-soft)}
+.tz-tokens{display:flex;flex-wrap:wrap;gap:3px;max-height:340px;overflow:auto;padding:10px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-2);white-space:pre-wrap;font:.92rem/1.6 var(--font-mono)}
+.tz-tok{display:inline-block;padding:1px 3px;border-radius:4px;color:var(--heading);cursor:pointer;border:1px solid transparent;overflow-wrap:anywhere}
+.tz-c0{background:rgba(59,130,246,.2)}
+.tz-c1{background:rgba(34,197,94,.22)}
+.tz-c2{background:rgba(234,179,8,.25)}
+.tz-c3{background:rgba(236,72,153,.2)}
+.tz-c4{background:rgba(139,92,246,.22)}
+.tz-c5{background:rgba(20,184,166,.24)}
+.tz-on{border-color:var(--heading);box-shadow:0 0 0 2px var(--accent)}
+.tz-tok:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+.tz-big{margin:0;font:1.4rem var(--font-mono);white-space:pre-wrap}
+.tz-detail{grid-template-columns:repeat(auto-fill,minmax(90px,1fr))}
+.tz-hex,.tz-context{margin:0;white-space:pre-wrap}
+.tz-compare{margin-top:20px}
+.tz-link{padding:0;border:0;background:none;color:var(--accent);text-align:left;font:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:2px}

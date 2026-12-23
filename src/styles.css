@@ -648,8 +648,9 @@ img {
 }
 
 /* Menu em linha: só rótulos (em pt-BR eles são longos); os ícones aparecem no menu móvel.
-   Com 8 itens, o cabeçalho usa a largura da janela (e não os 1120 px do conteúdo)
-   para o menu em linha caber a partir de 1241 px (medido em pt-BR e en). */
+   Com 9 itens, o cabeçalho usa a largura da janela (e não os 1120 px do conteúdo)
+   e, até 1439 px, esconde o subtítulo da marca e aproxima os itens, para o menu em linha
+   caber a partir de 1241 px (medido em pt-BR e en). */
 @media (min-width: 1241px) {
   .header-inner {
     max-width: none;
@@ -661,6 +662,16 @@ img {
 
   .nav-link-x {
     padding-inline: 7px;
+  }
+}
+
+@media (min-width: 1241px) and (max-width: 1439px) {
+  .brand-role {
+    display: none;
+  }
+
+  .nav-link-x {
+    padding-inline: 5px;
   }
 }
 

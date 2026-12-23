@@ -1,0 +1,121 @@
+@let t = this.t();
+@let d = dist();
+<app-ai-lab-page lab="sampling" [education]="education" [code]="code" [snippets]="snippets">
+  <p class="ai-sim-note sp-note"><strong>{{ t.simulated }}:</strong> {{ t.simulatedText }}</p>
+  <div class="lab-layout">
+    <section class="lab-panel" [attr.aria-label]="t.chart">
+      <div class="lab-row" role="group" [attr.aria-label]="t.scenario">
+        @for (s of scenarios; track s.id) {
+          <button type="button" class="btn-x btn-ghost-x" [class.lab-on]="s.id === scenarioId()" [attr.aria-pressed]="s.id === scenarioId()" (click)="scenarioId.set(s.id)">{{ i18n.t(s.prompt) }}…</button>
+        }
+      </div>
+      <p class="sp-prompt lab-mono">{{ i18n.t(scenario().prompt) }}<span class="sp-cursor">@if (current().history.length) {{{ rows()[current().history[0]].token }}} @else {▍}</span></p>
+      <h2 class="lab-h">{{ t.chart }}</h2>
+      <div class="lab-scroll lab-focus" tabindex="0" role="region" [attr.aria-label]="t.chartCaption">
+        <table class="lab-table sp-table">
+          <caption>{{ t.chartCaption }}</caption>
+          <thead><tr><th scope="col">{{ t.token }}</th><th scope="col">{{ t.logit }}</th><th scope="col">{{ t.original }} / {{ t.final }}</th></tr></thead>
+          <tbody>
+            @for (r of rows(); track $index) {
+              <tr [class.sp-out]="r.removedBy">
+                <th scope="row" class="lab-mono">{{ r.token }}</th>
+                <td class="lab-mono">{{ r.logit.toFixed(1) }}</td>
+                <td>
+                  <span class="sp-bar sp-orig" [style.width.%]="r.original * 100"></span>
+                  <span class="sp-bar sp-final" [style.width.%]="r.prob * 100"></span>
+                  <span class="sp-val lab-mono">{{ pct(r.original) }} → <strong>{{ pct(r.prob) }}</strong>@if (r.removedBy) { · {{ r.removedBy === 'top-k' ? t.removedK : t.removedP }}}</span>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <dl class="lab-stats">
+        <div><dt>{{ t.kept }}</dt><dd>{{ d.kept }}/{{ rows().length }}</dd></div>
+        <div><dt>{{ t.entropy }}</dt><dd>{{ d.entropy.toFixed(3) }}</dd></div>
+        <div><dt>{{ t.top }}</dt><dd>{{ pct(topProb()) }}</dd></div>
+      </dl>
+    </section>
+
+    <aside class="lab-panel" [attr.aria-label]="t.controls">
+      <h2 class="lab-h">{{ t.controls }}</h2>
+      <label class="ai-range">
+        <span>{{ t.temperature }}: <output>{{ temperature().toFixed(2) }}</output></span>
+        <input type="range" min="0" max="2" step="0.05" [value]="temperature()" (input)="temperature.set(+$any($event.target).value)" />
+      </label>
+      @if (temperature() === 0) {
+        <p class="lab-note">{{ t.greedy }}</p>
+      }
+      <label class="ai-range">
+        <span>{{ t.topK }}: <output>{{ topK() || t.topKAll }}</output></span>
+        <input type="range" min="0" [max]="rows().length" step="1" [value]="topK()" (input)="topK.set(+$any($event.target).value)" [attr.aria-valuetext]="topK() || t.topKAll" />
+      </label>
+      <label class="ai-range">
+        <span>{{ t.topP }}: <output>{{ topP().toFixed(2) }}</output></span>
+        <input type="range" min="0.05" max="1" step="0.05" [value]="topP()" (input)="topP.set(+$any($event.target).value)" />
+      </label>
+      <p class="lab-sub">{{ t.formula }}</p>
+      <p class="lab-code sp-formula">pᵢ = exp(zᵢ / T) / Σⱼ exp(zⱼ / T)
+T = {{ temperature().toFixed(2) }} · K = {{ topK() || t.topKAll }} · P = {{ topP().toFixed(2) }}</p>
+    </aside>
+  </div>
+
+  <section class="lab-panel sp-gap" [attr.aria-label]="t.sampling">
+    <h2 class="lab-h">{{ t.sampling }}</h2>
+    <div class="lab-row">
+      <label class="lab-field">{{ t.seed }}<input type="number" min="0" max="999999" [value]="seed()" (change)="setSeed(+$any($event.target).value)" /></label>
+      <button type="button" class="btn-x btn-primary-x" (click)="draw(1)">{{ t.sample1 }}</button>
+      <button type="button" class="btn-x btn-ghost-x" (click)="draw(100)">{{ t.sample100 }}</button>
+      <button type="button" class="btn-x btn-ghost-x" (click)="draw(1000)">{{ t.sample1000 }}</button>
+      <button type="button" class="btn-x btn-ghost-x" (click)="resetSamples()">{{ t.reset }}</button>
+    </div>
+    @let s = current();
+    <p class="lab-note" aria-live="polite">{{ t.total }}: <strong>{{ s.total }}</strong>@if (s.history.length) { · {{ t.last }}: <span class="lab-mono">@for (k of s.history; track $index) {<span class="ai-badge sp-chip">{{ rows()[k].token }}</span>}</span>}</p>
+    @if (s.total) {
+      <div class="lab-scroll lab-focus" tabindex="0" role="region" [attr.aria-label]="t.histogramCaption">
+        <table class="lab-table sp-table">
+          <caption>{{ t.histogramCaption }}</caption>
+          <thead><tr><th scope="col">{{ t.token }}</th><th scope="col">{{ t.observed }}</th><th scope="col">{{ t.observed }} / {{ t.expected }}</th></tr></thead>
+          <tbody>
+            @for (h of histogram(); track $index) {
+              <tr>
+                <th scope="row" class="lab-mono">{{ h.token }}</th>
+                <td class="lab-mono">{{ h.count }}</td>
+                <td>
+                  <span class="sp-hist"><span class="sp-hbar" [style.width.%]="(h.freq / h.max) * 100"></span><span class="sp-exp" [style.left.%]="(h.expected / h.max) * 100"></span></span>
+                  <span class="sp-val lab-mono">{{ pct(h.freq) }} / {{ pct(h.expected) }}</span>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <p class="lab-note">{{ t.noSamples }}</p>
+    }
+  </section>
+
+  <section class="lab-panel sp-gap" [attr.aria-label]="t.compare">
+    <h2 class="lab-h">{{ t.compare }}</h2>
+    <div class="lab-scroll">
+      <table class="lab-table">
+        <caption>{{ t.compareCaption }}</caption>
+        <thead><tr><th scope="col">{{ t.config }}</th><th scope="col">T</th><th scope="col">K</th><th scope="col">P</th><th scope="col">{{ t.top }}</th><th scope="col">{{ t.kept }}</th><th scope="col">{{ t.entropy }}</th><th scope="col"><span class="visually-hidden">{{ t.apply }}</span></th></tr></thead>
+        <tbody>
+          @for (c of comparison(); track c.id) {
+            <tr [class.sp-cur]="c.id === 'current'">
+              <th scope="row">{{ c.name }}</th>
+              <td class="lab-mono">{{ c.config.temperature }}</td>
+              <td class="lab-mono">{{ c.config.topK || t.topKAll }}</td>
+              <td class="lab-mono">{{ c.config.topP }}</td>
+              <td class="lab-mono">{{ c.top }} ({{ pct(c.topProb) }})</td>
+              <td class="lab-mono">{{ c.kept }}</td>
+              <td class="lab-mono">{{ c.entropy.toFixed(3) }}</td>
+              <td>@if (c.id !== 'current') {<button type="button" class="btn-x btn-ghost-x sp-apply" [attr.aria-label]="t.apply + ': ' + c.name" (click)="apply(c.config)">{{ t.apply }}</button>}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</app-ai-lab-page>

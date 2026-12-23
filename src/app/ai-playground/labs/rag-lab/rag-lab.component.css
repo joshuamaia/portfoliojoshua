@@ -1,0 +1,31 @@
+.rg-stages{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:0;padding:0;list-style:none;counter-reset:s}
+.rg-stage{position:relative;display:grid;gap:2px;padding:10px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-2);font-size:.84rem;transition:border-color .25s,background-color .25s,transform .25s}
+.rg-num{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--border-strong);color:var(--heading);font:700 .75rem var(--font-mono)}
+.rg-count{font:700 1rem var(--font-mono);color:var(--heading)}
+.rg-unit{font:400 .72rem var(--font-sans,inherit);color:var(--text-soft)}
+.rg-done{border-color:var(--success)}
+.rg-done .rg-num{background:var(--success);color:var(--surface)}
+.rg-active{border-color:var(--accent);background:var(--accent-soft);transform:translateY(-3px)}
+.rg-active .rg-num{background:var(--accent);color:var(--on-accent)}
+.rg-idle{opacity:.75}
+.rg-gap{margin-top:20px}
+.rg-ask{align-items:flex-end}
+.rg-grow{flex:1 1 220px}
+.rg-sug{font-size:.8rem}
+.rg-hits{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.rg-hit{display:grid;gap:6px;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius-sm)}
+.rg-hit-head{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:.85rem}
+.rg-score{margin-left:auto;color:var(--heading)}
+.rg-text{margin:0;font-size:.88rem;line-height:1.55}
+.rg-answer{margin:0;padding:10px 14px;border-left:4px solid var(--accent);background:var(--surface-2);border-radius:0 var(--radius-sm) var(--radius-sm) 0;color:var(--heading)}
+.rg-answer p{margin:0 0 6px}
+.rg-prompt{max-height:320px;white-space:pre-wrap}
+.rg-docs{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.rg-docs li{display:flex;gap:6px}
+.rg-doc{flex:1;justify-content:flex-start;text-align:left}
+.rg-docs .btn-x{min-height:38px;padding:6px 12px}
+.rg-add{display:grid;gap:8px;padding-top:10px;border-top:1px solid var(--border)}
+.rg-chunks{display:grid;gap:8px;max-height:420px;overflow:auto;margin:0;padding:0;list-style:none;font-size:.85rem;line-height:1.5}
+.rg-chunks li{padding:8px 10px;border:1px dashed var(--border-strong);border-radius:var(--radius-sm)}
+.rg-over{background:var(--warning-soft);text-decoration:underline wavy var(--warning);text-underline-offset:3px}
+@media (prefers-reduced-motion:reduce){.rg-stage{transition:none}.rg-active{transform:none}}

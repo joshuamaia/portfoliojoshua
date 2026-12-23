@@ -14,6 +14,7 @@ test('navegação principal leva a todas as páginas', async ({ page }) => {
     ['Explorar', '/explore/architecture'],
     ['Dev Playground', '/playground'],
     ['Engineering Playground', '/engineering-playground'],
+    ['AI Playground', '/ai-playground'],
     ['Início', '/'],
   ]) {
     await nav.getByRole('link', { name }).click();

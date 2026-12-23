@@ -105,3 +105,26 @@ if (existsSync(labsDir)) {
   }
 }
 console.log(`Trechos do Engineering Playground: ${labSummary.join(', ') || 'nenhum laboratório'}`);
+
+// AI Playground: cada laboratório vê os próprios trechos e os dos algoritmos compartilhados (core/)
+const aiLabsDir = join(root, 'src', 'app', 'ai-playground', 'labs');
+const aiCore = collect(join(root, 'src', 'app', 'ai-playground', 'core'), 'src/app/ai-playground/core');
+const aiSummary = [];
+if (existsSync(aiLabsDir)) {
+  for (const lab of readdirSync(aiLabsDir, { withFileTypes: true }).filter((d) => d.isDirectory())) {
+    const dir = join(aiLabsDir, lab.name);
+    const own = collect(dir, `src/app/ai-playground/labs/${lab.name}`);
+    for (const id of Object.keys(own)) {
+      if (aiCore[id]) throw new Error(`${lab.name}: trecho "${id}" já existe em ai-playground/core/`);
+    }
+    const all = { ...own, ...aiCore };
+    const out =
+      '// Arquivo gerado por scripts/generate-snippets.mjs a partir dos marcadores\n' +
+      '// "#region snippet:<id>" do código-fonte. Não editar manualmente.\n\n' +
+      `export const SNIPPETS: Record<string, { file: string; code: string }> = ${JSON.stringify(all, null, 2)};\n`;
+    const target = join(dir, `${lab.name}.snippets.ts`);
+    if (!existsSync(target) || readFileSync(target, 'utf8') !== out) writeFileSync(target, out);
+    aiSummary.push(`${lab.name} (${Object.keys(own).length})`);
+  }
+}
+console.log(`Trechos do AI Playground (próprios + ${Object.keys(aiCore).length} de core/): ${aiSummary.join(', ') || 'nenhum laboratório'}`);

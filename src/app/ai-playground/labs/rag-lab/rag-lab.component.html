@@ -1,0 +1,137 @@
+@let t = this.t();
+<app-ai-lab-page lab="rag" [education]="education" [code]="code" [snippets]="snippets">
+  <section class="lab-panel rg-pipe" [attr.aria-label]="t.pipeline">
+    <h2 class="lab-h">{{ t.pipeline }}</h2>
+    <ol class="rg-stages">
+      @for (s of stages; track s.id; let i = $index) {
+        @let c = counts()[i];
+        <li [class]="'rg-stage rg-' + status(i)" [attr.aria-current]="status(i) === 'active' ? 'step' : null">
+          <span class="rg-num">{{ i + 1 }}</span>
+          <strong>{{ i18n.t(s.name) }}</strong>
+          <span class="rg-count">{{ c === null ? '—' : c }} <span class="rg-unit">{{ i18n.t(s.text) }}</span></span>
+        </li>
+      }
+    </ol>
+  </section>
+
+  <div class="lab-layout rg-gap">
+    <section class="lab-panel" [attr.aria-label]="t.question">
+      <form class="lab-row rg-ask" (submit)="$event.preventDefault(); ask()">
+        <label class="lab-field rg-grow">
+          <span class="lab-h">{{ t.question }}</span>
+          <input type="text" [maxLength]="limits.question" [value]="draft()" (input)="draft.set($any($event.target).value)" />
+        </label>
+        <button type="submit" class="btn-x btn-primary-x">{{ t.ask }}</button>
+      </form>
+      <div class="lab-row" role="group" [attr.aria-label]="t.suggestions">
+        @for (q of questions; track $index) {
+          <button type="button" class="btn-x btn-ghost-x rg-sug" (click)="ask(i18n.t(q))">{{ i18n.t(q) }}</button>
+        }
+      </div>
+      <label class="ai-range">
+        <span>{{ t.topK }}: <output>{{ topK() }}</output></span>
+        <input type="range" [min]="limits.minK" [max]="limits.maxK" [value]="topK()" (input)="topK.set(+$any($event.target).value)" />
+      </label>
+
+      <h2 class="lab-h">{{ t.results }}</h2>
+      @if (retrieval(); as r) {
+        <p class="lab-note">{{ t.queryTerms }}: <span class="lab-mono">{{ r.queryTerms.join(', ') || '—' }}</span> · {{ r.candidates }} {{ t.candidates }}</p>
+        @if (hits().length) {
+          <ol class="rg-hits" aria-live="polite">
+            @for (h of hits(); track h.chunk.id) {
+              <li class="rg-hit">
+                <div class="rg-hit-head">
+                  <span class="ai-badge">[{{ h.rank }}]</span>
+                  <strong>{{ h.chunk.docTitle }}</strong>
+                  <span class="lab-mono">{{ h.chunk.id }}</span>
+                  <span class="rg-score lab-mono">{{ (h.score * 100).toFixed(1) }}% {{ t.score }}</span>
+                </div>
+                <div class="ai-bar" aria-hidden="true"><span [style.width.%]="h.score * 100"></span></div>
+                <p class="rg-text">@for (s of h.segments; track $index) {@if (s.hit) {<mark class="ai-hit">{{ s.text }}</mark>} @else {{{ s.text }}}}</p>
+              </li>
+            }
+          </ol>
+        } @else {
+          <p class="lab-error" role="status">{{ t.noHits }}</p>
+        }
+      } @else {
+        <p class="lab-note">{{ t.askFirst }}</p>
+      }
+    </section>
+
+    <aside class="lab-panel">
+      <h2 class="lab-h">{{ t.answer }}</h2>
+      <p class="ai-sim-note">{{ t.answerNote }}</p>
+      @if (retrieval()) {
+        @if (answer().length) {
+          <blockquote class="rg-answer">
+            @for (a of answer(); track $index) {
+              <p>{{ a.text }} <span class="ai-badge">[{{ a.source }}]</span></p>
+            }
+          </blockquote>
+          <p class="lab-sub">{{ t.sources }}</p>
+          <ul class="lab-list">
+            @for (h of hits(); track h.chunk.id) {
+              <li>[{{ h.rank }}] {{ h.chunk.docTitle }} — {{ h.chunk.id }}</li>
+            }
+          </ul>
+        } @else {
+          <p class="rg-answer">{{ t.noAnswer }}</p>
+        }
+      } @else {
+        <p class="lab-note">{{ t.askFirst }}</p>
+      }
+    </aside>
+  </div>
+
+  @if (prompt()) {
+    <section class="lab-panel rg-gap" [attr.aria-label]="t.context">
+      <h2 class="lab-h">{{ t.context }}</h2>
+      <p class="lab-note">{{ t.contextNote }} <strong class="lab-mono">{{ promptTokens.value() ?? '…' }} {{ t.tokens }}</strong></p>
+      <pre class="lab-code rg-prompt" tabindex="0">{{ prompt() }}</pre>
+    </section>
+  }
+
+  <div class="lab-two rg-gap">
+    <section class="lab-panel" [attr.aria-label]="t.documents">
+      <h2 class="lab-h">{{ t.documents }} ({{ docs().length }}/{{ limits.documents }})</h2>
+      <p class="lab-note">{{ t.fictional }}</p>
+      <ul class="rg-docs">
+        @for (d of docs(); track d.id) {
+          <li>
+            <button type="button" class="btn-x btn-ghost-x rg-doc" [class.lab-on]="d.id === selectedDoc()" [attr.aria-pressed]="d.id === selectedDoc()" (click)="selectedDoc.set(d.id)">{{ d.title }}</button>
+            <button type="button" class="btn-x btn-ghost-x" [attr.aria-label]="t.remove + ': ' + d.title" (click)="removeDoc(d.id)">×</button>
+          </li>
+        }
+      </ul>
+      <button type="button" class="btn-x btn-ghost-x" (click)="restore()">{{ t.restore }}</button>
+      <form class="rg-add" (submit)="$event.preventDefault(); addDoc()">
+        <p class="lab-sub">{{ t.addTitle }}</p>
+        <label class="lab-field">{{ t.docTitle }}<input type="text" [maxLength]="limits.title" [value]="newTitle()" (input)="newTitle.set($any($event.target).value)" /></label>
+        <label class="lab-field">{{ t.docText }}<textarea rows="4" [maxLength]="limits.chars" [value]="newText()" (input)="newText.set($any($event.target).value)"></textarea></label>
+        @if (addError()) {
+          <p class="lab-error" role="alert">{{ t.addError }}</p>
+        }
+        <button type="submit" class="btn-x btn-ghost-x" [disabled]="docs().length >= limits.documents">{{ t.add }}</button>
+      </form>
+    </section>
+
+    <section class="lab-panel" [attr.aria-label]="t.chunking">
+      <h2 class="lab-h">{{ t.chunking }}</h2>
+      <label class="ai-range">
+        <span>{{ t.chunkSize }}: <output>{{ chunkSize() }}</output></span>
+        <input type="range" [min]="chunkLimits.minSize" max="800" step="20" [value]="chunkSize()" (input)="setSize(+$any($event.target).value)" />
+      </label>
+      <label class="ai-range">
+        <span>{{ t.overlap }}: <output>{{ overlap() }}</output></span>
+        <input type="range" min="0" [max]="chunkSize() * chunkLimits.maxOverlapRatio" step="10" [value]="overlap()" (input)="overlap.set(+$any($event.target).value)" />
+      </label>
+      <p class="lab-note">{{ t.chunksOf }}: {{ docChunks().length }} · {{ t.overlapLegend }}</p>
+      <ol class="rg-chunks lab-focus" tabindex="0" [attr.aria-label]="t.chunksOf">
+        @for (c of docChunks(); track c.id) {
+          <li><span class="ai-badge">{{ c.id }}</span> <span class="rg-over">{{ c.head }}</span>{{ c.tail }}</li>
+        }
+      </ol>
+    </section>
+  </div>
+</app-ai-lab-page>

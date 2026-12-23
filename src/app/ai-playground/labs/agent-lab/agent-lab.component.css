@@ -1,0 +1,30 @@
+.ag-note{margin-bottom:16px}
+.ag-controls .btn-x:disabled{opacity:.55;cursor:not-allowed}
+.ag-flow{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.ag-state{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid var(--border);border-radius:999px;background:var(--surface-2);font-size:.82rem;color:var(--text-soft);transition:background-color .25s,border-color .25s,transform .25s}
+.ag-state:not(:last-child)::after{content:'→';margin-left:4px;color:var(--text-soft)}
+.ag-dot{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--border-strong);color:var(--heading);font:700 .7rem var(--font-mono)}
+.ag-on{border-color:var(--accent);background:var(--accent-soft);color:var(--heading);font-weight:700;transform:scale(1.05)}
+.ag-on .ag-dot{background:var(--accent);color:var(--on-accent)}
+.ag-fail{border-color:var(--danger);background:var(--danger-soft);color:var(--heading)}
+.ag-current{display:grid;gap:4px;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius-sm)}
+.ag-current p{margin:0}
+.ag-bad{background:var(--danger-soft)}
+.ag-err{color:var(--danger)}
+.ag-conclusion{padding:12px 14px;border-left:4px solid var(--success);border-radius:0 var(--radius-sm) var(--radius-sm) 0;background:var(--success-soft);color:var(--heading)}
+.ag-conclusion p{margin:6px 0 0}
+.ag-plan{display:grid;gap:6px;margin:0;padding-left:22px;font-size:.9rem}
+.ag-plan li{padding:4px 0}
+.ag-status{margin-left:6px;font:600 .74rem var(--font-mono);color:var(--text-soft)}
+.ag-running .ag-status{color:var(--accent)}
+.ag-done .ag-status{color:var(--success)}
+.ag-failed .ag-status{color:var(--danger)}
+.ag-tools{padding:0}
+.ag-gap{margin-top:20px}
+.ag-log{display:grid;gap:4px;max-height:360px;overflow:auto;margin:0;padding:0;list-style:none;font-size:.86rem}
+.ag-log li{padding:5px 8px;border-left:3px solid var(--border-strong);overflow-wrap:anywhere}
+.ag-log .ag-tool{border-color:var(--accent)}
+.ag-log .ag-ok{border-color:var(--success)}
+.ag-log .ag-error{border-color:var(--danger)}
+.ag-n{color:var(--text-soft)}
+@media (prefers-reduced-motion:reduce){.ag-state{transition:none}.ag-on{transform:none}}

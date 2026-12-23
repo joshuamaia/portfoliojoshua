@@ -40,7 +40,7 @@ describe('AppComponent', () => {
     expect(first?.textContent?.trim()).toBe('Pular para o conteúdo principal');
   });
 
-  it('keeps the existing navigation and adds Projects, Dev Playground and Engineering Playground (pt-BR by default)', () => {
+  it('keeps the existing navigation and adds Projects, Dev Playground, Engineering Playground and AI Playground (pt-BR by default)', () => {
     const { el } = render();
     const links = Array.from(el.querySelectorAll<HTMLAnchorElement>('.nav-link-x')).map((a) => [
       a.textContent?.trim(),
@@ -55,6 +55,7 @@ describe('AppComponent', () => {
       ['Explorar', '/explore'],
       ['Dev Playground', '/playground'],
       ['Engineering Playground', '/engineering-playground'],
+      ['AI Playground', '/ai-playground'],
     ]);
     expect(document.documentElement.lang).toBe('pt-BR');
   });

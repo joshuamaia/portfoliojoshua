@@ -1,0 +1,150 @@
+@let t = this.t();
+@let roleNames = roles();
+@let r = result();
+<app-ai-lab-page lab="context-window" [education]="education" [code]="code" [snippets]="snippets">
+  <div class="lab-layout">
+    <section class="lab-panel" [attr.aria-label]="t.window">
+      <h2 class="lab-h">{{ t.window }}</h2>
+      <div class="lab-row" role="group" [attr.aria-label]="t.capacity">
+        <span class="lab-note">{{ t.capacity }}:</span>
+        @for (c of capacities; track c) {
+          <button type="button" class="btn-x btn-ghost-x cw-cap" [class.lab-on]="c === capacity()" [attr.aria-pressed]="c === capacity()" (click)="setCapacity(c)">{{ c }}</button>
+        }
+      </div>
+      <label class="ai-range">
+        <span>{{ t.reserve }}: <output>{{ reserve() }} {{ t.tokens }}</output></span>
+        <input type="range" min="0" [max]="capacity() / 2" step="32" [value]="reserve()" (input)="reserve.set(+$any($event.target).value)" />
+      </label>
+      <fieldset class="cw-strategies">
+        <legend class="lab-h">{{ t.strategy }}</legend>
+        @for (s of strategies; track s) {
+          <label class="cw-strategy" [class.lab-on]="s === strategy()">
+            <input type="radio" name="cw-strategy" [value]="s" [checked]="s === strategy()" (change)="strategy.set(s)" />
+            <span><strong>{{ i18n.t(strategyText[s].name) }}</strong> — {{ i18n.t(strategyText[s].text) }}</span>
+          </label>
+        }
+      </fieldset>
+
+      <h2 class="lab-h">{{ t.occupancy }}</h2>
+      @if (counts.error()) {
+        <p class="lab-error" role="alert">{{ t.error }}</p>
+      } @else if (!r) {
+        <p class="lab-note" role="status">{{ t.counting }}</p>
+      } @else {
+        <div class="cw-bar" role="img" [attr.aria-label]="t.occupancy + ': ' + r.total + ' / ' + r.budget + ' ' + t.tokens">
+          @for (s of segments(); track s.key) {
+            <span [class]="'cw-seg cw-' + s.key" [style.width.%]="(s.tokens / scale()) * 100" [title]="s.tokens + ' ' + t.tokens"></span>
+          }
+          <span class="cw-limit" [style.left.%]="(capacity() / scale()) * 100"></span>
+        </div>
+        <ul class="cw-legend">
+          @for (s of segments(); track s.key) {
+            <li><span [class]="'cw-sw cw-' + s.key"></span>{{ s.key === 'free' ? t.free : s.key === 'reserve' ? t.reserved : roleNames[s.key] }}: <strong class="lab-mono">{{ s.tokens }}</strong></li>
+          }
+        </ul>
+        <p class="lab-note">{{ t.budget }}: <strong class="lab-mono">{{ r.total }} / {{ r.budget }}</strong> ({{ pct(usage()) }}) · {{ t.overheadNote }}</p>
+        <div aria-live="polite">
+          @if (r.overflow > 0) {
+            <p class="lab-error">{{ t.overflow }} {{ r.overflow }} {{ t.tokens }}.</p>
+          } @else if (usage() >= 0.8) {
+            <p class="cw-warn">{{ t.warn }}</p>
+          }
+        </div>
+      }
+    </section>
+
+    <aside class="lab-panel">
+      <h2 class="lab-h">{{ t.beforeAfter }}</h2>
+      @if (r && before() && factStatus(); as f) {
+        <div class="lab-scroll">
+          <table class="lab-table">
+            <thead><tr><td></td><th scope="col">{{ t.before }}</th><th scope="col">{{ t.after }}</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">{{ t.tokens }}</th><td class="lab-mono">{{ before()!.total }}</td><td class="lab-mono">{{ r.total }}</td></tr>
+              <tr><th scope="row">{{ t.messages }}</th><td class="lab-mono">{{ items().length }}</td><td class="lab-mono">{{ keptCount() }}</td></tr>
+              <tr><th scope="row">{{ t.facts }}</th><td class="lab-mono">{{ f.before.kept.length }}/{{ facts().length }}</td><td class="lab-mono">{{ f.after.kept.length }}/{{ facts().length }}</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="lab-sub">{{ t.lost }}</p>
+        @if (f.after.lost.length) {
+          <ul class="lab-list cw-lost">
+            @for (x of f.after.lost; track x.id) {
+              <li>{{ x.label }}</li>
+            }
+          </ul>
+        } @else {
+          <p class="lab-note">{{ t.noneLost }}</p>
+        }
+      }
+      <h2 class="lab-h">{{ t.documents }}</h2>
+      @for (d of documents; track d.id) {
+        <label class="cw-doc"><input type="checkbox" [checked]="attached().includes(d.id)" (change)="toggleDoc(d.id)" /> {{ i18n.t(d.title) }} <span class="lab-mono">({{ tokensById().get(d.id) ?? '—' }} {{ t.tokens }})</span></label>
+      }
+      <button type="button" class="btn-x btn-ghost-x" (click)="restore()">{{ t.restore }}</button>
+    </aside>
+  </div>
+
+  <section class="lab-panel cw-gap" [attr.aria-label]="t.messages">
+    <h2 class="lab-h">{{ t.messages }} ({{ items().length }})</h2>
+    <ol class="cw-msgs">
+      @for (m of items(); track m.id) {
+        @let st = r?.status?.[m.id] ?? 'kept';
+        <li [class]="'cw-msg cw-' + st">
+          <div class="cw-head">
+            <span [class]="'ai-badge cw-role cw-r-' + m.role">{{ roleNames[m.role] }}</span>
+            <span class="lab-mono">{{ tokensById().get(m.id) ?? '…' }} {{ t.tokens }}</span>
+            <span class="cw-st">{{ st === 'kept' ? t.kept : st === 'dropped' ? t.dropped : t.compacted }}</span>
+            @if (m.role === 'user' || m.role === 'assistant') {
+              <button type="button" class="btn-x btn-ghost-x cw-mini" [class.lab-on]="m.important" [attr.aria-pressed]="!!m.important" (click)="toggleImportant(m.id)">★ {{ t.important }}</button>
+              <button type="button" class="btn-x btn-ghost-x cw-mini" [attr.aria-label]="t.remove + ' ' + m.id" (click)="remove(m.id)">×</button>
+            }
+          </div>
+          <p class="cw-text">{{ m.text }}</p>
+        </li>
+      }
+    </ol>
+    @if (r?.summary) {
+      <p class="lab-sub">{{ t.summary }} · {{ r!.summaryTokens }} {{ t.tokens }}</p>
+      <pre class="lab-code cw-sumtext" tabindex="0">{{ r!.summary }}</pre>
+    }
+    <form class="cw-add" (submit)="$event.preventDefault(); add()">
+      <p class="lab-sub">{{ t.add }}</p>
+      <div class="lab-row">
+        <label class="lab-field">{{ t.role }}
+          <select [value]="newRole()" (change)="newRole.set($any($event.target).value === 'assistant' ? 'assistant' : 'user')">
+            <option value="user">{{ roleNames.user }}</option>
+            <option value="assistant">{{ roleNames.assistant }}</option>
+          </select>
+        </label>
+        <label class="lab-field cw-grow">{{ t.text }}<textarea rows="2" [maxLength]="limits.chars" [value]="newText()" (input)="newText.set($any($event.target).value)"></textarea></label>
+        <button type="submit" class="btn-x btn-primary-x">{{ t.add }}</button>
+      </div>
+      @if (addError()) {
+        <p class="lab-error" role="alert">{{ t.addError }}</p>
+      }
+    </form>
+  </section>
+
+  <section class="lab-panel cw-gap" [attr.aria-label]="t.compare">
+    <h2 class="lab-h">{{ t.compare }}</h2>
+    <div class="lab-scroll lab-focus" tabindex="0" role="region" [attr.aria-label]="t.compareCaption">
+      <table class="lab-table">
+        <caption>{{ t.compareCaption }}</caption>
+        <thead><tr><th scope="col">{{ t.capacity }}</th><th scope="col">{{ t.reserved }}</th><th scope="col">{{ t.tokens }}</th><th scope="col">{{ t.fits }}</th><th scope="col">{{ t.messages }}</th><th scope="col">{{ t.facts }}</th></tr></thead>
+        <tbody>
+          @for (c of comparison(); track c.capacity) {
+            <tr [class.cw-cur]="c.capacity === capacity()">
+              <th scope="row" class="lab-mono">{{ c.capacity }}</th>
+              <td class="lab-mono">{{ c.reserve }}</td>
+              <td class="lab-mono">{{ c.total }}</td>
+              <td>{{ c.overflow ? t.no + ' (+' + c.overflow + ')' : t.yes }}</td>
+              <td class="lab-mono">{{ c.kept }}/{{ items().length }}</td>
+              <td class="lab-mono">{{ c.facts }}/{{ facts().length }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</app-ai-lab-page>
