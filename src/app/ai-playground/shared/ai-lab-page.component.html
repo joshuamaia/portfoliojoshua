@@ -77,9 +77,12 @@
       <p class="lab-steps">{{ i18n.t(e.demoVsProduction) }}</p>
     </details>
     @if (code().length) {
-      <details class="lab-details">
+      <!-- O código destacado só é montado ao abrir a seção: centenas de nós a menos no carregamento (LCP/render) -->
+      <details class="lab-details" (toggle)="onCodeToggle($event)">
         <summary>{{ ai.codeTitle }}</summary>
-        <app-lab-code [refs]="code()" [snippets]="snippets()"></app-lab-code>
+        @if (codeOpened()) {
+          <app-lab-code [refs]="code()" [snippets]="snippets()"></app-lab-code>
+        }
       </details>
     }
   </div>

@@ -7,11 +7,13 @@
  *  2. Insere o JSON-LD (src/structured-data.json) em todas as páginas.
  *  3. Insere a Content Security Policy (meta) com hashes dos scripts inline.
  *  4. Gera docs/404.html (shell da aplicação para rotas dinâmicas).
+ *  5. Declara <link rel="modulepreload"> dos chunks da rota (componente carregado sob demanda e seus
+ *     imports estáticos): o navegador baixa tudo em paralelo, sem a cascata chunk → import → import.
  *
  * Sem Chrome disponível, executa apenas os passos 2 a 4 e avisa.
  */
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { execFileSync } from 'node:child_process';
@@ -92,6 +94,35 @@ function cleanSnapshot(html) {
   );
 }
 
+// Grafo de módulos do build: imports estáticos de cada chunk e chunks das rotas (loadComponent/loadChildren)
+const staticImports = new Map();
+const routeChunks = new Set();
+for (const file of readdirSync(docs).filter((n) => n.endsWith('.js'))) {
+  const code = readFileSync(join(docs, file), 'utf8');
+  staticImports.set(file, [...code.matchAll(/(?:^|[;}\s])(?:import|export)\s*(?:[^'"`;()]*?from\s*|)["'`]\.\/([\w.-]+\.js)["'`]/g)].map((m) => m[1]));
+  // Componentes e módulos carregados sob demanda: loadComponent/loadChildren ou import(...).then((m) => m.XComponent)
+  for (const m of code.matchAll(/import\(["'`]\.\/([\w.-]+\.js)["'`]\)(?:\.then\(\w+=>\w+\.\w+(?:Component|Module|Routes|ROUTES)\))?/g)) if (m[0].includes('.then') || /load(?:Component|Children):\(\)=>$/.test(code.slice(Math.max(0, m.index - 22), m.index))) routeChunks.add(m[1]);
+}
+
+/** Chunks a pré-carregar: rotas efetivamente usadas pela página e o fechamento dos seus imports estáticos */
+function routePreloads(loaded, html) {
+  const present = new Set([...html.matchAll(/(?:src|href)="([\w.-]+\.js)"/g)].map((m) => m[1]));
+  const out = new Set();
+  const visit = (file) => {
+    if (out.has(file) || present.has(file) || !staticImports.has(file)) return;
+    out.add(file);
+    staticImports.get(file).forEach(visit);
+  };
+  loaded.filter((file) => routeChunks.has(file)).forEach(visit);
+  return [...out];
+}
+
+function addPreloads(html, files) {
+  if (!files.length) return html;
+  const links = files.map((file) => `<link rel="modulepreload" href="${file}">`).join('');
+  return html.replace('</head>', `${links}</head>`);
+}
+
 const shell = readFileSync(join(docs, 'index.html'), 'utf8');
 writeFileSync(join(docs, '404.html'), finalize(shell));
 
@@ -111,14 +142,16 @@ try {
     // Diagrama BPMN e sua folha de estilos: recriados pelo bpmn-js no navegador
     await chrome.evaluate(`document.querySelectorAll('link[href$="/bpmn.css"]').forEach((e) => e.remove()); document.querySelectorAll('.wf-canvas').forEach((e) => e.replaceChildren())`);
     const html = await chrome.evaluate('document.documentElement.outerHTML');
+    const loaded = await chrome.evaluate(`performance.getEntriesByType('resource').map((e) => new URL(e.name).pathname.split('/').pop()).filter((n) => n.endsWith('.js'))`);
     // Um recurso pedido em tempo de execução gravaria o endereço do servidor local na página publicada
     if (html.includes(url)) throw new Error(`Endereço local no HTML de ${route.path}`);
     const title = await chrome.evaluate('document.title');
     const words = await chrome.evaluate(`(document.querySelector('main')?.innerText || '').split(/\\s+/).filter(Boolean).length`);
     const target = route.path === '/' ? join(docs, 'index.html') : join(docs, route.path, 'index.html');
     mkdirSync(dirname(target), { recursive: true });
-    writeFileSync(target, finalize(inlineStyles(cleanSnapshot(html))));
-    results.push(`${route.path.padEnd(48)} ${String(words).padStart(5)} palavras · ${title}`);
+    const preloads = routePreloads(loaded, html);
+    writeFileSync(target, finalize(addPreloads(inlineStyles(cleanSnapshot(html)), preloads)));
+    results.push(`${route.path.padEnd(48)} ${String(words).padStart(5)} palavras · ${String(preloads.length).padStart(2)} preload · ${title}`);
   }
 } finally {
   chrome.close();

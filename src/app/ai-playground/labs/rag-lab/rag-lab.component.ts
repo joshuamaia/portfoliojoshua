@@ -11,7 +11,7 @@ import { AiLabPageComponent } from '../../shared/ai-lab-page.component';
 import { labPairs } from '../../shared/ai-text';
 import { SNIPPETS } from './rag-lab.snippets';
 import { CODE, EDUCATION, PROMPT, QUESTIONS, SAMPLE_DOCS, STAGES, TEXT } from './rag.content';
-import { RAG_LIMITS, RagDocument, VerifiedSentence, applyThreshold, buildIndex, buildPrompt, extractiveAnswer, retrieve, semanticRetrieve, verifyAnswer } from './rag.engine';
+import { RAG_LIMITS, RagDocument, VerifiedSentence, applyThreshold, buildIndex, buildPrompt, extractiveAnswer, retrieve, semanticRetrieve, compactContext, compactPrompt, checkGeneration, GenerationCheck, GenerationProblem } from './rag.engine';
 
 const STAGE_MS = 420;
 
@@ -53,7 +53,7 @@ export class RagLabComponent {
   readonly minSemantic = signal(0.45);
   readonly minScore = computed(() => (this.mode() === 'semantic' ? this.minSemantic() : this.minLexical()));
   readonly generating = signal(false);
-  readonly generated = signal<{ text: string; model: string; outputTokens: number; ttftMs: number; totalMs: number; tokensPerSecond: number; verified: VerifiedSentence[] } | null>(null);
+  readonly generated = signal<{ text: string; model: string; outputTokens: number; ttftMs: number; totalMs: number; tokensPerSecond: number; verified: VerifiedSentence[]; check: GenerationCheck; sent: string } | null>(null);
   readonly genError = signal('');
   private timer?: ReturnType<typeof setTimeout>;
   private nextDoc = 1;
@@ -147,29 +147,51 @@ export class RagLabComponent {
 
   // #region snippet:generative
   /** Resposta gerativa com o LLM local, sobre o mesmo contexto; sem trechos relevantes o modelo não é chamado */
+  /** Prompt enxuto que vai ao modelo: só as frases mais relevantes dos trechos recuperados */
+  readonly compact = computed(() => {
+    const r = this.retrieval();
+    if (!r || !r.hits.length) return null;
+    const facts = compactContext(this.index(), r.hits, this.question());
+    return facts.length ? compactPrompt(facts, this.question(), this.i18n.lang() === 'en' ? 'en' : 'pt') : null;
+  });
+
   async generate(): Promise<void> {
     const model = this.llm();
     const r = this.retrieval();
-    if (!model || !r || !r.hits.length || this.generating()) return;
+    const p = this.compact();
+    if (!model || !r || !r.hits.length || !p || this.generating()) return;
+    const facts = compactContext(this.index(), r.hits, this.question()).map((f) => f.text);
     this.generating.set(true);
     this.genError.set('');
     try {
       const res = await this.manager.generate(
         model.id,
         [
-          { role: 'system', content: this.t().genSystem },
-          { role: 'user', content: this.prompt() },
+          { role: 'system', content: p.system },
+          { role: 'user', content: p.user },
         ],
-        { temperature: 0, topP: 1, maxNewTokens: 160, repetitionPenalty: 1.1 },
+        { temperature: 0, topP: 1, maxNewTokens: 64, repetitionPenalty: 1.15 },
       );
       const text = res.text.trim();
-      this.generated.set({ text, model: model.name, outputTokens: res.outputTokens, ttftMs: res.ttftMs, totalMs: res.totalMs, tokensPerSecond: res.tokensPerSecond, verified: verifyAnswer(text, r.hits, this.question()) });
+      const check = checkGeneration(text, r.hits, this.question(), facts);
+      this.generated.set({ text, model: model.name, outputTokens: res.outputTokens, ttftMs: res.ttftMs, totalMs: res.totalMs, tokensPerSecond: res.tokensPerSecond, verified: check.verified, check, sent: `${p.system}\n\n${p.user}` });
     } catch (e) {
+      // Falha de inferência não interrompe o laboratório: a resposta extrativa continua valendo
       this.genError.set(this.fmt(this.t().genError, { e: runtimeErrorText(e instanceof Error ? e.message : String(e), (x) => this.i18n.t(x)) }));
     } finally {
       this.generating.set(false);
     }
   }
+
+  problemsText(ps: readonly GenerationProblem[]): string {
+    return ps.map((p) => this.problemText(p)).join('; ');
+  }
+
+  problemText(p: GenerationProblem): string {
+    const t = this.t();
+    return { empty: t.pEmpty, 'too-short': t.pShort, refused: t.pRefused, repetition: t.pRepetition, garbage: t.pGarbage, unsupported: t.pUnsupported, numbers: t.pNumbers }[p];
+  }
+
   // #endregion
 
   setMinScore(v: number): void {

@@ -38,3 +38,6 @@
 .rg-verified{display:grid;gap:6px;margin:0;padding:0;list-style:none;font-size:.86rem}
 .rg-verified li{display:grid;gap:2px;padding:6px 10px;border:1px solid var(--border);border-left:4px solid var(--warning);border-radius:var(--radius-sm)}
 .rg-verified li.rg-ok{border-left-color:var(--success)}
+.rg-fallback{padding:8px 10px;border-left:4px solid var(--warning);background:var(--warning-soft);border-radius:var(--radius-sm);color:var(--text)}
+.rg-criteria{margin:8px 0;font-size:.86rem}
+.rg-criteria summary{cursor:pointer;min-height:32px}

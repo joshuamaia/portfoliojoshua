@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { DeviceCapabilities, detectCapabilities, planModel } from './compat';
 import { MODEL_CACHE, deleteCached, readCache } from './model-cache';
-import { LOCAL_MODELS, MODEL_HOST, ORT_RUNTIME, localModel, modelsFor } from './model-catalog';
+import { CAPABILITIES, LOCAL_MODELS, MODEL_HOST, ORT_RUNTIME, localModel, modelsFor } from './model-catalog';
 import { ModelManagerService } from './model-manager.service';
 import { RUNTIME_BACKEND, RuntimeBackend, RuntimeEvent, RuntimeOp } from './runtime-backend';
 import { GenerateResult } from './runtime.protocol';
@@ -68,6 +68,25 @@ describe('AI Playground runtime: compatibilidade (planModel)', () => {
     expect(plan.warnings).toEqual([]);
     expect(plan.downloadMb).toBe(Math.round(118 + m.extraMb + ORT_RUNTIME.sizeMb));
     expect(planModel(m, caps(), true).downloadMb).toBe(Math.round(118 + m.extraMb));
+  });
+
+  it('Qwen2.5 usa q4 no WebGPU mesmo com shader-f16 (q4f16 gerou texto sem sentido nos testes)', () => {
+    const qwen = model('qwen2.5-0.5b');
+    expect(qwen.variants.webgpu.map((v) => v.dtype)).toEqual(['q4']);
+    expect(planModel(qwen, caps()).dtype).toBe('q4');
+  });
+
+  it('capacidades verificadas: só nos modelos de texto, todas as tarefas declaradas e níveis válidos', () => {
+    for (const m of LOCAL_MODELS) {
+      if (m.task === 'feature-extraction') {
+        expect(m.verified).withContext(m.id).toBeUndefined();
+        continue;
+      }
+      expect(Object.keys(m.verified ?? {}).sort()).withContext(m.id).toEqual([...CAPABILITIES].sort());
+      for (const level of Object.values(m.verified!)) expect(['ok', 'weak', 'fail', 'untested']).toContain(level);
+    }
+    // o único modelo que respondeu bem em português nos testes
+    expect(modelsFor('text-generation').filter((m) => m.verified?.['chat-pt'] === 'ok').map((m) => m.id)).toEqual(['qwen2.5-0.5b']);
   });
 
   it('com WebGPU sem shader-f16 cai para q4', () => {

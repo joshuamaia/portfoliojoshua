@@ -374,12 +374,12 @@ Seção em `/ai-playground` (item **AI Playground** do menu, com ícone de cére
 | AI Fundamentals | **Context Window Lab** | `/ai-playground/context-window` | Conversa e documentos contados com o tokenizador local; capacidade de 256 tokens a **1.000.000** (ou personalizada), reserva para a resposta, estratégias de corte comparadas lado a lado, o que saiu e os fatos perdidos, histórico sintético de até 100 mil turnos calculado por aritmética, validação contra a janela do modelo carregado e resumo gerativo opcional |
 | Generative AI | **Local LLM Lab** | `/ai-playground/local-llm` | Chat com um **LLM real rodando no navegador** (Transformers.js + ONNX Runtime, WebGPU ou WebAssembly), com System Prompt, temperatura, Top-P, limite de tokens, streaming, interrupção e métricas medidas (1º token, tempo total, tokens/s); modo demonstrativo sem download, identificado como simulado |
 | Generative AI | **Temperature & Sampling Lab** | `/ai-playground/sampling` | Softmax estável com temperatura, Top-K, Top-P e renormalização sobre logits **editáveis** (adicionar e remover candidatos, distribuições prontas, logits ×100), entropia, amostragem com semente, observado × teórico e comparação de configurações |
-| Generative AI | **Prompt Engineering Lab** | `/ai-playground/prompt` | Editor de prompt por seções (papel, objetivo, contexto, instruções, restrições, formato, exemplos), análise heurística (ambiguidade, conflitos, restrições não mensuráveis, contexto sem delimitação, injeção), notas por critério, 12 modelos, versões salvas, comparação A/B, demonstração de *prompt injection* com mitigação e execução opcional no LLM local |
+| Generative AI | **Prompt Engineering Lab** | `/ai-playground/prompt` | Editor de prompt por seções (papel, objetivo, contexto, instruções, restrições, formato, exemplos), análise heurística sensível ao idioma (detecta português, inglês ou mistura; termos vagos por palavra inteira e com exceções de contexto, como “some” e “legal”; ambiguidade, conflitos, restrições não mensuráveis, contexto sem delimitação, injeção), com exemplos positivos e negativos avaliados ao vivo, notas por critério, 12 modelos, versões salvas, comparação A/B, demonstração de *prompt injection* com mitigação e execução opcional no LLM local |
 | Machine Learning | **Embedding & Similarity Lab** | `/ai-playground/embeddings` | Vetores **TF-IDF** com cosseno, matriz e projeção 2D por PCA; opcionalmente, **embeddings semânticos reais** (MiniLM) em um espaço vetorial separado, com a comparação lexical × semântico por par |
 | Machine Learning | **Vector Search Lab** | `/ai-playground/vector-search` | Base de documentos fictícios editável e importável (JSON, CSV, TXT); busca exata (cosseno, euclidiana, Manhattan, produto interno), BM25, híbrida (RRF ou pesos) e aproximada por **LSH** com recall medido; filtros, mapa 2D e simulação de crescimento até 20 mil vetores |
 | Machine Learning | **Neural Network Lab** | `/ai-playground/neural-network` | **Treino real** de um MLP no navegador (forward, backpropagation, SGD/Momentum/Adam), 6 conjuntos de dados sintéticos com semente (4 de classificação e 2 de regressão), fronteira de decisão ao vivo, curvas de perda e acurácia (treino × validação), diagnóstico de underfit/overfit, pesos, gradientes e pontos manuais |
-| AI Architecture & Engineering | **RAG Lab** | `/ai-playground/rag` | Chunking, TF-IDF, índice invertido e recuperação Top-K; recuperação **semântica** opcional, relevância mínima e recusa por contexto insuficiente, resposta extrativa e, opcionalmente, **gerativa** com o LLM local, lado a lado, com verificação de ancoragem por frase |
-| AI Architecture & Engineering | **AI Agent Lab** | `/ai-playground/agent` | Agente como máquina de estados, com 4 cenários, ferramentas reais sobre dados fictícios, falhas, retentativas e limites; **cenário personalizado** (sequência de ferramentas e condição de conclusão) e planejamento opcional por LLM, sempre validado antes de executar |
+| AI Architecture & Engineering | **RAG Lab** | `/ai-playground/rag` | Chunking, TF-IDF, índice invertido e recuperação Top-K; recuperação **semântica** opcional, relevância mínima e recusa por contexto insuficiente, resposta extrativa (o caminho confiável) e, opcionalmente, **gerativa** com o LLM local a partir de um contexto enxuto (até 4 frases numeradas); a resposta gerativa só é usada se passar por critérios determinísticos (não vazia, sem repetição em laço, sem lixo, números presentes nos fatos, frases apoiadas nos trechos); caso contrário, **fallback extrativo** com o motivo na tela |
+| AI Architecture & Engineering | **AI Agent Lab** | `/ai-playground/agent` | Agente como máquina de estados, com 4 cenários, ferramentas reais sobre dados fictícios, falhas, retentativas e limites; **cenário personalizado** (sequência de ferramentas e condição de conclusão) e planejamento opcional por LLM: até 2 tentativas (temperatura 0 e 0,3), leitura tolerante do JSON, validação de cada passo, motivos de rejeição por tentativa e **fallback automático para o planejador por regras**; um plano inválido nunca é executado |
 | AI Architecture & Engineering | **AI Pipeline Lab** | `/ai-playground/pipeline` | Editor visual de pipelines de IA (arrastar, conectar, teclado), 20 componentes (entrada, prompt de sistema, documentos, chunking, tokenização, embeddings, vector store, recuperação, reranking, contexto, template, LLM, agente, ferramentas, parser, guardrails, validador, cache, observabilidade e saída), validação de tipos e ciclos, execução animada com falhas e retentativas, log de entrada/saída, métricas, 5 modelos prontos e importação/exportação em JSON |
 
 Cada laboratório tem as seções **como usar**, **o que é**, **como funciona**, **onde é usado**, **qual problema resolve**, **uso corporativo**, **matemática** (quando se aplica), **algoritmos**, **tecnologias**, **exemplos**, **limitações**, **demonstração × produção** e trechos reais do código-fonte (extraídos por `scripts/generate-snippets.mjs`, que inclui em cada laboratório só os trechos de `core/` que ele cita).
@@ -419,21 +419,38 @@ Cada laboratório tem as seções **como usar**, **o que é**, **como funciona**
 |---|---|---|---|---|---|
 | SmolLM2 135M Instruct (`HuggingFaceTB/SmolLM2-135M-Instruct`) | Geração de texto | Apache-2.0 | 118–182 MB (WebGPU) · 137 MB (WASM) | `12fd25f773` | Local LLM, Prompt, RAG, Agent, Context Window, Pipeline, Tokenization |
 | SmolLM2 360M Instruct (`HuggingFaceTB/SmolLM2-360M-Instruct`) | Geração de texto | Apache-2.0 | 273–388 MB · 365 MB | `a10cc1512e` | Idem |
-| Qwen2.5 0.5B Instruct (`onnx-community/Qwen2.5-0.5B-Instruct`) | Geração de texto (multilíngue) | Apache-2.0 | 483–786 MB · 512 MB | `22942cb7d7` | Idem; recomendado só com WebGPU |
+| Qwen2.5 0.5B Instruct (`onnx-community/Qwen2.5-0.5B-Instruct`) | Geração de texto (multilíngue) | Apache-2.0 | 786 MB (WebGPU, q4) · 512 MB | `22942cb7d7` | Idem; só com WebGPU |
 | all-MiniLM-L6-v2 (`Xenova/all-MiniLM-L6-v2`) | Embeddings (384 dim.) | Apache-2.0 | 23 MB | `751bff3718` | Embedding, Vector Search, RAG, Pipeline, Tokenization |
 | paraphrase-multilingual-MiniLM-L12-v2 (`Xenova/paraphrase-multilingual-MiniLM-L12-v2`) | Embeddings multilíngues | Apache-2.0 | 118 MB | `2c4055b120` | Idem |
+
+Capacidades **verificadas** dos modelos de texto (testes reais em 23/12/2026, temperatura 0, Chrome 159 com WebGPU numa GPU integrada Intel Gen-12LP; 6 perguntas no Local LLM Lab, 5 perguntas respondíveis por idioma no RAG Lab e 5 objetivos por idioma no AI Agent Lab). O painel mostra esta tabela antes do download, pré-seleciona o melhor modelo verificado para a tarefa do laboratório e avisa quando o escolhido não serve:
+
+| Modelo | Conversa (en) | Conversa (pt) | JSON simples | RAG | Plano do agente |
+|---|---|---|---|---|---|
+| SmolLM2 135M | instável | instável | inadequado | inadequado | inadequado |
+| SmolLM2 360M | adequado | inadequado | adequado | instável | instável |
+| Qwen2.5 0.5B | adequado | adequado | adequado | instável | inadequado |
+
+O que os testes mostraram:
+
+- **Qwen2.5 0.5B.** Em WebGPU com a variante **q4f16**, gerou texto sem sentido em todas as perguntas nesta GPU (repetição em laço e caracteres chineses). A variante **q4** (ativações em 32 bits) respondeu corretamente às mesmas perguntas em português e inglês (“A capital da França é Paris.”, JSON `{"city": "Rome", "country": "Italy"}`). Por isso o catálogo oferece só q4 para ele no WebGPU (786 MB em vez de 483 MB), a ~20 tokens/s. No RAG, com os critérios finais, aceitou 2 respostas em português (ambas corretas: 15 minutos para SEV1 e R$ 120 de alimentação) e recusou 3, entre elas “três dias” de antecedência para férias, quando o fato enviado dizia 30. Em inglês, aceitou 2 de 5. No agente, confundiu as ferramentas (usou `data` para documentos e buscas): a validação recusou 9 de 10 planos e o planejador por regras assumiu.
+- **SmolLM2 360M.** Respondeu bem em inglês e gerou JSON válido, mas em português inventou (“A capital da França é o Estado Unido”). No RAG, nenhuma resposta em português foi usável; em inglês, 3 foram aceitas, e uma delas apenas copiava uma regra de senha que não responde à pergunta (falso positivo dos critérios). No agente, 10 de 10 planos tinham JSON válido, mas os passos não tinham relação com o objetivo (por exemplo, buscar “connection pool” para comparar Kafka e RabbitMQ): a validação confere a estrutura, não a relevância.
+- **SmolLM2 135M.** Respostas simples em inglês, às vezes no idioma errado; em português, repetição e texto sem sentido. Inadequado para RAG e agente.
+- **Embeddings (MiniLM L6).** Carregou e calculou similaridades em Chrome e Edge (WebGPU) e em Firefox e WebKit (WebAssembly), com o mesmo resultado (87,2% a 87,3% no primeiro par do exemplo).
+- **Geração estruturada.** O Transformers.js 4.3.2 não tem geração restrita por gramática ou esquema JSON (só processadores de penalidade, tokens proibidos e tamanho mínimo). Por isso o JSON é pedido com formato explícito e exemplos, lido com `JSON.parse` de forma tolerante e validado depois.
 
 Como os modelos funcionam:
 
 - **Ciclo de vida.** Um serviço único (`ModelManagerService`) controla os estados de cada modelo: não carregado → verificando compatibilidade → aguardando confirmação → baixando (com progresso e cancelamento) → carregando → disponível → executando → descarregado, ou erro com nova tentativa.
-- **Compatibilidade.** Antes de oferecer o download, o painel verifica Web Workers, WebAssembly, WebGPU, memória e armazenamento disponíveis. Em aparelhos sem WebGPU ou com pouca memória, a escolha se ajusta ou o download fica bloqueado.
+- **Compatibilidade.** Antes de oferecer o download, o painel verifica Web Workers, WebAssembly, WebGPU (com `shader-f16`), memória e armazenamento disponíveis e mostra onde o modelo vai rodar (WebGPU ou WebAssembly) e a quantização. Em aparelhos sem WebGPU ou com pouca memória, a escolha se ajusta ou o download fica bloqueado (o Qwen2.5 só é oferecido com WebGPU).
 - **Isolamento.** A inferência roda num Web Worker dedicado (`model-runtime.worker.ts`), sem travar a interface.
 - **Requisições controladas.** O `fetch` usado pela biblioteca é substituído. Só são permitidos o próprio site, `huggingface.co` e o CDN do Hub (`*.hf.co`, para onde os arquivos são redirecionados). Em `huggingface.co`, só os repositórios do catálogo, sempre na **revisão fixada**: pedidos para `main` são reescritos para o commit fixado. Tudo sem cookies e sem referer.
+- **Pré-carregamento.** Cada página pré-renderizada declara `modulepreload` para os chunks da sua rota (lidos do grafo de imports do build), para o navegador baixá-los em paralelo; vocabulários, modelos e o runtime nunca entram nessa lista.
 - **Runtime self-hosted.** O runtime do ONNX (`ort-wasm-simd-threaded.asyncify.wasm`, cerca de 27 MB) é servido pelo próprio site em `assets/ort/`. Ele é baixado apenas quando um modelo é carregado.
 - **Cache.** Os arquivos ficam no Cache Storage do navegador. O Local LLM Lab mostra o espaço ocupado e permite apagar cada modelo.
 - **Bibliotecas.** As versões ficam fixadas no `package.json`: `@huggingface/transformers` 4.3.2 e `onnxruntime-web` como dependência dela. Elas só entram em chunks carregados sob demanda, nunca no bundle inicial.
 
-Navegadores testados: **somente Chromium (Chrome Headless 159 e o Chromium do Playwright)**. Outros navegadores não foram testados.
+Navegadores testados: ver [Navegadores](#navegadores-ai-playground) em Resultados obtidos.
 
 ### Real × simulado (AI Playground)
 
@@ -581,6 +598,7 @@ npm start                 # http://localhost:4200
 | `npm run build` | `static` + build de produção em `docs/` + pré-renderização |
 | `npm run test:ci` | Testes unitários (Karma, ChromeHeadless) |
 | `npm run e2e` | Testes e2e e de acessibilidade sobre `docs/` (rode o build antes) |
+| `npx playwright test -c playwright.browsers.config.ts` | Fluxos e2e em Firefox, Edge, WebKit e emulação de celular (exige `npx playwright install firefox webkit`) |
 | `npm run perft` | Perft do gerador de lances do Xadrez até a profundidade 5 nas seis posições de referência (`-- --depth N`, `-- --fen "<FEN>"`, `-- --divide`) |
 | `npm run lighthouse` | Lighthouse mobile e desktop sobre `docs/` |
 | `npm run og-image` | Regera a imagem de compartilhamento |
@@ -704,6 +722,8 @@ Para criar um novo token, defina-o em `:root` e nos blocos de tema e de alto con
 npm run test:ci      # unitários
 npm run build
 npm run e2e          # e2e + acessibilidade (axe-core) sobre docs/
+npx playwright install firefox webkit
+npx playwright test -c playwright.browsers.config.ts   # Firefox, Edge, WebKit e emulação de celular
 npm run lighthouse   # Lighthouse mobile e desktop
 ```
 
@@ -717,13 +737,14 @@ npm run lighthouse   # Lighthouse mobile e desktop
   - **Runtime.** Catálogo de modelos (revisões de 40 caracteres hexadecimais, licença e hosts permitidos), plano de compatibilidade por aparelho e detecção de capacidades com navegador falso, além do cache de modelos. O `ModelManagerService` usa um backend falso. Os testes cobrem: nada criado antes da confirmação, ciclo de vida completo, erros, cancelamento durante o download, streaming, interrupção e delegação de embeddings e tokenização.
   - **Matemática.** Álgebra linear, busca exata, BM25, LSH (recall em relação à busca exata) e RRF. Atenção: linhas somando 1, máscara causal e formatos multi-head. Backpropagation conferida por diferenças finitas, conjuntos de dados determinísticos e PCA.
   - **Pipeline.** Registro de componentes, validação (ciclos, tipos, entradas opcionais), execução determinística dos 5 modelos prontos, falha forçada com retentativas e fallback (a resposta degradada não entra no cache), cache hit pulando o LLM, import/export com JSON inválido ou grande demais, e guardrails.
-  - **Prompt.** Montagem e análise heurística, e os 12 modelos em pt e en.
+  - **Prompt.** Montagem e análise heurística, os 12 modelos em pt e en, detecção de idioma e termos vagos por palavra inteira com exceções de contexto (“Some os valores”, “requisitos legais”, “bom dia”, “some 3 items”), em exemplos positivos e negativos.
   - **Vector Search.** Importação de JSON, CSV e TXT com limites, filtros e benchmark determinístico.
   - **Neural Network.** XOR com acurácia de treino de pelo menos 90%, execução determinística e cada diagnóstico.
   - **Local LLM.** Modo demonstrativo.
-  - **RAG.** Recuperação semântica, limiar, e verificação de ancoragem (eco da pergunta e frases repetidas não contam).
+  - **RAG.** Recuperação semântica, limiar, verificação de ancoragem (eco da pergunta e frases repetidas não contam; radical de 5 letras), contexto enxuto, prompt por idioma, critérios de aceitação com as saídas ruins reais dos modelos (repetição, lixo, “três dias” contra 30 nos fatos), fallback extrativo exibido no componente e código montado só ao abrir a seção.
   - **Sampling.** Logits editáveis, formas prontas e softmax estável com logits na casa de milhares.
-  - **Agent.** Validação de planos (lista de permissões, `{n}`, ids herdados do protótipo), plano do LLM lido sem `eval` e as três condições de conclusão.
+  - **Agent.** Validação de planos (lista de permissões, `{n}`, ids herdados do protótipo), plano do LLM lido sem `eval` e de forma tolerante (lista, `{"steps"}`, passo único, bloco ```json e objetos recuperados de JSON quebrado, sempre validados), exemplos do prompt válidos, duas tentativas com temperaturas diferentes, fallback para o planejador por regras após rejeição ou falha de inferência (sem executar nada) e as três condições de conclusão.
+  - **Painel de modelos.** Capacidades verificadas declaradas para todas as tarefas, Qwen2.5 só em q4 no WebGPU, pré-seleção do melhor modelo para a tarefa (desempate pelo idioma) e aviso quando o escolhido não serve.
   - **Context Window.** Histórico longo (somas exatas e 2.000 cálculos com 10⁹ turnos em menos de 500 ms).
 - **Xadrez (unitários)**: perft de 1 a 4 meios-lances na posição inicial e nas posições de referência, Zobrist incremental igual ao recálculo em partidas aleatórias, transposições, roque, en passant, promoção, cravadas, todos os empates (inclusive reivindicação com lance anunciado e posição morta que não pode ser declarada enquanto houver mate possível), FEN inválido por tipo de erro, SAN com desambiguação, PGN com variantes e entradas inválidas, avaliação simétrica, TT (substituição e estatísticas), mate em 1 e em 2, captura de dama solta em todos os níveis exceto o aleatório, minimax e alfa-beta com o mesmo valor, aprofundamento iterativo (inclusive no minimax), orçamento de tempo, lance de reserva, regra dos 50 lances e repetição dentro da busca, árvore de decisão, comparador, análise de lances, relógio, cancelamento e Web Worker real, além do componente (lances legais, mate com estatística e partida arquivada, promoção, reivindicação, retomada, importação de PGN com confirmação, editor de posição, Modo Desenvolvedor e médias por lado no computador × computador).
 - **E2E (Playwright + axe-core)** sobre o build servido como no GitHub Pages:
@@ -739,16 +760,17 @@ npm run lighthouse   # Lighthouse mobile e desktop
 
 ## Resultados obtidos
 
-Testes, build e Lighthouse do AI Playground de 23/12/2026, após os 6 novos laboratórios e as evoluções dos existentes. As linhas gerais de Lighthouse e Core Web Vitals abaixo são de 07/12/2026 (antes do Dev Playground) e não foram medidas de novo, exceto as páginas listadas na tabela do AI Playground.
+Testes, build e Lighthouse de 23/12/2026, após o refinamento do AI Playground (modelos avaliados, fallbacks, desempenho e navegadores). As linhas gerais de Lighthouse e Core Web Vitals abaixo são de 07/12/2026 (antes do Dev Playground) e não foram medidas de novo, exceto as páginas listadas na tabela do AI Playground.
 
 | Verificação | Resultado |
 |---|---|
-| Testes unitários | **955 aprovados** (eram 778 antes dos novos laboratórios de IA) |
-| Testes e2e e de acessibilidade | **649 aprovados** (eram 576) |
+| Testes unitários | **985 aprovados** (eram 955 antes do refinamento e 778 antes dos novos laboratórios de IA) |
+| Testes e2e e de acessibilidade (Chrome) | **649 aprovados** |
+| E2E em outros motores (`playwright.browsers.config.ts`) | Firefox **89/89**, Edge **89/89**, WebKit **87/89**, Pixel 7 (Chrome) **14/14**, iPhone 14 (WebKit) **14/14**; ver [Navegadores](#navegadores-ai-playground) |
 | axe-core | **0 violações** graves ou críticas em 416 varreduras (52 páginas × 4 combinações × desktop e celular) |
 | Perft do Xadrez (`npm run perft`) | **todas as contagens conferem** até a profundidade 5 nas seis posições de referência |
 | Lighthouse desktop | Desempenho **99–100**, Acessibilidade **100**, Boas práticas **100**, SEO **100** |
-| Lighthouse mobile (simulação de 4G lento) | Desempenho **89–91**, Acessibilidade **100**, Boas práticas **100**, SEO **100** |
+| Lighthouse mobile (simulação de 4G lento) | Desempenho **86–93** (página inicial 92, AI Playground 93), Acessibilidade **100**, Boas práticas **100**, SEO **100** |
 | Core Web Vitals (laboratório) | Desktop: LCP 0,7–0,8 s, CLS 0, TBT 0 ms. Mobile: LCP 3,0–3,3 s, CLS ≤ 0,01, TBT 60–150 ms |
 
 **Antes × depois (Lighthouse mobile, página inicial):** CSS inicial de 253 KB para 54 KB, JavaScript inicial de 705 KB para 328 KB e CLS de 0,29 para 0. Também saíram as requisições ao Google Fonts e ao jsDelivr.
@@ -765,18 +787,61 @@ Testes, build e Lighthouse do AI Playground de 23/12/2026, após os 6 novos labo
 
 **Lighthouse do AI Playground (simulação, build de produção servido localmente)**, antes (22/12/2026) → depois (23/12/2026):
 
-| Página | Mobile (desempenho) | Desktop (desempenho) | A11y / BP / SEO | Observação |
+| Página | Mobile: 22/12 → 23/12 → refinamento | Desktop | A11y / BP / SEO | LCP mobile (refinamento) |
 |---|---|---|---|---|
-| `/` | 89 → 89 | 99 → 99 | 100 / 100 / 100 | sem mudança |
-| `/ai-playground/` | 89 → 90 | 99 → 99 | 100 / 100 / 100 | |
-| `/ai-playground/tokenization/` | 88 → 88 | 97 → 99 | 100 / 100 / 100 | CLS desktop 0,096 → 0,017 |
-| `/ai-playground/rag/` | 89 → **84** | 99 → 99 | 100 / 100 / 100 | regressão: LCP mobile 3,4 → 3,9 s (repetido duas vezes) |
-| `/ai-playground/local-llm/` | novo: 85 | novo: 99 | 100 / 100 / 100 | |
-| `/ai-playground/neural-network/` | novo: 86 | novo: 99 | 100 / 100 / 100 | |
-| `/ai-playground/pipeline/` | novo: 81–83 | novo: 99 | 100 / 100 / 100 | LCP mobile 4,2 s |
-| `/ai-playground/attention/` | novo: 87 | novo: 99 | 100 / 100 / 100 | |
+| `/` | 89 → 89 → **92** | 99 → **100** | 100 / 100 / 100 | 2,9 s |
+| `/ai-playground/` | 89 → 90 → **93** | 99 → **100** | 100 / 100 / 100 | 2,9 s |
+| `/ai-playground/tokenization/` | 88 → 88 → **90** | 97 → 99 → **100** | 100 / 100 / 100 | 3,4 s |
+| `/ai-playground/rag/` | 89 → 84 → **89** | 99 → **100** | 100 / 100 / 100 | 3,4 s (era 3,9 s) |
+| `/ai-playground/local-llm/` | 85 → **89** | 99 | 100 / 100 / 100 | 3,4 s |
+| `/ai-playground/neural-network/` | 86 → **88** | 99 | 100 / 100 / 100 | 3,4 s |
+| `/ai-playground/pipeline/` | 81–83 → **86** | 99 | 100 / 100 / 100 | 3,8 s (era 4,2 s) |
+| `/ai-playground/attention/` | 87 → **88** | 99 | 100 / 100 / 100 | 3,4 s |
+| `/ai-playground/agent/` | não medido → **87** | 99 | 100 / 100 / 100 | 3,6 s |
+| `/ai-playground/prompt/` | não medido → **89** | 100 | **99 → 100** | 3,4 s |
 
-A queda do RAG Lab no mobile vem da página maior (painel de modelos, seção gerativa e comparação; HTML pré-renderizado de 207 KB para 236 KB, além de um chunk maior). Adiar a seção com `@defer (on viewport)` foi testado e não mudou a nota (84), além de acrescentar 1,6 KB ao JavaScript inicial, por isso foi revertido. A regressão fica registrada como pendência.
+**Investigação da regressão do RAG Lab (84).** No relatório do Lighthouse, o elemento de LCP é o subtítulo da página, que já vem no HTML pré-renderizado: 88% do LCP era *render delay*, ou seja, a espera pelo Angular iniciar e redesenhar a página. Duas causas foram medidas e tratadas:
+
+1. **DOM.** A página tinha 1.120 nós (contra 752 no Tokenization Lab), e 721 deles eram os trechos de código com destaque de sintaxe, montados dentro de uma seção fechada. O código agora só é montado quando a seção é aberta (`ai-lab-page`), e o RAG Lab caiu para 513 nós. Sozinha, essa mudança não alterou a nota (82–84, dentro da variação).
+2. **Cascata de chunks.** Cada laboratório é um chunk *lazy* que importa outros chunks; o navegador só descobre cada nível depois de baixar o anterior. O pré-renderizador agora declara `<link rel="modulepreload">` para o chunk da rota e todos os seus imports estáticos (lidos do próprio build). Dados carregados sob demanda, como os vocabulários do tokenizador, ficam de fora. Com isso, o RAG Lab foi de 84 para **89** e as demais páginas subiram de 2 a 4 pontos, sem mudar o JavaScript baixado.
+
+O `@defer` testado antes continua revertido. Na página do Prompt Lab, títulos `h4` logo abaixo de `h2` derrubavam a acessibilidade para 99; viraram `h3`.
+
+**Tamanho de `docs/` (77,3 MB; era 41,2 MB na primeira versão do AI Playground):** runtime do ONNX 26,9 MB (um único arquivo, a variante *asyncify*, usada tanto no WebGPU quanto no WebAssembly), JavaScript 17,2 MB, imagens 18,8 MB, HTML pré-renderizado 12,9 MB (era 13,7 MB: o código dos laboratórios saiu do HTML inicial). Não há arquivos órfãos: todo `.js` publicado é referenciado. Os quatro vocabulários do tokenizador aparecem duas vezes (cerca de 4,4 MB): uma cópia é do Web Worker, a outra é do fallback sem worker. A cópia do fallback só é baixada quando o navegador não tem Web Workers e foi mantida, porque é o mecanismo de compatibilidade. Nenhum desses arquivos é baixado ao abrir o currículo.
+
+**Bytes transferidos por cenário** (Chrome, cache vazio, servidor local com gzip como o GitHub Pages, rolando a página até o fim):
+
+| Cenário | Requisições | Transferido | Runtime ou modelo baixado? |
+|---|---|---|---|
+| Currículo (`/`) | 14 | 340,7 KB | não (nenhum `.wasm`, `.onnx` ou `assets/ort/`; nenhum host externo) |
+| Hub do AI Playground | 14 | 338,0 KB | não |
+| Tokenization, Attention, Context Window e Prompt | 24–26 | 817–845 KB | não (incluem o vocabulário cl100k_base do tokenizador) |
+| Sampling, Local LLM, Embedding, Vector Search, Neural Network, RAG e Agent | 17–26 | 350–390 KB | não |
+| AI Pipeline | 31 | 418,7 KB | não |
+| Ativar o SmolLM2 135M (Local LLM Lab, WebGPU q4f16) | 53 | **145,6 MB** | sim, só depois da confirmação: modelo 117,8 MB (CDN do Hugging Face), runtime 26,9 MB (próprio site), tokenizador 0,6 MB |
+
+O JavaScript inicial ficou em **613,12 KB / 160,83 KB com gzip** (era 613,12 / 160,89) e o worker de modelos em 561,63 KB / 137,32 KB.
+
+**CSS do AI Pipeline Lab.** O build avisa que o CSS do componente tem 4,58 KB para um orçamento de 4 KB (eram 4,96 KB). A redução veio de agrupar declarações repetidas, sem mudança visual, e corrigiu uma regra que nunca se aplicava (as bordas vermelha e amarela das etapas com falha e com fallback no log perdiam para `.pp-log li`, mais específica). Os 0,58 KB restantes exigiriam dividir o laboratório em componentes ou mover estilos para o CSS global, o que só trocaria os bytes de lugar; o orçamento não foi aumentado.
+
+#### Navegadores (AI Playground)
+
+Os testes e2e do currículo, do Dev Playground e do AI Playground (`playwright.browsers.config.ts`) rodaram nos motores do Playwright 1.65 no Windows, mais emulação de celular. Isso **não** equivale a aparelhos físicos nem ao Safari de um Mac ou iPhone.
+
+| Motor | Testes e2e | WebGPU | WASM, Worker, IndexedDB, Cache Storage, WebGL | Modelo real (MiniLM) |
+|---|---|---|---|---|
+| Chrome 159 | 649/649 (suíte principal) | sim (`shader-f16`) | sim | carregou e calculou (WebGPU) |
+| Edge 159 | 89/89 | sim (`shader-f16`) | sim | carregou e calculou (WebGPU) |
+| Firefox 159 (Playwright) | 89/89 | não | sim | carregou e calculou (WebAssembly) |
+| WebKit 27.2 (Playwright) | 87/89 | não | sim | carregou e calculou (WebAssembly) |
+| Pixel 7 (emulação, Chrome) | 14/14 (AI Playground) | sim | sim | não testado |
+| iPhone 14 (emulação, WebKit) | 14/14 (AI Playground) | não | sim | não testado |
+
+- **WebKit e a CSP.** O WebKit aplica a diretiva `upgrade-insecure-requests` também a `http://127.0.0.1` e troca os pedidos por HTTPS, que o servidor local não tem: a página não iniciava. No GitHub Pages o site é servido em HTTPS, então isso não afeta a publicação. Nos testes, o WebKit usa um servidor que retira só essa diretiva (`serve-docs.mjs --http-local`); o resto da CSP continua valendo.
+- **Falhas no WebKit fora do AI Playground.** Duas falhas se repetiram com um worker só: a Expedição Pixel (o botão de rádio “Infinito” não ficou clicável a tempo) e o Xadrez (arrastar uma peça com o mouse). Ficaram registradas, não corrigidas, porque estão fora do escopo deste refinamento.
+- **Sem WebGPU** (Firefox e WebKit), os laboratórios funcionaram: os modelos pequenos são oferecidos em WebAssembly, e o Qwen2.5 fica bloqueado, com o motivo na tela.
+
+A regressão fica registrada como pendência.
 
 Pontuações automáticas **não comprovam** conformidade com a WCAG: ver limitações e avaliação manual.
 
@@ -785,7 +850,7 @@ Pontuações automáticas **não comprovam** conformidade com a WCAG: ver limita
 ## Limitações conhecidas
 
 - **Conformidade:** a meta é WCAG 2.2 AA, sem declaração de conformidade integral. Não houve auditoria especializada nem sessões de teste com NVDA, JAWS, VoiceOver ou TalkBack; o código segue as práticas esperadas por esses leitores.
-- **LCP no celular:** 3,0–3,3 s em simulação de rede lenta. Sem *hydration*, o Angular recria a página pré-renderizada ao iniciar. A melhoria futura é migrar para SSG com `@angular/ssr` e hydration.
+- **LCP no celular:** 2,9 s no currículo e 3,4–3,8 s nos laboratórios de IA, em simulação de rede lenta. Sem *hydration*, o Angular recria a página pré-renderizada ao iniciar. A melhoria futura é migrar para SSG com `@angular/ssr` e hydration.
 - **PDF:** o jsPDF não gera estrutura de tags (PDF/UA) nem incorpora as fontes padrão. Há metadados, idioma, texto selecionável e links. Na versão visual, a ordem de leitura começa pela coluna lateral; para leitura automatizada, use a versão ATS.
 - **Idiomas:** Architecture Explorer e Engineering Challenges estão apenas em inglês. A versão em inglês usa `?lang=en`, sem páginas pré-renderizadas próprias.
 - **VLibras:** é um serviço externo; disponibilidade, acessibilidade e privacidade dependem dele. A CSP libera `vlibras.gov.br` e o caminho `cdn.jsdelivr.net/gh/spbgovbr-vlibras/`, para onde o serviço redireciona.
@@ -794,14 +859,15 @@ Pontuações automáticas **não comprovam** conformidade com a WCAG: ver limita
 - **Engineering Playground:** a simulação de arquitetura é um modelo didático (filas, tempos log-normais, semente fixa). Ela não mede sistemas reais, e seus números mostram tendências, não capacidade de produtos. Ela roda na thread principal (decisão de projeto: o laço avança a simulação e atualiza a tela no mesmo quadro, e não foi movido para um Web Worker). O banco do SQL Playground fica só em memória: alterações somem ao recarregar, cancelar ou estourar o tempo-limite (o worker é recriado). O dialeto é o SQLite, sem procedures armazenadas nem tipos específicos de outros bancos. O editor de SQL tem destaque de sintaxe, mas não tem autocompletar. Com `prefers-reduced-motion`, as animações passo a passo vão direto ao resultado e o tráfego animado da arquitetura não é desenhado (métricas e gráficos continuam). Não foram feitos testes em aparelhos físicos, só emulação no Playwright.
 - **Laboratórios mais novos:** o Workflow Lab executa só o subconjunto do BPMN descrito acima; em telas estreitas, a paleta do bpmn-js fica oculta e a edição usa o painel de propriedades. No Concurrency Lab, a simulação usa tiques abstratos: ela mostra intercalações possíveis, não o comportamento exato da JVM ou do sistema operacional. No Security Lab, os fluxos são didáticos e não substituem bibliotecas mantidas nem uma revisão de segurança. No Performance Lab, navegadores reduzem a precisão de `performance.now()`, e diferenças pequenas podem ser só variação.
 - **AI Playground:**
-  - **Modelos pequenos.** Os modelos locais são pequenos (135M a 0,5B parâmetros) e erram com frequência. Nos testes em Chromium headless (WebAssembly, sem WebGPU), o SmolLM2 135M respondeu em inglês de forma simples, mas gerou texto sem sentido em português no RAG. Nem o 135M nem o 360M produziram um plano em JSON válido no Agent Lab. A validação recusou esses planos, que é o comportamento esperado.
-  - **Sem WebGPU nos testes.** O Qwen2.5 0.5B, recomendado para português, só é oferecido com WebGPU, e o ambiente de teste não tinha WebGPU. Por isso ele não foi testado.
+  - **Modelos pequenos.** Os modelos locais são pequenos (135M a 0,5B parâmetros) e erram com frequência; ver a tabela de capacidades verificadas. Nenhum deles gerou planos de agente confiáveis, e no RAG mesmo o Qwen2.5 acertou só parte das perguntas.
+  - **Critérios determinísticos.** Os critérios de aceitação da resposta gerativa do RAG e a validação dos planos do agente recusam saídas vazias, repetidas, com números ausentes dos fatos, sem apoio lexical ou com ferramentas e entradas fora da lista. Eles não provam que a resposta está certa: nos testes, uma resposta que não respondia à pergunta foi aceita, e planos válidos podiam ser irrelevantes.
+  - **Testes de modelos.** As capacidades foram medidas numa única máquina (GPU integrada Intel Gen-12LP, Chrome 159). A variante q4f16 do Qwen2.5 falhou nessa GPU; em outras GPUs ela pode funcionar, mas o catálogo usa q4 para não depender disso.
   - **Downloads.** Os modelos têm de 23 MB a 786 MB. O runtime do ONNX, servido pelo site, tem cerca de 27 MB e aumenta o diretório publicado.
   - **Análises por regra.** A verificação de ancoragem do RAG e a análise do Prompt Lab são heurísticas lexicais, não avaliações por modelo.
   - **Simulações.** Os embeddings e as projeções do Attention Lab são aleatórios com semente, não pesos treinados. O histórico longo do Context Window Lab é aritmético. O acréscimo de 4 tokens por mensagem é uma estimativa.
   - **Planejamento padrão.** Sem LLM, o agente planeja por regras e entende só os quatro cenários e o cenário personalizado.
-  - **Navegadores.** Só Chromium foi testado. Outros navegadores e aparelhos físicos não foram testados.
-- **Compatibilidade:** testado no Chrome (desktop e emulação de celular). Os recursos usados (Web Workers, Web Crypto, WebAssembly, `<dialog>`) existem nas versões atuais de Edge, Firefox e Safari, mas o site **não foi testado** nesses navegadores. Sem Web Workers, Web Crypto ou Long Tasks, os laboratórios avisam o que não está disponível.
+  - **Navegadores.** Os fluxos e2e do AI Playground foram executados em Chrome, Edge, Firefox e WebKit do Playwright, e em emulação de celular (Pixel 7 e iPhone 14). Não houve testes em aparelhos físicos nem no Safari de um Mac ou iPhone; o WebKit do Playwright no Windows não equivale ao Safari. WebGPU só estava disponível em Chrome e Edge.
+- **Compatibilidade:** a suíte completa roda no Chrome (desktop e emulação de celular). Os fluxos principais do currículo, do Dev Playground e do AI Playground também rodaram em Edge, Firefox e WebKit do Playwright (ver Navegadores). O Safari real e aparelhos físicos **não foram testados**. Sem Web Workers, Web Crypto ou Long Tasks, os laboratórios avisam o que não está disponível.
 - **Antes da inicialização:** o HTML pré-renderizado é exibido antes do JavaScript, mas os botões só respondem depois que o Angular inicia (poucas centenas de milissegundos em conexões comuns).
 
 ---

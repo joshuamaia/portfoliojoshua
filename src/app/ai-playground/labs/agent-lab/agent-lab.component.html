@@ -173,7 +173,7 @@
 
     <h3 class="lab-sub">{{ t.llmTitle }}</h3>
     <p class="lab-note">{{ t.llmText }}</p>
-    <app-model-panel task="text-generation"></app-model-panel>
+    <app-model-panel task="text-generation" purpose="plan"></app-model-panel>
     @if (llm()) {
       <div class="lab-row">
         <button type="button" class="btn-x btn-primary-x" (click)="planWithLlm()" [disabled]="llmBusy()">{{ t.llmPlan }}</button>
@@ -184,19 +184,35 @@
       @if (llmError()) {
         <p class="lab-error" role="alert">{{ llmError() }}</p>
       }
+      @if (llmAttempts().length) {
+        <h4 class="lab-sub">{{ fmtN(t.llmAttempts, llmAttempts().length) }}</h4>
+        <ol class="ag-attempts">
+          @for (a of llmAttempts(); track a.n) {
+            <li>
+              <strong>{{ fmtN(t.llmAttempt, a.n).replace('{t}', a.temperature.toString()) }}</strong> ·
+              <span class="ai-badge">{{ a.errors.length || !a.steps.length ? t.llmRejected : t.llmAccepted }}</span>
+              <details>
+                <summary>{{ t.llmRaw }}</summary>
+                <pre class="lab-code ag-raw" tabindex="0">{{ a.raw }}</pre>
+              </details>
+              @if (a.errors.length) {
+                <div class="lab-error"><strong>{{ t.invalidPlan }}:</strong>
+                  <ul>@for (e of a.errors; track $index) {<li>{{ i18n.t(e) }}</li>}</ul>
+                </div>
+              }
+            </li>
+          }
+        </ol>
+      }
       @if (llmPlan(); as p) {
-        <h4 class="lab-sub">{{ t.llmRaw }}</h4>
-        <pre class="lab-code ag-raw" tabindex="0">{{ llmRaw() }}</pre>
-        @if (p.errors.length) {
-          <div class="lab-error" role="alert"><strong>{{ t.invalidPlan }}:</strong>
-            <ul>@for (e of p.errors; track $index) {<li>{{ i18n.t(e) }}</li>}</ul>
-          </div>
-        } @else {
-          <p class="lab-note" role="status">{{ fmtN(t.llmValid, p.steps.length) }}</p>
-          <button type="button" class="btn-x btn-primary-x" (click)="acceptLlmPlan()">{{ t.llmAccept }}</button>
-        }
+        <p class="lab-note" role="status">{{ fmtN(t.llmValid, p.steps.length) }}</p>
+        <button type="button" class="btn-x btn-primary-x" (click)="acceptLlmPlan()">{{ t.llmAccept }}</button>
       }
     }
+    @if (llmFallback(); as f) {
+      <p class="lab-note ag-fallback" role="status">⚠ {{ f.scenario ? t.llmFallbackRules.replace('{s}', i18n.t(f.scenario.name)) : t.llmFallbackNone }}</p>
+    }
+    <p class="lab-note">{{ t.structuredNote }}</p>
   </section>
 
   <section class="lab-panel ag-gap" [attr.aria-label]="t.log">

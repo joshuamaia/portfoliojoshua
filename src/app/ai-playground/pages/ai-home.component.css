@@ -29,3 +29,9 @@
 .ah-cat{margin:0 0 36px}
 .ah-cat-title{margin:0 0 4px;font-size:1.35rem;scroll-margin-top:90px}
 .ah-data{padding:18px;border:1px solid var(--border);border-radius:var(--radius)}
+.ah-kinds{margin:10px 0;font-size:.9rem}
+.ah-kinds summary{cursor:pointer;min-height:32px;font-weight:600;color:var(--heading)}
+.ah-kinds dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px;margin:8px 0 0}
+.ah-kinds dl>div{padding:8px 10px;border:1px solid var(--border);border-radius:var(--radius-sm)}
+.ah-kinds dt{font-weight:700;color:var(--heading)}
+.ah-kinds dd{margin:2px 0 0;color:var(--text)}

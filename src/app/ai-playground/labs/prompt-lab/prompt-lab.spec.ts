@@ -1,4 +1,4 @@
-import { PROMPT_LIMITS, PromptAnalysis, PromptSections, SECTION_IDS, SECTION_WEIGHTS, analyzePrompt, assemblePrompt, diffSections, emptySections, isSections, sectionHeading } from './prompt.engine';
+import { PROMPT_LIMITS, PromptAnalysis, PromptSections, SECTION_IDS, SECTION_WEIGHTS, analyzePrompt, assemblePrompt, diffSections, emptySections, isSections, sectionHeading, vagueIn, detectLanguage } from './prompt.engine';
 import { PROMPT_TEMPLATES } from './prompt.templates';
 
 const good = (): PromptSections => ({
@@ -168,5 +168,52 @@ describe('Prompt Lab: modelos prontos', () => {
         expect(assemblePrompt(s, lang).length).withContext(ctx).toBeGreaterThan(0);
       }
     }
+  });
+});
+
+describe('Prompt Lab: termos vagos sensíveis ao idioma e ao contexto', () => {
+  const flags = (text: string) => vagueIn(text, detectLanguage(text));
+
+  it('estima o idioma pelas palavras funcionais', () => {
+    expect(detectLanguage('Some os valores da coluna total e apresente o resultado.')).toBe('pt');
+    expect(detectLanguage('Give some examples of the API and explain the errors.')).toBe('en');
+    expect(detectLanguage('JSON YAML CSV')).toBe('mixed');
+  });
+
+  it('não marca falsos positivos conhecidos em português', () => {
+    expect(flags('Some os valores da coluna total e apresente o resultado.')).toEqual([]);
+    expect(flags('Liste os requisitos legais do contrato.')).toEqual([]);
+    expect(flags('Bom dia! Resuma o texto em 3 tópicos.')).toEqual([]);
+    expect(flags('Responda rápido (até 200 ms) com algumas opções: no máximo 3.')).toEqual([]);
+    expect(flags('Escreva “algo assim” no título, entre aspas.')).toEqual([]);
+  });
+
+  it('continua marcando os termos realmente vagos em português', () => {
+    expect(flags('Faça uma resposta legal e bem bonita.')).toEqual(['legal']);
+    expect(flags('Seja rápido e dê alguns exemplos.').sort()).toEqual(['alguns', 'rápido']);
+    expect(flags('Escreva algo melhor para o cliente.').sort()).toEqual(['algo', 'melhor']);
+  });
+
+  it('aplica as regras do inglês só em prompts em inglês', () => {
+    expect(flags('Write something nice about the product.').sort()).toEqual(['nice', 'something']);
+    expect(flags('Give some examples of the errors, maybe three.').sort()).toEqual(['maybe', 'some']);
+    expect(flags('Return the 3 best options, better than 90% accuracy.')).toEqual([]);
+    expect(flags('Explain the legal requirements for data retention.')).toEqual([]);
+    expect(flags('Good morning! List the 5 errors in the log.')).toEqual([]);
+  });
+
+  it('usa só palavras inteiras', () => {
+    expect(flags('Descreva o algoritmo e a coisificação do processo.')).toEqual([]);
+    expect(flags('Describe the somewhat known handsome goodwill item for the user.')).toEqual([]);
+  });
+
+  it('num prompt misto ignora os falsos amigos', () => {
+    expect(vagueIn('some legal things', 'mixed')).toEqual(['things']);
+  });
+
+  it('analyzePrompt informa o idioma e não penaliza “Some” em português', () => {
+    const a = analyzePrompt({ ...emptySections(), objective: 'Calcular o total de vendas por categoria do relatório mensal', instructions: '1. Some os valores por categoria.\n2. Ordene do maior para o menor.' });
+    expect(a.language).toBe('pt');
+    expect(a.issues.some((i) => i.code === 'ambiguous-terms')).toBeFalse();
   });
 });

@@ -7,7 +7,9 @@ import { SNIPPETS } from './agent-lab.snippets';
 import { AgentConfig, createRun, plan, runToEnd, step } from './agent.engine';
 import { SCENARIOS, selectTasks } from './agent.scenarios';
 import { CODE } from './agent.content';
-import { CUSTOM_LIMITS, CustomStep, DATA_PRESETS, buildCustomScenario, numericOf, parseLlmPlan, validatePlan } from './agent.custom';
+import { CUSTOM_LIMITS, CustomStep, DATA_PRESETS, LLM_ATTEMPTS, buildCustomScenario, numericOf, parseLlmPlan, planPrompt, validatePlan } from './agent.custom';
+import { ModelManagerService } from '../../core/runtime/model-manager.service';
+import { signal } from '@angular/core';
 import { analyzeDocument, calculate, queryData, search } from './agent.tools';
 
 const OK: AgentConfig = { failureRate: 0, retries: 2, maxIterations: 20, unavailable: null };
@@ -204,7 +206,8 @@ describe('AI Agent Lab: planos personalizados', () => {
 
     it('rejeita JSON inválido, texto sem JSON e planos inválidos', () => {
       expect(parseLlmPlan('{steps: [{tool: search}]}').errors[0].en).toContain('invalid');
-      expect(parseLlmPlan('[{"tool":"search","input":"kafka"},]').errors[0].en).toContain('invalid');
+      // vírgula sobrando: o objeto válido é recuperado e passa pela mesma validação
+      expect(parseLlmPlan('[{"tool":"search","input":"kafka"},]').steps).toEqual([{ tool: 'search', input: 'kafka' }]);
       expect(parseLlmPlan('I cannot help with that.').errors[0].en).toContain('no JSON');
       expect(parseLlmPlan('').errors[0].en).toContain('no JSON');
       expect(parseLlmPlan('] antes de [').errors[0].en).toContain('no JSON');
@@ -334,5 +337,85 @@ describe('Agent Lab: validatePlan e chaves herdadas', () => {
       expect(r.steps).toEqual([]);
       expect(r.errors.length).withContext(input).toBe(1);
     }
+  });
+});
+
+describe('Agent Lab: planejamento por LLM com tentativas limitadas e fallback', () => {
+  beforeEach(() => clearStoredPreferences());
+
+  it('parseLlmPlan aceita lista, {"steps"}, passo único e bloco ```json, mas valida o conteúdo', () => {
+    expect(parseLlmPlan('[{"tool":"search","input":"connection pool"}]').steps.length).toBe(1);
+    expect(parseLlmPlan('{"steps":[{"tool":"calculator","input":"21 * 2"}]}').steps.length).toBe(1);
+    // saída real do SmolLM2 360M: objeto único, não lista
+    expect(parseLlmPlan('{\n  "tool": "search",\n  "input": "connection pool"\n}').steps).toEqual([{ tool: 'search', input: 'connection pool' }]);
+    // saída real do Qwen2.5 0.5B (q4): bloco markdown
+    expect(parseLlmPlan('```json\n[\n    {\n        "tool": "search",\n        "input": "connection pool"\n    }\n]\n```').steps.length).toBe(1);
+    expect(parseLlmPlan('[{"tool":"shell","input":"rm -rf /"}]').errors.length).toBeGreaterThan(0);
+    expect(parseLlmPlan('[{"tool":"calculator","input":"alert(1)"}]').steps).toEqual([]);
+  });
+
+  it('recupera objetos válidos de um JSON quebrado sem aceitar ferramentas fora da lista', () => {
+    const broken = 'Plan: {"tool":"search","input":"pool"}, {"tool":"calculator","input":"2 * 3"} and then [oops';
+    expect(parseLlmPlan(broken).steps).toEqual([{ tool: 'search', input: 'pool' }, { tool: 'calculator', input: '2 * 3' }]);
+    expect(parseLlmPlan('{"tool":"search","input":"pool"}, {"tool":"eval","input":"x"} [').errors.length).toBeGreaterThan(0);
+    expect(parseLlmPlan('Example: [{"tool":"search", oops').errors.length).toBeGreaterThan(0);
+    expect(parseLlmPlan('Eu estão um assistente útil.').errors.length).toBe(1);
+  });
+
+  it('o prompt pede uma lista simples, com formato explícito e exemplos válidos', () => {
+    const p = planPrompt('double 21');
+    expect(p).toContain('JSON array only');
+    for (const line of p.split('\n').filter((x) => x.startsWith('Example reply: '))) {
+      expect(parseLlmPlan(line.slice(15)).errors).withContext(line).toEqual([]);
+    }
+  });
+
+  async function labWithFakeModel(replies: string[]) {
+    TestBed.configureTestingModule({ imports: [AgentLabComponent], providers: [provideRouter([])] });
+    const fixture = TestBed.createComponent(AgentLabComponent);
+    const lab = fixture.componentInstance;
+    const manager = TestBed.inject(ModelManagerService);
+    const gen = spyOn(manager, 'generate').and.returnValues(...replies.map((text) => Promise.resolve({ text, outputTokens: 1, ttftMs: 1, totalMs: 1, tokensPerSecond: 1, promptTokens: 1, stop: 'eos' } as never)));
+    Object.defineProperty(lab, 'llm', { value: signal({ id: 'fake', name: 'Fake' }) });
+    fixture.detectChanges();
+    return { fixture, lab, gen };
+  }
+
+  it('na segunda tentativa válida, para e oferece o plano (nada é executado sozinho)', async () => {
+    const { lab, gen } = await labWithFakeModel(['nonsense', '[{"tool":"calculator","input":"21 * 2"}]']);
+    await lab.planWithLlm();
+    expect(gen).toHaveBeenCalledTimes(2);
+    expect(gen.calls.argsFor(0)[2]?.temperature).toBe(0);
+    expect(gen.calls.argsFor(1)[2]?.temperature).toBe(LLM_ATTEMPTS[1].temperature);
+    expect(lab.llmAttempts().map((a) => a.errors.length > 0)).toEqual([true, false]);
+    expect(lab.llmPlan()?.steps.length).toBe(1);
+    expect(lab.llmFallback()).toBeNull();
+    expect(lab.run().log.length).toBe(0);
+  });
+
+  it('sem plano válido após as tentativas, volta ao planejador por regras e mostra os motivos', async () => {
+    const { fixture, lab, gen } = await labWithFakeModel(['[{"tool":"shell","input":"ls"}]', 'Eu estão um assistente útil.']);
+    lab.useCustom(true);
+    await lab.planWithLlm();
+    fixture.detectChanges();
+    expect(gen).toHaveBeenCalledTimes(LLM_ATTEMPTS.length);
+    expect(lab.llmPlan()).toBeNull();
+    expect(lab.llmFallback()?.scenario?.id).toBe(plan(lab.goal())!.id);
+    expect(lab.usingCustom()).toBeFalse();
+    const el: HTMLElement = fixture.nativeElement;
+    expect(el.querySelectorAll('.ag-attempts > li').length).toBe(2);
+    expect(el.querySelector('.ag-fallback')?.textContent).toMatch(/regras determinísticas|rule-based/);
+  });
+
+  it('falha de inferência também aciona o fallback, sem quebrar o laboratório', async () => {
+    TestBed.configureTestingModule({ imports: [AgentLabComponent], providers: [provideRouter([])] });
+    const fixture = TestBed.createComponent(AgentLabComponent);
+    const lab = fixture.componentInstance;
+    spyOn(TestBed.inject(ModelManagerService), 'generate').and.rejectWith(new Error('gpu lost'));
+    Object.defineProperty(lab, 'llm', { value: signal({ id: 'fake', name: 'Fake' }) });
+    await lab.planWithLlm();
+    expect(lab.llmError()).toContain('gpu lost');
+    expect(lab.llmFallback()).not.toBeNull();
+    expect(lab.llmBusy()).toBeFalse();
   });
 });

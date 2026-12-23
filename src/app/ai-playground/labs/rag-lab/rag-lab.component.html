@@ -107,24 +107,43 @@
     <p class="lab-note">{{ t.genText }}</p>
     <div class="rg-models">
       <app-model-panel task="feature-extraction"></app-model-panel>
-      <app-model-panel task="text-generation"></app-model-panel>
+      <app-model-panel task="text-generation" purpose="rag"></app-model-panel>
     </div>
     @if (retrieval(); as r) {
       @if (!r.hits.length) {
         <p class="lab-error" role="status">{{ t.insufficient }}</p>
-      } @else if (llm()) {
-        <div class="lab-actions">
-          <button type="button" class="btn-x btn-primary-x" (click)="generate()" [disabled]="generating()">{{ t.generate }}</button>
-          <button type="button" class="btn-x" (click)="stop()" [disabled]="!generating()">{{ t.stop }}</button>
-        </div>
+      } @else {
+        @if (llm()) {
+          <div class="lab-actions">
+            <button type="button" class="btn-x btn-primary-x" (click)="generate()" [disabled]="generating()">{{ t.generate }}</button>
+            <button type="button" class="btn-x" (click)="stop()" [disabled]="!generating()">{{ t.stop }}</button>
+          </div>
+        }
         @if (generating()) {
           <p class="lab-note" role="status">{{ t.generating }}</p>
           <p class="rg-stream">{{ manager.streaming() }}</p>
         }
         @if (genError()) {
           <p class="lab-error" role="alert">{{ genError() }}</p>
+          <p class="lab-note rg-fallback" role="status">{{ t.fallbackError }}</p>
         }
         @if (generated(); as g) {
+          <h3 class="lab-sub">{{ t.finalAnswer }}</h3>
+          @if (g.check.ok) {
+            <p class="lab-note" role="status">✓ {{ t.acceptedGen }}</p>
+            <p>{{ g.text }}</p>
+          } @else {
+            <p class="lab-note rg-fallback" role="status">⚠ {{ fmt(t.fallbackUsed, { r: problemsText(g.check.problems) }) }}</p>
+            @for (a of answer(); track $index) {
+              <p>{{ a.text }} <span class="ai-badge">[{{ a.source }}]</span></p>
+            } @empty {
+              <p>{{ t.noAnswer }}</p>
+            }
+          }
+          <details class="rg-criteria">
+            <summary>{{ t.criteriaTitle }}</summary>
+            <p class="lab-note">{{ t.criteriaText }}</p>
+          </details>
           <h3 class="lab-sub">{{ t.compare }}</h3>
           <div class="rg-cmp">
             <div>
@@ -160,6 +179,11 @@
             }
           </ul>
           <p class="lab-note">{{ t.verifiedNote }}</p>
+          <details class="rg-criteria">
+            <summary>{{ t.sentPrompt }}</summary>
+            <p class="lab-note">{{ t.sentPromptNote }}</p>
+            <pre class="lab-code rg-prompt" tabindex="0">{{ g.sent }}</pre>
+          </details>
         }
       }
     } @else {

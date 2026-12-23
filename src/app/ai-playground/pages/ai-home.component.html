@@ -11,6 +11,14 @@
       <li><fa-icon [icon]="icons.consent"></fa-icon><span><strong>{{ ai.consent }}</strong> {{ ai.consentText }}</span></li>
     </ul>
     <p class="ah-note"><strong class="ah-count">{{ labs.length }}</strong> {{ ai.countLabs }} · {{ ai.legend }}</p>
+    <details class="ah-kinds">
+      <summary>{{ ai.kindsTitle }}</summary>
+      <dl>
+        @for (k of ai.kinds; track k.name) {
+          <div><dt>{{ k.name }}</dt><dd>{{ k.text }}</dd></div>
+        }
+      </dl>
+    </details>
     <nav class="ah-cats" [attr.aria-label]="ai.categoriesLabel">
       @for (c of categories; track c.id) {
         <a [href]="'#ah-' + c.id" class="chip">{{ i18n.t(categoryNames[c.id]) }} ({{ c.labs.length }})</a>

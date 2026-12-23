@@ -650,8 +650,92 @@ Mais seis laboratórios (Local LLM, Attention & Transformer, Prompt Engineering,
 
 ## Requisitos não atendidos ou parciais
 
-- **Qwen2.5 0.5B e WebGPU:** não testados (ambiente sem WebGPU).
+- **Qwen2.5 0.5B e WebGPU:** não testados nesta etapa. *Correção (refinamento, abaixo): a afirmação “ambiente sem WebGPU” estava errada. O teste de WebGPU usava `about:blank`, onde a API não fica disponível; numa página em localhost, Chrome e Edge têm WebGPU nesta máquina.*
 - **Planejamento por LLM no agente:** os modelos testados (135M e 360M) não geraram JSON válido; a validação os recusou. Funciona como demonstração de validação, não como planejador confiável.
 - **RAG gerativo em português com SmolLM2 135M:** texto sem sentido (corretamente marcado como sem apoio). Melhor com Qwen, não testado.
 - **Lighthouse mobile do RAG Lab** caiu de 89 para 84 (página maior); tentativa com `@defer` não ajudou.
 - **Navegadores:** só Chromium; Firefox, Safari, aparelhos físicos e leitores de tela reais não foram testados.
+
+---
+
+# AI Playground: refinamento final, otimização e estabilização (23/12/2026)
+
+Sem laboratórios novos, sem backend, sem APIs de inferência, chaves ou serviços pagos. O processamento segue local, os modelos continuam opcionais e só baixam com confirmação, e os fallbacks foram preservados ou ampliados.
+
+## Situação dos itens
+
+| Item | Situação | Resumo |
+|---|---|---|
+| §3 Modelos | Resolvido, com limites | Avaliação real de SmolLM2 135M/360M e Qwen2.5 0.5B em WebGPU (pt/en, JSON, RAG, agente); capacidades verificadas no catálogo e no painel, antes do download; pré-seleção do melhor modelo para a tarefa e aviso quando o escolhido não serve; Qwen2.5 só em q4 no WebGPU |
+| §4 RAG | Resolvido | Contexto enxuto (até 4 frases), prompt escolhido por comparação com o modelo real, critérios determinísticos de aceitação, fallback extrativo com o motivo na tela, prompt enviado visível, critérios descritos como não garantia de veracidade |
+| §5 Agente | Resolvido, com limites | Prompt com formato explícito e três exemplos válidos, leitura tolerante do JSON, duas tentativas, motivos por tentativa, fallback automático para o planejador por regras; Transformers.js sem geração restrita (verificado no pacote). Nenhum modelo gerou planos confiáveis |
+| §6 Prompt Lab | Resolvido | Detecção de idioma, palavra inteira, exceções de contexto, trechos citados ignorados, exemplos positivos e negativos ao vivo e texto explicando que é heurística |
+| §7 Lighthouse RAG | Resolvido | 84 → 89 no mobile, com DOM menor e `modulepreload` por rota; demais páginas +2 a +4 |
+| §8 Tamanho de `docs/` | Investigado; sem remoções | Sem arquivos órfãos; uma variante do ORT; vocabulários duplicados pelo fallback sem worker (mantido); bytes por cenário medidos |
+| §9 CSS do Pipeline | Parcial | 4,96 → 4,58 KB, sem mudança visual (e uma regra corrigida); orçamento de 4 KB não atingido nem aumentado |
+| §10 Navegadores | Resolvido, com limites | Chrome, Edge, Firefox, WebKit e emulação de celular; duas falhas de jogos no WebKit registradas; sem aparelhos físicos |
+| §11 A11y/UX | Resolvido | Explicação dos quatro tipos de processamento no hub; ordem de títulos do Prompt Lab corrigida; axe sem violações |
+| §12 Testes e build | Resolvido | 985 unitários, 649 e2e, 295 execuções em outros motores; build de produção e `docs/` regenerado |
+
+## Modelos testados (Chrome 159, WebGPU, GPU integrada Intel Gen-12LP, temperatura 0)
+
+| Modelo (variante) | Conversa en | Conversa pt | JSON | RAG (pt / en, respostas aceitas e corretas) | Agente (planos válidos) |
+|---|---|---|---|---|---|
+| SmolLM2 135M (q4f16) | simples, às vezes no idioma errado | repetição em laço | ignorou o pedido | 0 / 0 utilizáveis | estrutura inválida na maioria |
+| SmolLM2 360M (q4f16) | correto | inventou (“Estado Unido”) | válido | 0 / 2 corretas (+1 aceita que não respondia) | 10/10 válidos, mas irrelevantes |
+| Qwen2.5 0.5B (q4f16) | texto sem sentido em todas | texto sem sentido | caracteres chineses | não usado | não usado |
+| Qwen2.5 0.5B (q4) | correto | correto | válido | 2 / 2 corretas (critérios finais) | 1/10 válido (confunde as ferramentas) |
+| all-MiniLM-L6-v2 (q8) | — | — | — | embeddings iguais em WebGPU e WASM | — |
+
+Métricas medidas: Qwen2.5 q4 ~20 tokens/s e primeiro token em 0,3–1,4 s; SmolLM2 360M ~43 tokens/s; SmolLM2 135M ~55 tokens/s. Carregamento com cache: 2,4–5,5 s; o primeiro download do Qwen2.5 q4 levou 48 s.
+
+Prompts de RAG comparados com o Qwen2.5 (mesmos fatos, temperatura 0): instrução longa no sistema (citar fonte, “NÃO SEI”) acertou 0 de 4 em português; “copie a frase e mantenha os números” acertou 2 (respostas curtas, uma errada); fatos primeiro e instrução curta com a pergunta no fim acertou 2 de 4 em português e 3 de 4 em inglês. Este último foi adotado.
+
+## Estratégias de fallback
+
+- **RAG:** a resposta extrativa é sempre calculada. A gerativa só vira a resposta final se passar pelos critérios (não vazia; sem “não sei”; ao menos 2 palavras; sem 4-gramas repetidos 3 vezes nem frase repetida; até 5% de símbolos estranhos; metade das frases apoiada em um trecho, comparando radicais de 5 letras e sem contar os termos da pergunta; todo número presente nos fatos enviados). Se não passar, ou se a inferência falhar, a tela mostra “Fallback extrativo acionado” com os motivos.
+- **Agente:** até 2 tentativas (temperatura 0 e 0,3). Cada tentativa é validada e listada com os motivos de rejeição. Sem plano válido, ou com falha de inferência, o planejador por regras assume o cenário correspondente (rotulado “plano por regras determinísticas”); sem regra para o objetivo, nada é executado e a tela explica. O plano do LLM, mesmo válido, só roda se o visitante clicar em “Usar este plano”.
+- **Modelos:** o painel mostra as capacidades verificadas antes do download, pré-seleciona o melhor modelo para a tarefa (RAG e agente) e avisa quando o escolhido não serve. Sem WebGPU, o Qwen2.5 fica bloqueado e os demais rodam em WebAssembly.
+
+## Medições antes × depois
+
+| Medida | Antes | Depois |
+|---|---|---|
+| Lighthouse mobile do RAG Lab | 84 (LCP 3,9 s) | **89** (LCP 3,4 s) |
+| Lighthouse mobile da página inicial / hub | 89 / 90 | 92 / 93 |
+| Nós do DOM no RAG Lab | 1.120 | 513 |
+| JavaScript inicial | 613,12 KB / 160,89 KB gzip | 613,12 KB / 160,83 KB gzip |
+| `docs/` | 78,0 MB (git) | 77,3 MB |
+| CSS do AI Pipeline Lab | 4,96 KB | 4,58 KB (orçamento 4 KB) |
+| Bytes ao abrir o currículo | — | 340,7 KB, 14 requisições, nenhum runtime ou modelo |
+| Bytes ao ativar o SmolLM2 135M | — | 145,6 MB |
+
+## Decisões e justificativas
+
+- **Qwen2.5 só em q4 no WebGPU.** A q4f16 falhou em todas as perguntas na única GPU testada, e a q4 acertou. O download sobe de 483 para 786 MB, mas uma resposta sem sentido não serve para nada.
+- **Capacidades como dado do catálogo.** Os níveis (`ok`, `weak`, `fail`, `untested`) vêm dos testes desta etapa e não são presumidos. O texto do painel deixa claro que são resultados de uma máquina, não uma garantia.
+- **Verificação de números e radicais no RAG.** Foram escolhidas a partir de erros reais: “três dias” passava na verificação lexical e “R$ 120” correto era recusado por “alimentos” × “alimentação”.
+- **`modulepreload` em vez de `@defer`.** O `@defer` já tinha sido testado sem ganho. A cascata de chunks era a causa medida do *render delay*, e o pré-carregamento não muda o que é baixado.
+- **Código montado ao abrir.** A seção “Código” é a mais pesada em nós e começa fechada. Montá-la só ao abrir reduz o DOM sem perder conteúdo.
+- **Vocabulário duplicado mantido.** É a cópia do fallback sem Web Worker, e a especificação proíbe remover mecanismos de compatibilidade.
+- **Servidor sem `upgrade-insecure-requests` só para o WebKit nos testes.** A diretiva quebra apenas HTTP local; em produção o site é HTTPS. A CSP continua inteira no Chromium e no build publicado.
+
+## Arquivos modificados
+
+- **RAG:** `labs/rag-lab/rag.engine.ts`, `rag-lab.component.{ts,html,css}`, `rag.content.ts`, `rag-lab.spec.ts` (+10 testes).
+- **Agente:** `labs/agent-lab/agent.custom.ts`, `agent-lab.component.{ts,html,css}`, `agent.content.ts`, `agent-lab.spec.ts` (+6 testes).
+- **Prompt Lab:** `labs/prompt-lab/prompt.engine.ts`, `prompt.content.ts`, `prompt-lab.component.{ts,html,css}`, `prompt-lab.spec.ts` (+7 testes).
+- **Modelos:** `core/runtime/model-catalog.ts`, `runtime.spec.ts` (+2), `shared/model-panel.component.{ts,html,css}`, `model-panel.strings.ts` e o novo `model-panel.component.spec.ts` (5 testes).
+- **Hub e página de laboratório:** `ai-strings.ts`, `pages/ai-home.component.{html,css}`, `shared/ai-lab-page.component.{ts,html}`.
+- **Pipeline:** `labs/pipeline-lab/pipeline-lab.component.css`.
+- **Build e testes:** `scripts/prerender.mjs` (modulepreload), `scripts/lib/static-server.mjs` e `scripts/serve-docs.mjs` (`--http-local`), `playwright.browsers.config.ts` (novo).
+- **Gerados:** os `*.snippets.ts`, `docs/` e 3 capturas em `readme/ai/`.
+
+## Requisitos não atendidos ou parciais
+
+- **Planos de agente por LLM:** nenhum modelo do catálogo gerou planos confiáveis. O recurso funciona como demonstração de validação e fallback.
+- **RAG gerativo:** o melhor modelo acertou só parte das perguntas. Os critérios recusam muitos erros, mas não todos (uma resposta que não respondia foi aceita).
+- **Testes de modelos numa única GPU:** outros aparelhos podem dar resultados diferentes, e a q4f16 do Qwen2.5 pode funcionar em outras GPUs.
+- **CSS do AI Pipeline Lab** acima do orçamento (4,58 KB de 4 KB).
+- **WebKit:** 2 falhas em jogos (Expedição Pixel e Xadrez), fora do escopo. Sem Safari real, aparelhos físicos ou leitores de tela reais.
+- **Inferência real nas emulações de celular:** não testada; só os fluxos sem modelo.

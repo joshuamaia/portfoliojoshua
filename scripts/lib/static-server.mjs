@@ -25,8 +25,10 @@ const TYPES = {
  * Servidor estático mínimo que imita o GitHub Pages: serve diretórios com
  * index.html e, para caminhos inexistentes, responde 404 com o 404.html
  * (ou index.html enquanto o 404.html ainda não existe).
+ * Com { localHttp: true }, retira só a diretiva upgrade-insecure-requests da CSP das páginas: o WebKit a aplica
+ * também a http://127.0.0.1 e troca os pedidos por HTTPS, que o servidor local não tem (uso exclusivo de testes).
  */
-export function serveStatic(root, port = 0) {
+export function serveStatic(root, port = 0, { localHttp = false } = {}) {
   const server = createServer((req, res) => {
     const url = new URL(req.url, 'http://localhost');
     let path = normalize(join(root, decodeURIComponent(url.pathname)));
@@ -42,6 +44,7 @@ export function serveStatic(root, port = 0) {
     }
     const type = TYPES[extname(path)] ?? 'application/octet-stream';
     let body = readFileSync(path);
+    if (localHttp && type.startsWith('text/html')) body = Buffer.from(body.toString('utf8').replace(/;\s*upgrade-insecure-requests/g, ''));
     const headers = { 'Content-Type': type, 'Cache-Control': 'max-age=600' };
     // Compressão gzip para tipos de texto, como no GitHub Pages
     if (/text|javascript|json|xml|svg/.test(type) && /gzip/.test(req.headers['accept-encoding'] ?? '')) {

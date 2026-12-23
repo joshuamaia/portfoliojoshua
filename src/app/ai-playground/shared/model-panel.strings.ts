@@ -17,6 +17,10 @@ export const MODEL_PANEL = {
   dims: l('Dimensões', 'Dimensions'),
   family: l('Família', 'Family'),
   revision: l('Revisão fixada', 'Pinned revision'),
+  capsTitle: l('Capacidades verificadas nos testes', 'Capabilities verified in tests'),
+  capsNote: l('Resultado de testes reais com temperatura 0 (Chrome, WebGPU, GPU Intel integrada), não uma garantia: outras perguntas e outros aparelhos podem dar resultados diferentes.', 'Result of real tests at temperature 0 (Chrome, WebGPU, integrated Intel GPU), not a guarantee: other questions and other devices may give different results.'),
+  purposeWarn: l('Atenção: nos testes, este modelo não foi adequado para a tarefa deste laboratório ({c}: {v}). Ele pode ser carregado, mas espere respostas ruins; o fallback determinístico continua ativo.', 'Warning: in the tests this model was not suitable for this lab\'s task ({c}: {v}). It can be loaded, but expect poor answers; the deterministic fallback stays active.'),
+
   check: l('Verificar compatibilidade', 'Check compatibility'),
   confirmTitle: l('Confirmar o download?', 'Confirm the download?'),
   confirmText: l(
@@ -99,4 +103,19 @@ export const RUNTIME_ERRORS = {
   'worker-error': l('O processo de inferência falhou (memória insuficiente ou recurso do navegador indisponível).', 'The inference process failed (not enough memory or a browser feature is unavailable).'),
   network: l('Falha de rede ao baixar o modelo. Verifique a conexão e tente de novo.', 'Network failure while downloading the model. Check the connection and try again.'),
   generic: l('Não foi possível concluir: {msg}', 'Could not finish: {msg}'),
+} as const;
+
+export const CAPABILITY_NAMES = {
+  'chat-en': l('Conversa em inglês', 'Chat in English'),
+  'chat-pt': l('Conversa em português', 'Chat in Portuguese'),
+  json: l('JSON simples', 'Simple JSON'),
+  rag: l('Resposta com fontes (RAG)', 'Answer from sources (RAG)'),
+  plan: l('Plano estruturado (agente)', 'Structured plan (agent)'),
+} as const;
+
+export const CAPABILITY_LEVELS = {
+  ok: l('adequado', 'suitable'),
+  weak: l('instável', 'unreliable'),
+  fail: l('inadequado', 'unsuitable'),
+  untested: l('não testado', 'not tested'),
 } as const;

@@ -96,6 +96,13 @@ export const TEXT = {
   llmBusy: l('Gerando plano…', 'Generating plan…'),
   llmRaw: l('Resposta bruta do modelo', 'Raw model reply'),
   llmValid: l('Plano válido: {n} passo(s).', 'Valid plan: {n} step(s).'),
+  llmAttempts: l('Tentativas do modelo ({n})', 'Model attempts ({n})'),
+  llmAttempt: l('Tentativa {n} · temperatura {t}', 'Attempt {n} · temperature {t}'),
+  llmRejected: l('Rejeitada', 'Rejected'),
+  llmAccepted: l('Aceita', 'Accepted'),
+  llmFallbackRules: l('Nenhuma tentativa gerou um plano válido. Fallback acionado: plano por regras determinísticas (cenário “{s}”). O plano inválido não foi executado.', 'No attempt produced a valid plan. Fallback triggered: deterministic rule-based plan (scenario “{s}”). The invalid plan was not executed.'),
+  llmFallbackNone: l('Nenhuma tentativa gerou um plano válido e nenhuma regra corresponde ao objetivo. Nada foi executado: monte o plano manualmente acima ou reformule o objetivo.', 'No attempt produced a valid plan and no rule matches the goal. Nothing was executed: build the plan manually above or rephrase the goal.'),
+  structuredNote: l('O Transformers.js 4.3 não traz geração restrita por gramática ou esquema JSON (seus processadores de logits cobrem penalidades, tokens proibidos e tamanho mínimo); por isso a saída é validada depois e, se falhar, o planejador por regras assume.', 'Transformers.js 4.3 has no grammar- or JSON-schema-constrained generation (its logits processors cover penalties, banned tokens and minimum length); so the output is validated afterwards and, if it fails, the rule-based planner takes over.'),
   llmAccept: l('Usar este plano', 'Use this plan'),
 };
 

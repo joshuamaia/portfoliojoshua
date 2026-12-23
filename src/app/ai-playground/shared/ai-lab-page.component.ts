@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ViewEncapsulation, computed, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ViewEncapsulation, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { faArrowLeft, faHouse, faMicrochip } from '@fortawesome/free-solid-svg-icons';
@@ -30,6 +30,12 @@ export class AiLabPageComponent {
   readonly education = input.required<AiEducation>();
   readonly code = input<readonly CodeRef[]>([]);
   readonly snippets = input<Record<string, { file: string; code: string }>>({});
+  /** Uma vez aberta, a seção de código continua montada (preserva a aba escolhida) */
+  readonly codeOpened = signal(false);
+
+  onCodeToggle(event: Event): void {
+    if ((event.target as HTMLDetailsElement).open) this.codeOpened.set(true);
+  }
 
   readonly info = computed(() => aiLabInfo(this.lab()));
   readonly faArrowLeft = faArrowLeft;

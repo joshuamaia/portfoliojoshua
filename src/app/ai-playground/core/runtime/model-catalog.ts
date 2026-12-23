@@ -9,6 +9,12 @@ export type ModelDevice = 'webgpu' | 'wasm';
 /** Quantização (nome usado pelo Transformers.js para escolher o arquivo ONNX) */
 export type ModelDtype = 'q4f16' | 'q4' | 'q8';
 
+/** Tarefas avaliadas com o modelo real (respostas inspecionadas, temperatura 0) */
+export type ModelCapability = 'chat-en' | 'chat-pt' | 'json' | 'rag' | 'plan';
+/** ok: respondeu certo nos testes · weak: às vezes certo, às vezes errado · fail: não serve · untested: não avaliado */
+export type CapabilityLevel = 'ok' | 'weak' | 'fail' | 'untested';
+export const CAPABILITIES: ModelCapability[] = ['chat-en', 'chat-pt', 'json', 'rag', 'plan'];
+
 export interface ModelVariant {
   dtype: ModelDtype;
   /** Tamanho do arquivo ONNX em MB (medido no repositório, na revisão fixada) */
@@ -41,6 +47,8 @@ export interface LocalModel {
   recommendedMemoryGb: number;
   /** Sem WebGPU, só é oferecido quando o desempenho em WebAssembly continua aceitável */
   wasmAllowed: boolean;
+  /** Capacidades verificadas com o modelo real (só modelos de texto); nada aqui é presumido */
+  verified?: Record<ModelCapability, CapabilityLevel>;
 }
 
 /** Runtime do ONNX em WebAssembly, servido pelo próprio site (baixado uma vez, junto com o primeiro modelo) */
@@ -69,6 +77,7 @@ export const LOCAL_MODELS: readonly LocalModel[] = [
     variants: { webgpu: [{ dtype: 'q4f16', sizeMb: 118 }, { dtype: 'q4', sizeMb: 182 }], wasm: { dtype: 'q8', sizeMb: 137 } },
     recommendedMemoryGb: 2,
     wasmAllowed: true,
+    verified: { 'chat-en': 'weak', 'chat-pt': 'weak', json: 'fail', rag: 'fail', plan: 'fail' },
   },
   {
     id: 'smollm2-360m',
@@ -90,6 +99,8 @@ export const LOCAL_MODELS: readonly LocalModel[] = [
     variants: { webgpu: [{ dtype: 'q4f16', sizeMb: 273 }, { dtype: 'q4', sizeMb: 388 }], wasm: { dtype: 'q8', sizeMb: 365 } },
     recommendedMemoryGb: 4,
     wasmAllowed: true,
+    // plan: JSON sempre válido nos testes, mas com passos sem relação com o objetivo
+    verified: { 'chat-en': 'ok', 'chat-pt': 'fail', json: 'ok', rag: 'weak', plan: 'weak' },
   },
   {
     id: 'qwen2.5-0.5b',
@@ -103,14 +114,18 @@ export const LOCAL_MODELS: readonly LocalModel[] = [
     licenseUrl: 'https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct',
     languages: { pt: 'Multilíngue (inclui português)', en: 'Multilingual (includes Portuguese)' },
     description: {
-      pt: 'O mais capaz e o único que responde bem em português. Só com WebGPU: em WebAssembly fica lento demais.',
-      en: 'The most capable and the only one that answers well in Portuguese. WebGPU only: too slow on WebAssembly.',
+      pt: 'O mais capaz e o único que respondeu bem em português nos testes. Só com WebGPU: em WebAssembly fica lento demais.',
+      en: 'The most capable and the only one that answered well in Portuguese in the tests. WebGPU only: too slow on WebAssembly.',
     },
     contextTokens: 32768,
     extraMb: 7.1,
-    variants: { webgpu: [{ dtype: 'q4f16', sizeMb: 483 }, { dtype: 'q4', sizeMb: 786 }], wasm: { dtype: 'q8', sizeMb: 512 } },
+    // Só q4 no WebGPU: a variante q4f16 (483 MB) gerou texto sem sentido em todas as perguntas numa GPU Intel Gen-12LP
+    // com shader-f16, enquanto a q4 (ativações em 32 bits) respondeu corretamente às mesmas perguntas
+    variants: { webgpu: [{ dtype: 'q4', sizeMb: 786 }], wasm: { dtype: 'q8', sizeMb: 512 } },
     recommendedMemoryGb: 8,
     wasmAllowed: false,
+    // plan: confunde as ferramentas (usa “data” para tudo); a validação recusou 9 de 10 planos
+    verified: { 'chat-en': 'ok', 'chat-pt': 'ok', json: 'ok', rag: 'weak', plan: 'fail' },
   },
   {
     id: 'minilm-l6',

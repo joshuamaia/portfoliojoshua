@@ -10,8 +10,8 @@ import { AiLabPageComponent } from '../../shared/ai-lab-page.component';
 import { AiStorageService } from '../../shared/ai-storage.service';
 import { labPairs } from '../../shared/ai-text';
 import { ModelPanelComponent, runtimeErrorText } from '../../shared/model-panel.component';
-import { CODE, CRITERIA, EDUCATION, INJECTION_DEMO, ISSUE_TEXT, SECTION_HELP, TECHNIQUES, TEXT } from './prompt.content';
-import { PROMPT_LIMITS, PromptIssue, PromptSections, SECTION_IDS, SectionId, analyzePrompt, assemblePrompt, diffSections, emptySections, isSections, sectionHeading } from './prompt.engine';
+import { CODE, CRITERIA, EDUCATION, INJECTION_DEMO, ISSUE_TEXT, SECTION_HELP, TECHNIQUES, TEXT, VAGUE_EXAMPLES } from './prompt.content';
+import { PROMPT_LIMITS, PromptIssue, PromptSections, SECTION_IDS, SectionId, analyzePrompt, assemblePrompt, diffSections, emptySections, isSections, sectionHeading, vagueIn, detectLanguage } from './prompt.engine';
 import { PROMPT_TEMPLATES } from './prompt.templates';
 import { SNIPPETS } from './prompt-lab.snippets';
 
@@ -41,6 +41,8 @@ const isVersion = (v: unknown): v is PromptVersion =>
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PromptLabComponent {
+  /** Exemplos positivos e negativos, avaliados pela regra real (não há veredito escrito à mão) */
+  readonly vagueExamples = VAGUE_EXAMPLES.map((text) => { const lang = detectLanguage(text); return { text, lang, flagged: vagueIn(text, lang) }; });
   readonly i18n = inject(I18nService);
   readonly manager = inject(ModelManagerService);
   private readonly tokenizer = inject(TokenizerService);

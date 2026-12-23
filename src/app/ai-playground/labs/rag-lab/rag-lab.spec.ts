@@ -5,7 +5,7 @@ import { settle } from '../../shared/ai-testing';
 import { RagLabComponent } from './rag-lab.component';
 import { SNIPPETS } from './rag-lab.snippets';
 import { CODE, SAMPLE_DOCS } from './rag.content';
-import { Hit, RagDocument, Retrieval, applyThreshold, buildIndex, isComplete, buildPrompt, extractiveAnswer, retrieve, semanticRetrieve, verifyAnswer } from './rag.engine';
+import { Hit, RagDocument, Retrieval, applyThreshold, buildIndex, isComplete, buildPrompt, extractiveAnswer, retrieve, semanticRetrieve, verifyAnswer, compactContext, compactPrompt, checkGeneration, numbersIn } from './rag.engine';
 
 const docs: RagDocument[] = SAMPLE_DOCS.map((d) => ({ id: d.id, title: d.title.pt, text: d.text.pt }));
 
@@ -200,5 +200,123 @@ describe('RAG Lab: recuperação semântica, limiar e verificação', () => {
       expect(verifyAnswer('   ', hits, question)).toEqual([]);
       expect(verifyAnswer('O gestor aprova o pedido.', [], question)[0].source).toBeNull();
     });
+  });
+
+describe('RAG Lab: contexto enxuto, critérios de aceitação e fallback', () => {
+  const small: RagDocument[] = [
+    { id: 'deploy', title: 'Deploy', text: 'O deploy canário envia 5% do tráfego para a nova versão. O rollback é automático quando a taxa de erro passa de 2%.' },
+    { id: 'ferias', title: 'Férias', text: 'Férias devem ser pedidas com 30 dias de antecedência. O gestor aprova o pedido no portal interno.' },
+  ];
+  const index = buildIndex(small, 800, 0);
+  const hits: Hit[] = index.chunks.map((chunk, i) => ({ chunk, score: 1 - i / 10, matched: [] }));
+  const question = 'Quando o rollback é automático?';
+
+  it('compactContext envia no máximo N frases, a mais relevante primeiro, com a fonte', () => {
+    const facts = compactContext(index, hits, question, 2);
+    expect(facts.length).toBeLessThanOrEqual(2);
+    expect(facts[0].text).toContain('rollback');
+    expect(facts[0].source).toBe(1);
+  });
+
+  it('compactPrompt segue o idioma: fatos numerados primeiro, instrução curta com a pergunta no fim', () => {
+    const facts = [{ text: 'O rollback é automático.', source: 1 }];
+    const pt = compactPrompt(facts, question, 'pt');
+    const en = compactPrompt(facts, 'When is rollback automatic?', 'en');
+    expect(pt.system).toContain('português');
+    expect(pt.user.startsWith('[1] O rollback é automático.')).toBeTrue();
+    expect(pt.user.endsWith(question)).toBeTrue();
+    expect(en.system).toContain('English');
+    expect(en.user).toContain('answer in one sentence: When is rollback automatic?');
+  });
+
+  it('aceita uma resposta apoiada nos trechos', () => {
+    const c = checkGeneration('O rollback é automático quando a taxa de erro passa de 2% [1].', hits, question);
+    expect(c.ok).toBeTrue();
+    expect(c.problems).toEqual([]);
+    const meal = buildIndex([{ id: 'v', title: 'Viagem', text: 'O limite diário de alimentação é de R$ 120 em capitais.' }], 800, 0).chunks.map((chunk) => ({ chunk, score: 1, matched: [] }));
+    expect(checkGeneration('R$ 120 [1]', meal, 'Qual o limite diário de alimentação?').ok).toBeTrue();
+  });
+
+  it('recusa resposta vazia, curta, "não sei", repetida, com lixo ou sem apoio', () => {
+    expect(checkGeneration('  ', hits, question).problems).toEqual(['empty']);
+    expect(checkGeneration('Sim.', hits, question).problems).toContain('too-short');
+    expect(checkGeneration('NÃO SEI.', hits, question).problems).toContain('refused');
+    expect(checkGeneration("I don't know.", hits, question).problems).toContain('refused');
+    expect(checkGeneration('a França, a França, a França, a França, a França, a França', hits, question).problems).toContain('repetition');
+    expect(checkGeneration('经此此此此此此此此此此此此此此 §§§ ### @@@ ~~~ ^^^', hits, question).ok).toBeFalse();
+    expect(checkGeneration('A capital da França é o Estado Unido, situado em New York.', hits, question).problems).toContain('unsupported');
+  });
+
+  it('saídas reais ruins observadas nos modelos pequenos são recusadas', () => {
+    for (const bad of ['Dietary\nDietary\nDietary\nDietary\nA\nA\nA\nB\nB\nB\nB\nB', 'Eu está como um token em um modelo de linguagem. Eu está como um token em um modelo de linguagem.']) {
+      expect(checkGeneration(bad, hits, question).ok).withContext(bad).toBeFalse();
+    }
+  });
+
+  it('o componente usa a resposta extrativa como resposta final quando a gerativa é recusada', async () => {
+    TestBed.configureTestingModule({ imports: [RagLabComponent], providers: [provideRouter([])] });
+    const fixture = TestBed.createComponent(RagLabComponent);
+    const k = fixture.componentInstance;
+    fixture.detectChanges();
+    k.ask('Como funciona o rollback no deploy canário?');
+    await settle(fixture, () => k.promptTokens.hasValue() && k.stage() >= 7, 250);
+    const r = k.retrieval();
+    expect(r?.hits.length).toBeGreaterThan(0);
+    expect(k.compact()?.user).toBeTruthy();
+    const check = checkGeneration('', r!.hits, k.question());
+    k.generated.set({ text: '', model: 'x', outputTokens: 0, ttftMs: 0, totalMs: 0, tokensPerSecond: 0, verified: [], check, sent: 's' });
+    await settle(fixture, () => true);
+    const html = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(html).toMatch(/Fallback extrativo acionado|Extractive fallback triggered/);
+    expect(k.answer().length).toBeGreaterThan(0);
+    expect(html).toContain(k.answer()[0].text);
+  });
+});
+});
+
+describe('AI lab page: código montado sob demanda', () => {
+  beforeEach(() => clearStoredPreferences());
+
+  it('não monta o código destacado no carregamento; monta ao abrir a seção e mantém', async () => {
+    TestBed.configureTestingModule({ imports: [RagLabComponent], providers: [provideRouter([])] });
+    const fixture = TestBed.createComponent(RagLabComponent);
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    expect(el.querySelector('app-lab-code')).toBeNull();
+    const details = [...el.querySelectorAll<HTMLDetailsElement>('.lab-guide details')].at(-1)!;
+    details.open = true;
+    details.dispatchEvent(new Event('toggle'));
+    fixture.detectChanges();
+    expect(el.querySelector('app-lab-code')).not.toBeNull();
+    details.open = false;
+    details.dispatchEvent(new Event('toggle'));
+    fixture.detectChanges();
+    expect(el.querySelector('app-lab-code')).not.toBeNull();
+  });
+});
+
+describe('RAG Lab: números e radicais na verificação (casos reais do Qwen2.5 0.5B)', () => {
+  const docs: RagDocument[] = [
+    { id: 'ferias', title: 'Férias', text: 'O pedido de férias deve ser registrado com 30 dias de antecedência. As férias podem ser divididas em até três períodos.' },
+    { id: 'viagem', title: 'Viagem', text: 'O limite diário de alimentação é de R$ 120 em capitais e R$ 90 nas demais cidades.' },
+  ];
+  const hits: Hit[] = buildIndex(docs, 800, 0).chunks.map((chunk) => ({ chunk, score: 1, matched: [] }));
+
+  it('numbersIn lê algarismos com separadores e números por extenso', () => {
+    expect([...numbersIn('R$ 12.500 em três parcelas de 4,5%.')].sort()).toEqual(['12500', '3', '45']);
+    expect([...numbersIn('two or ten')].sort()).toEqual(['10', '2']);
+  });
+
+  it('recusa “três dias” quando o fato enviado diz 30 dias', () => {
+    const facts = ['O pedido de férias deve ser registrado com 30 dias de antecedência.'];
+    const c = checkGeneration('Com três dias de antecedência devo pedir férias.', hits, 'Com quanta antecedência devo pedir férias?', facts);
+    expect(c.problems).toContain('numbers');
+    expect(checkGeneration('Com 30 dias de antecedência.', hits, 'Com quanta antecedência devo pedir férias?', facts).ok).toBeTrue();
+  });
+
+  it('aceita variações de palavra pelo radical (alimentos/alimentação, viagens/viagem)', () => {
+    const facts = ['O limite diário de alimentação é de R$ 120 em capitais e R$ 90 nas demais cidades.'];
+    const c = checkGeneration('O limite diário de alimentos para viagens é de R$ 120.', hits, 'Qual o limite diário de alimentação em viagem?', facts);
+    expect(c.ok).withContext(c.problems.join()).toBeTrue();
   });
 });

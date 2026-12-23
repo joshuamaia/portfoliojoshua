@@ -75,7 +75,28 @@ export const CODE: CodeRef[] = [
   { id: 'tokenize', title: l('Contagem de tokens real (tokenizer.core.ts)', 'Real token count (tokenizer.core.ts)') },
 ];
 
+/** Exemplos positivos e negativos da regra de termos vagos (o veredito é calculado pela própria regra na tela) */
+export const VAGUE_EXAMPLES: string[] = [
+  'Some os valores da coluna total e apresente o resultado.',
+  'Liste os requisitos legais do contrato.',
+  'Faça uma resposta legal e bem bonita.',
+  'Seja rápido e dê alguns exemplos.',
+  'Responda rápido (até 200 ms) com algumas opções: no máximo 3.',
+  'Write something nice about the product.',
+  'Give some examples of the errors, maybe three.',
+  'Return the 3 best options, better than 90% accuracy.',
+  'Explain the legal requirements for data retention.',
+  'Escreva “algo assim” no título, entre aspas.',
+];
+
 export const TEXT = {
+  vagueTitle: l('Como os termos vagos são detectados', 'How vague terms are detected'),
+  vagueRules: l('Regras determinísticas, não um LLM: (1) o idioma do prompt é estimado pela contagem de palavras funcionais e só a lista daquele idioma é usada; num prompt misto, ficam de fora os falsos amigos (“some” = verbo somar; “legal” = jurídico); (2) só palavras inteiras contam; (3) texto entre aspas ou crases é tratado como citação; (4) contexto simples desfaz o alerta: um número logo depois (“rápido (até 200 ms)”, “better than 90%”), “requisitos legais”, “bom dia”. Ainda há erros possíveis: é uma heurística.', 'Deterministic rules, not an LLM: (1) the prompt language is estimated by counting function words and only that language’s list is used; in a mixed prompt, false friends are skipped (“some” = Portuguese verb “to add up”; “legal” = juridical); (2) only whole words count; (3) text in quotes or backticks is treated as a quotation; (4) simple context clears the alert: a number right after (“quickly (under 200 ms)”, “better than 90%”), “legal requirements”, “good morning”. Errors are still possible: it is a heuristic.'),
+  vagueCaption: l('Exemplos avaliados agora pela mesma regra', 'Examples evaluated right now by the same rule'),
+  vagueText: l('Texto', 'Text'),
+  vagueVerdict: l('Resultado', 'Result'),
+  vagueOk: l('sem termos vagos', 'no vague terms'),
+  language: l('Idioma estimado', 'Estimated language'),
   editor: l('Editor estruturado', 'Structured editor'),
   template: l('Modelo', 'Template'),
   chooseTemplate: l('Carregar um modelo…', 'Load a template…'),

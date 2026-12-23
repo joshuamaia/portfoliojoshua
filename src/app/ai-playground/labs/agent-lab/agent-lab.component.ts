@@ -5,10 +5,10 @@ import { AiLabPageComponent } from '../../shared/ai-lab-page.component';
 import { labPairs } from '../../shared/ai-text';
 import { SNIPPETS } from './agent-lab.snippets';
 import { CODE, EDUCATION, STATE_NAMES, TEXT } from './agent.content';
-import { AgentConfig, AgentRun, CYCLE, LIMITS, StepStatus, createRun, isFinished, runToEnd, step } from './agent.engine';
+import { AgentConfig, AgentRun, CYCLE, LIMITS, StepStatus, createRun, isFinished, plan, runToEnd, step } from './agent.engine';
 import { SCENARIOS, Scenario, display } from './agent.scenarios';
 import { TOOLS, ToolId, DOCUMENTS } from './agent.tools';
-import { COMPLETIONS, CUSTOM_LIMITS, Completion, CustomStep, DATA_PRESETS, buildCustomScenario, parseLlmPlan, planPrompt, validatePlan } from './agent.custom';
+import { COMPLETIONS, CUSTOM_LIMITS, Completion, CustomStep, DATA_PRESETS, buildCustomScenario, LLM_ATTEMPTS, LlmAttempt, parseLlmPlan, planPrompt, validatePlan } from './agent.custom';
 import { ModelManagerService } from '../../core/runtime/model-manager.service';
 import { ModelPanelComponent, runtimeErrorText } from '../../shared/model-panel.component';
 import { AiStorageService } from '../../shared/ai-storage.service';
@@ -61,6 +61,10 @@ export class AgentLabComponent {
   readonly llmBusy = signal(false);
   readonly llmError = signal('');
   readonly llmPlan = signal<{ steps: CustomStep[]; errors: L[] } | null>(null);
+  /** Todas as tentativas do LLM, com os motivos de rejeição */
+  readonly llmAttempts = signal<LlmAttempt[]>([]);
+  /** Fallback acionado quando nenhuma tentativa gerou plano válido: cenário por regras ou nenhum */
+  readonly llmFallback = signal<{ scenario: Scenario | null } | null>(null);
 
   readonly goal = signal(this.i18n.t(SCENARIOS[0].goal));
   readonly failureRate = signal(0);
@@ -152,15 +156,36 @@ export class AgentLabComponent {
     this.llmBusy.set(true);
     this.llmError.set('');
     this.llmPlan.set(null);
+    this.llmAttempts.set([]);
+    this.llmFallback.set(null);
+    const goal = this.goal();
     try {
-      const res = await this.manager.generate(model.id, [{ role: 'user', content: planPrompt(this.goal()) }], { temperature: 0, topP: 1, maxNewTokens: 160, repetitionPenalty: 1.1 });
-      this.llmRaw.set(res.text);
-      this.llmPlan.set(parseLlmPlan(res.text));
+      // Tentativas limitadas: nenhuma ação é executada aqui, só validada
+      for (const [i, opts] of LLM_ATTEMPTS.entries()) {
+        const res = await this.manager.generate(model.id, [{ role: 'user', content: planPrompt(goal) }], { ...opts, maxNewTokens: 160, repetitionPenalty: 1.1 });
+        const parsed = parseLlmPlan(res.text);
+        this.llmAttempts.update((list) => [...list, { n: i + 1, temperature: opts.temperature, raw: res.text, ...parsed }]);
+        this.llmRaw.set(res.text);
+        if (!parsed.errors.length && parsed.steps.length) {
+          this.llmPlan.set(parsed);
+          return;
+        }
+      }
+      this.fallbackToRules(goal);
     } catch (e) {
+      // Falha de inferência não interrompe o laboratório: volta ao planejador determinístico
       this.llmError.set(runtimeErrorText(e instanceof Error ? e.message : String(e), (x) => this.i18n.t(x)));
+      this.fallbackToRules(goal);
     } finally {
       this.llmBusy.set(false);
     }
+  }
+
+  /** Fallback automático: o planejador por regras assume (o plano inválido do LLM nunca é executado) */
+  fallbackToRules(goal: string): void {
+    const scenario = plan(goal);
+    this.llmFallback.set({ scenario });
+    if (scenario && this.usingCustom()) this.useCustom(false);
   }
   // #endregion
 

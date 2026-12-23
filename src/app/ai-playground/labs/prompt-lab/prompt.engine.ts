@@ -64,18 +64,63 @@ export interface PromptAnalysis {
   scores: PromptScores;
   filled: SectionId[];
   words: number;
+  /** Idioma usado para escolher as listas de termos vagos */
+  language: PromptLang;
 }
 
 /** Peso de cada seção no indicador de estrutura (soma 100) */
 export const SECTION_WEIGHTS: Record<SectionId, number> = { objective: 20, instructions: 20, format: 15, context: 15, role: 10, constraints: 10, examples: 10 };
 const MISSING_SEVERITY: Record<SectionId, PromptIssue['severity']> = { objective: 'high', instructions: 'high', format: 'medium', context: 'medium', role: 'low', constraints: 'low', examples: 'low' };
 
-/** Palavras vagas: não dizem ao modelo o que é “bom”, “melhor” ou “alguns” */
-// As duas listas valem para qualquer prompt: termos que são palavras comuns no outro idioma ficam de fora (ex.: "some" = verbo somar; "legal" = jurídico em inglês)
-export const VAGUE_TERMS = [
-  'algo', 'alguma coisa', 'coisa', 'coisas', 'alguns', 'algumas', 'talvez', 'etc', 'melhor', 'bom', 'boa', 'adequado', 'adequada', 'apropriado', 'se possível', 'quando necessário', 'de alguma forma', 'mais ou menos', 'rápido',
-  'something', 'stuff', 'things', 'maybe', 'better', 'good', 'nice', 'appropriate', 'proper', 'if possible', 'as needed', 'somehow', 'kind of', 'quickly',
+/** Idioma provável do prompt, por contagem de palavras funcionais (heurística simples, não um detector de idioma treinado) */
+export type PromptLang = 'pt' | 'en' | 'mixed';
+const PT_HINTS = new Set(['de', 'que', 'não', 'nao', 'uma', 'um', 'para', 'com', 'os', 'as', 'do', 'da', 'dos', 'das', 'em', 'no', 'na', 'é', 'e', 'ou', 'seu', 'sua', 'você', 'voce', 'pelo', 'pela', 'ao', 'à', 'são', 'cada', 'sem', 'mais', 'como']);
+const EN_HINTS = new Set(['the', 'of', 'and', 'to', 'a', 'an', 'is', 'are', 'for', 'with', 'you', 'your', 'in', 'on', 'not', 'be', 'this', 'that', 'each', 'without', 'or', 'from', 'by', 'as', 'it', 'more', 'how']);
+export function detectLanguage(text: string): PromptLang {
+  const tokens = text.toLowerCase().match(/[\p{L}]+/gu) ?? [];
+  const pt = tokens.filter((w) => PT_HINTS.has(w)).length;
+  const en = tokens.filter((w) => EN_HINTS.has(w)).length;
+  if (!pt && !en) return 'mixed';
+  if (pt >= en * 2) return 'pt';
+  if (en >= pt * 2) return 'en';
+  return 'mixed';
+}
+
+export interface VagueRule {
+  term: string;
+  lang: 'pt' | 'en';
+  /** Contexto que torna o termo concreto (testado na janela de texto ao redor do termo) */
+  unless?: RegExp;
+}
+
+/** Um número ou unidade logo depois do termo o torna mensurável: “rápido (até 200 ms)”, “better than 90%” */
+const MEASURED_AFTER = /^[^.\n]{0,40}?\d/;
+// #region snippet:vague-rules
+/**
+ * Termos vagos por idioma: não dizem ao modelo o que é “bom”, “melhor” ou “alguns”.
+ * Só se aplica a lista do idioma do prompt; num prompt misto, as duas, menos os “falsos amigos”
+ * (“some” = verbo somar em português; “legal” = jurídico em inglês e em “requisitos legais”).
+ */
+export const VAGUE_RULES: VagueRule[] = [
+  ...['algo', 'alguma coisa', 'coisa', 'coisas', 'talvez', 'etc', 'adequado', 'adequada', 'apropriado', 'apropriada', 'se possível', 'quando necessário', 'de alguma forma', 'mais ou menos'].map((term) => ({ term, lang: 'pt' as const })),
+  { term: 'alguns', lang: 'pt', unless: MEASURED_AFTER },
+  { term: 'algumas', lang: 'pt', unless: MEASURED_AFTER },
+  { term: 'melhor', lang: 'pt', unless: MEASURED_AFTER },
+  { term: 'rápido', lang: 'pt', unless: MEASURED_AFTER },
+  { term: 'bom', lang: 'pt', unless: /^\s*dia\b/ },
+  { term: 'boa', lang: 'pt', unless: /^\s*(tarde|noite)\b/ },
+  { term: 'legal', lang: 'pt', unless: /^\s*(\(|-)|(requisito|aspecto|exig[eê]ncia|prazo|norma|base|obriga[cç][aã]o|conformidade|quest[aã]o|texto|parecer|reserva|representante)s?\s+$/ },
+  ...['something', 'stuff', 'things', 'maybe', 'nice', 'appropriate', 'proper', 'if possible', 'as needed', 'somehow', 'kind of'].map((term) => ({ term, lang: 'en' as const })),
+  { term: 'some', lang: 'en', unless: MEASURED_AFTER },
+  { term: 'better', lang: 'en', unless: MEASURED_AFTER },
+  { term: 'quickly', lang: 'en', unless: MEASURED_AFTER },
+  { term: 'good', lang: 'en', unless: /^\s*(morning|afternoon|evening)\b/ },
 ];
+// #endregion
+
+/** Compatibilidade: lista simples dos termos (os dois idiomas) */
+export const VAGUE_TERMS = VAGUE_RULES.map((r) => r.term);
+const FALSE_FRIENDS = new Set(['some', 'legal']);
 
 const FORMAT_WORDS = /\b(json|yaml|csv|xml|markdown|tabela|table|lista|list|bullets?|t[oó]picos|se[cç][oõ]es|sections|par[aá]grafos?|paragraphs?|c[oó]digo|code|diff|schema|campos|fields|colunas|columns)\b/i;
 const NUMBER = /\d/;
@@ -96,9 +141,27 @@ const words = (text: string) => (text.match(/[\p{L}\p{N}]+/gu) ?? []).length;
 const lines = (text: string) => text.split('\n').map((l) => l.trim()).filter(Boolean);
 const clamp = (n: number) => Math.max(0, Math.min(100, Math.round(n)));
 
-function vagueIn(text: string): string[] {
-  const lower = ` ${text.toLowerCase()} `;
-  return VAGUE_TERMS.filter((t) => new RegExp(`(^|[^\\p{L}])${t.replace(/ /g, '\\s+')}([^\\p{L}]|$)`, 'u').test(lower));
+/** Texto entre aspas ou crases é citação/exemplo, não instrução: fica fora da busca */
+const stripQuoted = (text: string) => text.replace(/`[^`]*`|"[^"\n]*"|“[^”\n]*”|'[^'\n]{2,}'/g, ' ');
+
+export function vagueIn(text: string, lang: PromptLang = detectLanguage(text)): string[] {
+  const lower = stripQuoted(text.toLowerCase());
+  const found: string[] = [];
+  for (const rule of VAGUE_RULES) {
+    if (lang !== 'mixed' && rule.lang !== lang) continue;
+    if (lang === 'mixed' && FALSE_FRIENDS.has(rule.term)) continue;
+    const re = new RegExp(`(^|[^\\p{L}\\p{N}])(${rule.term.replace(/ /g, '\\s+')})(?=[^\\p{L}\\p{N}]|$)`, 'gu');
+    for (const m of lower.matchAll(re)) {
+      const start = m.index + m[1].length;
+      const end = start + m[2].length;
+      const before = lower.slice(Math.max(0, start - 30), start);
+      const after = lower.slice(end, end + 50);
+      if (rule.unless && (rule.unless.test(after) || rule.unless.test(before))) continue;
+      found.push(rule.term);
+      break;
+    }
+  }
+  return found;
 }
 
 // #region snippet:analyze
@@ -117,7 +180,8 @@ export function analyzePrompt(sections: PromptSections): PromptAnalysis {
   const objectiveWords = words(sections.objective);
   if (filled.includes('objective') && objectiveWords < 6) issues.push({ code: 'vague-objective', severity: 'medium', section: 'objective', evidence: [sections.objective.trim()] });
 
-  const vague = [...new Set(vagueIn(directive))];
+  const language = detectLanguage(all);
+  const vague = [...new Set(vagueIn(directive, language))];
   if (vague.length) issues.push({ code: 'ambiguous-terms', severity: vague.length > 2 ? 'medium' : 'low', section: null, evidence: vague });
 
   if (filled.includes('constraints') && !NUMBER.test(sections.constraints)) issues.push({ code: 'unmeasurable-constraints', severity: 'low', section: 'constraints', evidence: [] });
@@ -154,7 +218,7 @@ export function analyzePrompt(sections: PromptSections): PromptAnalysis {
 
   const order = { high: 0, medium: 1, low: 2 };
   issues.sort((a, b) => order[a.severity] - order[b.severity]);
-  return { issues, scores: { clarity: clamp(clarity), structure: clamp(structure), specificity: clamp(specificity), context: clamp(contextScore) }, filled, words: words(all) };
+  return { issues, scores: { clarity: clamp(clarity), structure: clamp(structure), specificity: clamp(specificity), context: clamp(contextScore) }, filled, words: words(all), language };
 }
 // #endregion
 

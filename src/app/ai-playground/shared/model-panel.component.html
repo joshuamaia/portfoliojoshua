@@ -31,6 +31,24 @@
     <div><dt>{{ t(s.revision) }}</dt><dd><code>{{ m.revision.slice(0, 10) }}</code></dd></div>
   </dl>
 
+  @if (m.verified; as v) {
+    <details class="mp-caps">
+      <summary>{{ t(s.capsTitle) }}</summary>
+      <ul>
+        @for (c of capabilities; track c) {
+          <li [class]="'mp-cap-' + v[c]" [class.mp-cap-purpose]="c === purpose()">
+            <span aria-hidden="true">{{ v[c] === 'ok' ? '✓' : v[c] === 'weak' ? '~' : v[c] === 'fail' ? '✗' : '?' }}</span>
+            {{ t(capNames[c]) }}: <strong>{{ t(capLevels[v[c]]) }}</strong>
+          </li>
+        }
+      </ul>
+      <p class="mp-caps-note">{{ t(s.capsNote) }}</p>
+    </details>
+  }
+  @if (purposeIssue()) {
+    <p class="mp-purpose" role="note">{{ purposeIssue() }}</p>
+  }
+
   @switch (st.status) {
     @case ('awaiting-confirmation') {
       <div class="mp-confirm" role="group" [attr.aria-label]="t(s.confirmTitle)">

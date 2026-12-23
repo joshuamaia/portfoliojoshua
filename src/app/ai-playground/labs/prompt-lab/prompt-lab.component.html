@@ -80,6 +80,19 @@
           }
         </dl>
       </details>
+      <details>
+        <summary>{{ t.vagueTitle }}</summary>
+        <p class="lab-note">{{ t.vagueRules }}</p>
+        <table class="lab-table pl-vague">
+          <caption>{{ t.vagueCaption }}</caption>
+          <thead><tr><th scope="col">{{ t.vagueText }}</th><th scope="col">{{ t.vagueVerdict }}</th></tr></thead>
+          <tbody>
+            @for (x of vagueExamples; track $index) {
+              <tr><td>{{ x.text }}</td><td>{{ x.flagged.length ? '⚠ ' + x.flagged.join(', ') : '✓ ' + t.vagueOk }} <small class="lab-note">({{ x.lang }})</small></td></tr>
+            }
+          </tbody>
+        </table>
+      </details>
     </section>
 
     <section class="lab-panel" aria-labelledby="pl-versions">
@@ -165,7 +178,7 @@
             @let o = key === 'A' ? outputs().A : outputs().B;
             @if (o) {
               <div class="pl-side">
-                <h4>{{ key }} · {{ fmt(t.output, { m: o.model }) }}</h4>
+                <h3>{{ key }} · {{ fmt(t.output, { m: o.model }) }}</h3>
                 <p class="pl-out">{{ o.text }}</p>
                 <p class="lab-note">{{ fmt(t.outputMetrics, { t: o.tokens, s: o.seconds, r: o.rate }) }}</p>
               </div>
@@ -197,11 +210,11 @@
       @let inj = injectionView();
       <div class="pl-sides">
         <div class="pl-side">
-          <h4>{{ t.naive }}</h4>
+          <h3>{{ t.naive }}</h3>
           <pre class="pl-prompt" tabindex="0">{{ inj.naive }}</pre>
         </div>
         <div class="pl-side">
-          <h4>{{ t.mitigated }}</h4>
+          <h3>{{ t.mitigated }}</h3>
           <pre class="pl-prompt" tabindex="0">{{ inj.mitigated }}</pre>
         </div>
       </div>
