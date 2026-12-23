@@ -5,8 +5,8 @@ import { CHUNK_LIMITS, chunkText } from './chunking';
 import { distribution, entropy, rng, sample, sampleMany, softmax } from './sampling';
 import { highlight, sentences, stripAccents, terms, words } from './text';
 import { groupPieces } from './token-pieces';
-import { countTokens, handle, tokenize } from './tokenizer.core';
-import { TOKENIZER } from './tokenizer.model';
+import { countTokens, handle, loadEncoding, tokenize } from './tokenizer.core';
+import { ENCODINGS, TOKENIZER } from './tokenizer.model';
 import { TokenizerService } from './tokenizer.service';
 import { cosine, cosineDetail, fitTfIdf, jacobi, pca2d, similarityMatrix, vectorize } from './vector';
 
@@ -139,15 +139,27 @@ describe('AI Playground core: softmax e amostragem', () => {
 describe('AI Playground core: tokenizador BPE', () => {
   beforeEach(() => clearStoredPreferences());
 
-  it('usa o vocabulário cl100k_base e IDs conhecidos', () => {
+  it('usa o vocabulário cl100k_base e IDs conhecidos', async () => {
     expect(vocabularySize).toBeGreaterThanOrEqual(TOKENIZER.vocabularySize);
-    expect(tokenize('hello world').ids).toEqual([15339, 1917]);
-    expect(countTokens(['hello world', ''])).toEqual([2, 0]);
+    expect((await tokenize('hello world')).ids).toEqual([15339, 1917]);
+    expect(await countTokens(['hello world', ''])).toEqual([2, 0]);
   });
 
-  it('agrupa bytes de caracteres multibyte e reconstrói o texto com as posições', () => {
+  it('carrega outros vocabulários sob demanda, com contagens diferentes para o mesmo texto', async () => {
+    const text = 'Tokenização em português com acentuação e coração';
+    const counts = await Promise.all(ENCODINGS.map((e) => countTokens([text], e.id).then((c) => c[0])));
+    expect(new Set(counts).size).toBeGreaterThan(1);
+    // o200k_base (vocabulário maior) usa menos tokens que o r50k_base neste texto
+    expect(counts[ENCODINGS.findIndex((e) => e.id === 'o200k_base')]).toBeLessThan(counts[ENCODINGS.findIndex((e) => e.id === 'r50k_base')]);
+    const p = await loadEncoding('o200k_base');
+    expect((await loadEncoding('o200k_base')) === p).withContext('mesma instância em cache').toBeTrue();
+    expect(p.vocabularySize).toBeGreaterThan(190000);
+    await expectAsync(loadEncoding('nope' as never)).toBeRejectedWithError('unknown-encoding');
+  });
+
+  it('agrupa bytes de caracteres multibyte e reconstrói o texto com as posições', async () => {
     const text = 'Olá, ação! 🤖 tokenização <|endoftext|>';
-    const { ids, pieces } = tokenize(text);
+    const { ids, pieces } = await tokenize(text);
     expect(pieces.map((p) => p.text).join('')).toBe(text);
     expect(pieces.flatMap((p) => p.ids)).toEqual(ids);
     const robot = pieces.find((p) => p.text.includes('🤖'))!;
@@ -163,9 +175,10 @@ describe('AI Playground core: tokenizador BPE', () => {
     expect(pieces[1].ids).toEqual([2, 3]);
   });
 
-  it('valida a entrada', () => {
-    expect(handle({ id: 1, op: 'tokenize', text: 'x'.repeat(TOKENIZER.maxChars + 1) })).toEqual({ id: 1, ok: false, error: 'too-long' });
-    expect(handle({ id: 2, op: 'count', texts: ['a'] })).toEqual({ id: 2, ok: true, result: [1] });
+  it('valida a entrada', async () => {
+    expect(await handle({ id: 1, op: 'tokenize', text: 'x'.repeat(TOKENIZER.maxChars + 1) })).toEqual({ id: 1, ok: false, error: 'too-long' });
+    expect(await handle({ id: 2, op: 'count', texts: ['a'] })).toEqual({ id: 2, ok: true, result: [1] });
+    expect(await handle({ id: 3, op: 'info', encoding: 'p50k_base' })).toEqual(jasmine.objectContaining({ ok: true }));
   });
 
   it('o serviço usa o Web Worker real e encerra os pedidos pendentes', async () => {
@@ -174,6 +187,8 @@ describe('AI Playground core: tokenizador BPE', () => {
     expect(result.ids).toEqual([15339, 1917]);
     expect(await service.count(['a b', 'hello world'])).toEqual([2, 2]);
     expect(service.status()).toBe('ready');
+    expect(await service.count(['hello world'], 'o200k_base')).toEqual([2]);
+    expect(service.loaded().has('o200k_base')).toBeTrue();
     await expectAsync(service.tokenize('x'.repeat(TOKENIZER.maxChars + 1))).toBeRejectedWithError('too-long');
     const pending = service.tokenize('abc');
     service.dispose();

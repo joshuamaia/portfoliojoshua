@@ -115,3 +115,72 @@ export function factsKept(items: readonly ContextItem[], result: FitResult, fact
   const kept = facts.filter((f) => text.includes(f.needle));
   return { kept, lost: facts.filter((f) => !kept.includes(f)) };
 }
+
+export const CAPACITY_LIMITS = { min: 64, max: 1_000_000 } as const;
+export const LARGE_CAPACITIES = [8_192, 32_768, 128_000, 200_000, 1_000_000] as const;
+export const TURN_PRESETS = [1, 10, 100, 1_000, 10_000, 100_000] as const;
+
+export interface TurnProfile {
+  /** Tokens de um "turno" = a conversa de exemplo inteira (com overhead por mensagem) */
+  perTurn: number;
+  /** Parte desses tokens que está em mensagens marcadas como importantes */
+  important: number;
+  /** Tokens das linhas de resumo extrativo de um turno */
+  summary: number;
+}
+
+export interface LongRow {
+  strategy: Strategy;
+  full: number;
+  summarized: number;
+  importantOnly: number;
+  dropped: number;
+  total: number;
+  overflow: number;
+}
+
+// #region snippet:long-history
+/**
+ * Histórico sintético longo calculado por aritmética: turnos × tokens medidos de um turno.
+ * Nada é gerado nem alocado, então 100 mil turnos numa janela de 1M custam o mesmo que 10.
+ */
+export function longHistory(profile: TurnProfile, fixed: number, header: number, capacity: number, reserve: number, turns: number): LongRow[] {
+  const budget = Math.max(0, capacity - reserve);
+  const avail = Math.max(0, budget - fixed);
+  const { perTurn, important, summary } = profile;
+  const nonImportant = perTurn - important;
+  const row = (strategy: Strategy, full: number, summarized = 0, importantOnly = 0): LongRow => {
+    const total = fixed + full * perTurn + (summarized ? header + summarized * summary : 0) + importantOnly * important;
+    return { strategy, full, summarized, importantOnly, dropped: turns - full - summarized - importantOnly, total, overflow: Math.max(0, total - budget) };
+  };
+  const fitsAll = turns * perTurn <= avail;
+  const recent = (space: number, cost: number) => (cost > 0 ? Math.max(0, Math.min(turns, Math.floor(space / cost))) : turns);
+
+  const none = row('none', turns);
+  const dropOldest = fitsAll ? row('drop-oldest', turns) : row('drop-oldest', recent(avail, perTurn));
+  // priority: primeiro some o que não é importante (dos turnos mais antigos), depois os importantes
+  let priority: LongRow;
+  if (fitsAll) priority = row('priority', turns);
+  // Sem nada marcado como importante, priorizar é o mesmo que remover as mais antigas
+  else if (important === 0) priority = { ...dropOldest, strategy: 'priority' };
+  else if (important > 0 && turns * important <= avail) {
+    const full = nonImportant > 0 ? recent(avail - turns * important, nonImportant) : turns;
+    priority = row('priority', full, 0, turns - full);
+  } else {
+    // O turno mais recente fica íntegro (como a última mensagem no fit); os anteriores, só os importantes que couberem
+    const last = avail >= perTurn ? 1 : 0;
+    priority = row('priority', last, 0, Math.min(turns - last, important > 0 ? Math.floor((avail - last * perTurn) / important) : 0));
+  }
+  // compact: K turnos recentes íntegros + resumo dos anteriores; se nem o resumo couber, descarta os mais antigos
+  let compact: LongRow;
+  if (fitsAll) compact = row('compact', turns);
+  else if (header + turns * summary <= avail && perTurn > summary) {
+    const full = Math.max(0, Math.min(turns, Math.floor((avail - header - turns * summary) / (perTurn - summary))));
+    compact = row('compact', full, turns - full);
+  } else {
+    const last = avail >= perTurn + header ? 1 : 0;
+    compact = row('compact', last, Math.min(turns - last, summary > 0 ? Math.max(0, Math.floor((avail - last * perTurn - header) / summary)) : turns - last));
+  }
+  return [none, dropOldest, priority, compact];
+}
+// #endregion

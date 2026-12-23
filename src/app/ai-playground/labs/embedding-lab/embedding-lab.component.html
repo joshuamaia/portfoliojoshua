@@ -125,4 +125,55 @@
       </div>
     </section>
   }
+
+  <section class="lab-panel em-gap" aria-labelledby="em-sem">
+    <h2 id="em-sem" class="lab-h">{{ t.semantic }}</h2>
+    <p class="lab-note">{{ t.semanticText }}</p>
+    <app-model-panel task="feature-extraction"></app-model-panel>
+    @if (embedder()) {
+      @if (semantic.value(); as sv) {
+        <div class="em-sem-grid">
+          <div class="lab-scroll" tabindex="0" role="region" [attr.aria-label]="t.semanticPairs">
+            <table class="lab-table">
+              <caption>{{ t.semanticPairs }}</caption>
+              <thead>
+                <tr>
+                  <th scope="col">{{ t.colPair }}</th>
+                  <th scope="col">{{ t.colLexical }}</th>
+                  <th scope="col">{{ fmt(t.colSemantic, { m: sv.model }) }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (r of comparison(); track r.a + '-' + r.b) {
+                  <tr>
+                    <th scope="row"><button type="button" class="em-link" (click)="selectPair(r.a, r.b)">F{{ r.a + 1 }} × F{{ r.b + 1 }}</button></th>
+                    <td class="lab-mono">{{ percent(r.lexical) }}</td>
+                    <td class="lab-mono">{{ percent(r.semantic) }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          <figure class="em-fig">
+            <figcaption>{{ fmt(t.semanticProjection, { m: sv.model, d: sv.dims }) }}</figcaption>
+            <svg class="ai-chart em-plot" [attr.viewBox]="'0 0 ' + chart.width + ' ' + chart.height" role="img" [attr.aria-label]="t.semanticChart">
+              <rect x="1" y="1" [attr.width]="chart.width - 2" [attr.height]="chart.height - 2" rx="8" class="em-frame" />
+              @for (p of semanticPoints(); track $index; let i = $index) {
+                <g class="em-pt" [class.em-sel]="i === pairA() || i === pairB()" [attr.transform]="'translate(' + p.x + ' ' + p.y + ')'">
+                  <title>F{{ i + 1 }}: {{ sentences()[i] }}</title>
+                  <circle r="8" />
+                  <text x="11" y="4">F{{ i + 1 }}</text>
+                </g>
+              }
+            </svg>
+          </figure>
+        </div>
+        <p class="lab-note">{{ t.semanticNote }}</p>
+      } @else if (semantic.error()) {
+        <p class="lab-error" role="alert">{{ t.semanticError }}</p>
+      } @else {
+        <p class="lab-note" role="status">{{ t.semanticLoading }}</p>
+      }
+    }
+  </section>
 </app-ai-lab-page>

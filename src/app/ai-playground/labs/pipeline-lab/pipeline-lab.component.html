@@ -1,0 +1,314 @@
+@let t = this.t();
+@let g = graph();
+@let sz = size();
+<app-ai-lab-page lab="pipeline" [education]="education" [code]="code" [snippets]="snippets">
+  <div class="lab-layout pp">
+    <section class="lab-panel pp-canvas-panel" aria-labelledby="pp-canvas">
+      <div class="pp-head">
+        <h2 id="pp-canvas" class="lab-panel-title">{{ t.canvas }}</h2>
+        <label class="pp-name">
+          <span class="visually-hidden">{{ t.name }}</span>
+          <input type="text" maxlength="80" [value]="g.name" (change)="rename($any($event.target).value)" [attr.aria-label]="t.name" />
+        </label>
+        <label>
+          <span class="visually-hidden">{{ t.preset }}</span>
+          <select (change)="loadPreset($any($event.target))" [disabled]="busy()">
+            <option value="">{{ t.choosePreset }}</option>
+            @for (p of presets; track p.id) {
+              <option [value]="p.id">{{ tr(p.name) }}</option>
+            }
+          </select>
+        </label>
+      </div>
+      <p class="lab-note">{{ t.canvasHelp }}</p>
+      @if (connectingFrom()) {
+        <p class="pp-connecting" role="status">{{ t.connecting }}</p>
+      }
+      <div class="lab-scroll pp-scroll" tabindex="-1">
+        <svg
+          #canvas
+          class="pp-svg"
+          [attr.viewBox]="'0 0 ' + sz.w + ' ' + sz.h"
+          [attr.width]="sz.w"
+          [attr.height]="sz.h"
+          role="group"
+          [attr.aria-label]="t.canvas"
+          (pointermove)="pointerMove($event, canvas)"
+          (pointerup)="pointerUp()"
+          (pointercancel)="pointerUp()"
+        >
+          <defs>
+            <marker id="pp-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0 0 L10 5 L0 10 z" class="pp-arrowhead" />
+            </marker>
+          </defs>
+          @for (e of edgePaths(); track e.id) {
+            <path [attr.d]="e.d" [class]="'pp-edge' + (e.active ? ' pp-edge-on' : '') + (e.when === 'error' ? ' pp-edge-err' : '')" marker-end="url(#pp-arrow)" />
+            @if (e.when !== 'always') {
+              <text [attr.x]="e.lx" [attr.y]="e.ly" text-anchor="middle" class="pp-edge-label">{{ cond(e.when) }}</text>
+            }
+          }
+          @for (n of g.nodes; track n.id) {
+            @let st = statusByNode().get(n.id);
+            <g
+              [attr.transform]="'translate(' + n.x + ' ' + n.y + ')'"
+              [class]="'pp-node' + (n.id === selectedId() ? ' pp-sel' : '') + (n.id === currentNode() ? ' pp-now' : '') + (st ? ' pp-st-' + st : '')"
+              tabindex="0"
+              role="button"
+              [attr.aria-pressed]="n.id === selectedId()"
+              [attr.aria-description]="fmt(t.position, { x: n.x, y: n.y })"
+              (pointerdown)="pointerDown($event, n.id, canvas)"
+              (keydown)="nodeKey($event, n.id)"
+            >
+              <rect [attr.width]="nodeW" [attr.height]="nodeH" rx="8" />
+              <text x="10" y="22" class="pp-node-name">{{ name(n.type) }}</text>
+              <text x="10" y="40" class="pp-node-id"> {{ n.id }}{{ st ? ' · ' + shortStatus(st) : '' }}</text>
+            </g>
+          }
+        </svg>
+      </div>
+      <div class="lab-actions">
+        <button type="button" class="btn-x" (click)="exportFile()">{{ t.exportJson }}</button>
+        <button type="button" class="btn-x" (click)="clearCanvas()" [disabled]="busy() || !g.nodes.length">{{ t.clear }}</button>
+      </div>
+      <label class="pp-file">
+        <span>{{ t.importJson }}</span>
+        <input type="file" accept=".json,application/json" (change)="importFile($any($event.target))" [disabled]="busy()" />
+      </label>
+      @if (status()) {
+        <p class="lab-note" role="status">{{ status() }}</p>
+      }
+      <p class="lab-note">{{ t.saved }}</p>
+    </section>
+
+    <section class="lab-panel" aria-labelledby="pp-insp">
+      <h2 id="pp-insp" class="lab-panel-title">{{ t.inspector }}</h2>
+      @if (selected(); as n) {
+        @let def = selectedDef();
+        @if (def) {
+          <h3 class="pp-sub">{{ tr(def.name) }} <small>({{ n.id }})</small></h3>
+          <p>{{ tr(def.description) }}</p>
+          <p class="pp-kind"><span [class]="'ai-badge pp-kind-' + def.kind">{{ t.kind }}: {{ tr(kindNames[def.kind]) }}</span></p>
+          <dl class="pp-types">
+            <dt>{{ t.inputs }}</dt>
+            <dd>{{ def.inputs.length ? (def.inputMode === 'any' ? t.anyOf : t.allOf) + ': ' + def.inputs.join(', ') : '—' }}</dd>
+            <dt>{{ t.outputs }}</dt>
+            <dd>{{ def.passThrough ? t.passThrough : def.outputs.join(', ') || '—' }}</dd>
+          </dl>
+          @if (def.config.length) {
+            <fieldset class="pp-config">
+              <legend>{{ t.config }}</legend>
+              @for (f of def.config; track f.key) {
+                @switch (f.type) {
+                  @case ('boolean') {
+                    <label class="pp-check"><input type="checkbox" [checked]="configValue(f) === true" (change)="setConfig(f, $any($event.target).checked)" /> {{ tr(f.label) }}</label>
+                  }
+                  @case ('select') {
+                    <label class="ai-range">
+                      <span>{{ tr(f.label) }}</span>
+                      <select (change)="setConfig(f, $any($event.target).value)">
+                        @for (o of f.options ?? []; track o.value) {
+                          <option [value]="o.value" [selected]="o.value === configValue(f)">{{ tr(o.label) }}</option>
+                        }
+                      </select>
+                    </label>
+                  }
+                  @case ('number') {
+                    <label class="ai-range">
+                      <span>{{ tr(f.label) }}</span>
+                      <input type="number" [attr.min]="f.min" [attr.max]="f.max" [value]="configValue(f)" (change)="setConfig(f, $any($event.target).value)" />
+                    </label>
+                  }
+                  @case ('textarea') {
+                    <label class="ai-range">
+                      <span>{{ tr(f.label) }}</span>
+                      <textarea rows="3" [attr.maxlength]="f.maxLength" [value]="configValue(f)" (change)="setConfig(f, $any($event.target).value)"></textarea>
+                    </label>
+                  }
+                  @default {
+                    <label class="ai-range">
+                      <span>{{ tr(f.label) }}</span>
+                      <input type="text" [attr.maxlength]="f.maxLength" [value]="configValue(f)" (change)="setConfig(f, $any($event.target).value)" />
+                    </label>
+                  }
+                }
+              }
+            </fieldset>
+          }
+          <h3 class="pp-sub">{{ t.connections }}</h3>
+          <ul class="pp-edges">
+            @for (e of outgoing(); track e.id) {
+              <li>
+                <span>→ {{ nodeName(e.to) }}</span>
+                <select [attr.aria-label]="t.condition + ': ' + nodeName(e.to)" (change)="setEdgeWhen(e.id, $any($event.target).value)">
+                  @for (c of conditions; track c) {
+                    <option [value]="c" [selected]="c === e.when">{{ cond(c) }}</option>
+                  }
+                </select>
+                <button type="button" class="btn-x" (click)="removeEdge(e.id)" [attr.aria-label]="t.removeEdge + ': ' + nodeName(e.to)">×</button>
+              </li>
+            }
+          </ul>
+          <div class="pp-connect">
+            <label class="ai-range">
+              <span>{{ t.connectTo }}</span>
+              <select [value]="connectTarget()" (change)="connectTarget.set($any($event.target).value)">
+                <option value="">—</option>
+                @for (o of g.nodes; track o.id) {
+                  @if (o.id !== n.id) {
+                    <option [value]="o.id" [selected]="o.id === connectTarget()">{{ name(o.type) }} ({{ o.id }})</option>
+                  }
+                }
+              </select>
+            </label>
+            <label class="ai-range">
+              <span>{{ t.condition }}</span>
+              <select (change)="connectWhen.set($any($event.target).value)">
+                @for (c of conditions; track c) {
+                  <option [value]="c" [selected]="c === connectWhen()">{{ cond(c) }}</option>
+                }
+              </select>
+            </label>
+            <button type="button" class="btn-x btn-primary-x" (click)="connect(n.id, connectTarget(), connectWhen()); connectTarget.set('')" [disabled]="!connectTarget()">{{ t.connect }}</button>
+            <button type="button" class="btn-x" (click)="connectingFrom.set(n.id)">{{ t.connectClick }}</button>
+          </div>
+          @if (def.canFail) {
+            <label class="pp-check"><input type="checkbox" [checked]="forced().has(n.id)" (change)="toggleForced(n.id, $any($event.target).checked)" /> {{ t.forceFail }}</label>
+          }
+          <button type="button" class="btn-x pp-danger" (click)="removeNode(n.id)" [disabled]="busy()">{{ t.removeNode }}</button>
+        }
+      } @else {
+        <p class="lab-note">{{ t.noSelection }}</p>
+      }
+    </section>
+
+    <section class="lab-panel" aria-labelledby="pp-pal">
+      <h2 id="pp-pal" class="lab-panel-title">{{ t.palette }}</h2>
+      <div class="pp-palette">
+        @for (grp of palette(); track grp.category) {
+          <div class="pp-group">
+            <h3>{{ tr(grp.name) }}</h3>
+            <ul>
+              @for (d of grp.defs; track d.type) {
+                <li>
+                  <button type="button" class="pp-add" (click)="addNode(d.type)" [disabled]="busy()" [title]="tr(d.description)" [attr.aria-label]="fmt(t.add, { c: tr(d.name) })">+ {{ tr(d.name) }}</button>
+                </li>
+              }
+            </ul>
+          </div>
+        }
+      </div>
+    </section>
+
+    <section class="lab-panel" aria-labelledby="pp-val">
+      <h2 id="pp-val" class="lab-panel-title">{{ t.validation }}</h2>
+      @if (issues().length) {
+        <ul class="pp-issues">
+          @for (i of issues(); track $index) {
+            <li [class]="'pp-issue pp-' + i.severity"><span class="ai-badge">{{ i.severity === 'error' ? t.error : t.warning }}</span> {{ issueText(i) }}</li>
+          }
+        </ul>
+      }
+      @if (!invalid()) {
+        <p class="lab-note" role="status">✓ {{ fmt(t.valid, { n: g.nodes.length, e: g.edges.length }) }}</p>
+      }
+    </section>
+
+    <section class="lab-panel" aria-labelledby="pp-run">
+      <h2 id="pp-run" class="lab-panel-title">{{ t.execution }}</h2>
+      <div class="pp-run-controls">
+        <label class="ai-range">
+          <span>{{ t.failureRate }}: <output>{{ failureRate() * 100 | number: '1.0-0' }}%</output></span>
+          <input type="range" min="0" max="0.9" step="0.1" [value]="failureRate()" (input)="failureRate.set(+$any($event.target).value); resetRun()" [disabled]="busy()" />
+        </label>
+        <label class="ai-range">
+          <span>{{ t.retries }}: <output>{{ retries() }}</output></span>
+          <input type="range" min="0" [max]="limits.maxRetries" [value]="retries()" (input)="retries.set(+$any($event.target).value); resetRun()" [disabled]="busy()" />
+        </label>
+        <label class="ai-range">
+          <span>{{ t.seed }}</span>
+          <input type="number" min="1" max="9999" [value]="seed()" (change)="seed.set(+$any($event.target).value || 1); resetRun()" [disabled]="busy()" />
+        </label>
+      </div>
+      <div class="lab-actions">
+        <button type="button" class="btn-x btn-primary-x" (click)="runAll()" [disabled]="busy() || invalid()">{{ t.run }}</button>
+        <button type="button" class="btn-x" (click)="stepRun()" [disabled]="busy() || invalid() || runStatus() === 'done' || runStatus() === 'failed'">{{ t.step }}</button>
+        <button type="button" class="btn-x" (click)="resetRun()" [disabled]="!runStatus()">{{ t.resetRun }}</button>
+        <button type="button" class="btn-x" (click)="clearCache()" [disabled]="!cacheCount()">{{ fmt(t.clearCache, { n: cacheCount() }) }}</button>
+      </div>
+      @if (runStatus()) {
+        <p class="pp-status" role="status"><strong>{{ runStatusText() }}</strong></p>
+      }
+
+      @if (log().length) {
+        <h3 class="pp-sub">{{ t.log }}</h3>
+        <ol class="pp-log">
+          @for (r of log(); track $index) {
+            <li [class]="'pp-log-' + r.status">
+              <p class="pp-log-head">
+                <strong>{{ name(r.type) }}</strong> <small>({{ r.nodeId }})</small> ·
+                <span>{{ stepText(r.status) }}</span>
+                @if (r.outcome && r.outcome !== 'ok' && r.outcome !== 'error') {
+                  · <span>{{ r.outcome }}</span>
+                }
+                · {{ r.ms | number: '1.1-1' }} ms
+                @if (r.attempts > 1) {
+                  · {{ fmt(t.attempts, { n: r.attempts }) }}
+                }
+              </p>
+              @if (r.summary) {
+                <p class="pp-log-sum">{{ r.summary }}</p>
+              }
+              @if (r.error) {
+                <p class="lab-error">{{ r.error }}</p>
+              }
+              @if (r.io.length) {
+                <details>
+                  <summary>{{ t.io }}: {{ r.wrote.join(', ') }}</summary>
+                  @for (x of r.io; track x.field) {
+                    <p class="pp-io"><strong>{{ x.field }}</strong></p>
+                    <pre class="pp-pre" tabindex="0">{{ x.preview }}</pre>
+                  }
+                </details>
+              }
+            </li>
+          }
+        </ol>
+      }
+
+      @if (finalState(); as fs) {
+        @if (fs.output !== undefined) {
+          <h3 class="pp-sub">{{ t.output }}</h3>
+          <pre class="pp-pre pp-output" tabindex="0">{{ fs.output }}</pre>
+        }
+        @if (fs.metrics; as m) {
+          <h3 class="pp-sub">{{ t.metrics }}</h3>
+          <dl class="pp-metrics">
+            <div><dt>{{ t.totalMs }}</dt><dd>{{ m.totalMs | number: '1.1-1' }} ms</dd></div>
+            <div><dt>{{ t.steps }}</dt><dd>{{ m.steps }}</dd></div>
+            <div><dt>{{ t.failures }}</dt><dd>{{ m.failures }}</dd></div>
+            <div><dt>{{ t.retries }}</dt><dd>{{ m.retries }}</dd></div>
+            <div><dt>{{ t.slowest }}</dt><dd>{{ m.slowest }}</dd></div>
+            @if (m.tokens !== undefined) {
+              <div><dt>Tokens</dt><dd>{{ m.tokens }}</dd></div>
+            }
+          </dl>
+        }
+        @if (fs.notes.length) {
+          <h3 class="pp-sub">{{ t.notes }}</h3>
+          <ul>
+            @for (note of fs.notes; track $index) {
+              <li>{{ note }}</li>
+            }
+          </ul>
+        }
+      }
+    </section>
+
+    <section class="lab-panel" aria-labelledby="pp-model">
+      <h2 id="pp-model" class="lab-panel-title">LLM</h2>
+      <p class="lab-note">{{ t.modelNote }}</p>
+      <app-model-panel task="text-generation"></app-model-panel>
+    </section>
+  </div>
+</app-ai-lab-page>

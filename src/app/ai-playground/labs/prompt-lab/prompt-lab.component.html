@@ -1,0 +1,219 @@
+@let t = this.t();
+@let a = analysis();
+<app-ai-lab-page lab="prompt" [education]="education" [code]="code" [snippets]="snippets">
+  <div class="lab-layout pl">
+    <section class="lab-panel" aria-labelledby="pl-editor">
+      <div class="pl-head">
+        <h2 id="pl-editor" class="lab-panel-title">{{ t.editor }}</h2>
+        <label class="pl-tpl">
+          <span class="visually-hidden">{{ t.template }}</span>
+          <select (change)="loadTemplate($any($event.target))">
+            <option value="">{{ t.chooseTemplate }}</option>
+            @for (tpl of templates; track tpl.id) {
+              <option [value]="tpl.id">{{ i18n.t(tpl.name) }}</option>
+            }
+          </select>
+        </label>
+        <button type="button" class="btn-x" (click)="clearSections()">{{ t.clearAll }}</button>
+      </div>
+      <div class="pl-sections">
+        @for (id of ids; track id) {
+          <label class="pl-field">
+            <span class="pl-label">{{ heading(id) }} <small>{{ i18n.t(help[id]) }}</small></span>
+            <textarea [rows]="id === 'context' || id === 'instructions' ? 4 : 2" [attr.maxlength]="limits.section" [value]="sections()[id]" (input)="set(id, $any($event.target).value)"></textarea>
+          </label>
+        }
+      </div>
+    </section>
+
+    <section class="lab-panel" aria-labelledby="pl-final">
+      <h2 id="pl-final" class="lab-panel-title">{{ t.final }}</h2>
+      <p class="lab-note" aria-live="polite">{{ fmt(t.tokens, { n: tokenCount.value() ?? '…', w: a.words, c: prompt().length }) }}</p>
+      @if (prompt()) {
+        <pre class="pl-prompt" tabindex="0">{{ prompt() }}</pre>
+      } @else {
+        <p class="lab-note">{{ t.emptyPrompt }}</p>
+      }
+      <div class="lab-actions">
+        <button type="button" class="btn-x" (click)="copy()" [disabled]="!prompt()">{{ t.copy }}</button>
+        <button type="button" class="btn-x" (click)="export('txt')" [disabled]="!prompt()">{{ t.exportTxt }}</button>
+        <button type="button" class="btn-x" (click)="export('json')" [disabled]="!prompt()">{{ t.exportJson }}</button>
+      </div>
+      @if (status()) {
+        <p class="lab-note" role="status">{{ status() }}</p>
+      }
+    </section>
+
+    <section class="lab-panel" aria-labelledby="pl-analysis">
+      <h2 id="pl-analysis" class="lab-panel-title">{{ t.analysis }}</h2>
+      <p class="ai-sim-note">{{ t.heuristicNote }}</p>
+      <dl class="pl-scores">
+        @for (c of criteria; track c.id) {
+          <div>
+            <dt>{{ i18n.t(c.name) }}</dt>
+            <dd>
+              <meter min="0" max="100" low="50" high="80" optimum="100" [value]="a.scores[c.id]" [attr.aria-label]="i18n.t(c.name)"></meter>
+              <strong>{{ a.scores[c.id] }}</strong>/100
+            </dd>
+          </div>
+        }
+      </dl>
+      @if (a.issues.length) {
+        <ul class="pl-issues">
+          @for (issue of a.issues; track $index) {
+            <li [class]="'pl-issue pl-' + issue.severity">
+              <span class="ai-badge">{{ severity(issue) }}</span>
+              <strong>{{ issueTitle(issue) }}</strong>
+              <span>{{ issueFix(issue) }}</span>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="lab-note">{{ t.noIssues }}</p>
+      }
+      <details>
+        <summary>{{ t.criteria }}</summary>
+        <dl class="pl-criteria">
+          @for (c of criteria; track c.id) {
+            <dt>{{ i18n.t(c.name) }}</dt>
+            <dd>{{ i18n.t(c.rule) }}</dd>
+          }
+        </dl>
+      </details>
+    </section>
+
+    <section class="lab-panel" aria-labelledby="pl-versions">
+      <h2 id="pl-versions" class="lab-panel-title">{{ t.versions }}</h2>
+      <form class="pl-save" (submit)="$event.preventDefault(); saveVersion()">
+        <label>
+          <span class="visually-hidden">{{ t.versionName }}</span>
+          <input type="text" [attr.maxlength]="limits.name" [placeholder]="t.versionName" [value]="versionName()" (input)="versionName.set($any($event.target).value)" />
+        </label>
+        <button type="submit" class="btn-x btn-primary-x">{{ t.saveVersion }}</button>
+      </form>
+      @if (versions().length) {
+        <ul class="pl-versions">
+          @for (v of versions(); track v.id) {
+            <li>
+              <span><strong>{{ v.name }}</strong> <small>{{ v.at.slice(0, 16).replace('T', ' ') }}</small></span>
+              <button type="button" class="btn-x" (click)="restore(v)">{{ t.restore }}</button>
+              <button type="button" class="btn-x" (click)="removeVersion(v)" [attr.aria-label]="t.remove + ' ' + v.name">{{ t.remove }}</button>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="lab-note">{{ t.noVersions }}</p>
+      }
+
+      <h3 class="pl-sub">{{ t.compare }}</h3>
+      <div class="pl-pick">
+        <label class="ai-range">
+          <span>{{ t.compareA }}</span>
+          <select [value]="compareA()" (change)="compareA.set($any($event.target).value)">
+            <option value="current" [selected]="compareA() === 'current'">{{ t.current }}</option>
+            @for (v of versions(); track v.id) {
+              <option [value]="v.id" [selected]="compareA() === v.id">{{ v.name }}</option>
+            }
+          </select>
+        </label>
+        <label class="ai-range">
+          <span>{{ t.compareB }}</span>
+          <select [value]="compareB()" (change)="compareB.set($any($event.target).value)">
+            <option value="" [selected]="!compareB()">—</option>
+            <option value="current" [selected]="compareB() === 'current'">{{ t.current }}</option>
+            @for (v of versions(); track v.id) {
+              <option [value]="v.id" [selected]="compareB() === v.id">{{ v.name }}</option>
+            }
+          </select>
+        </label>
+      </div>
+      @if (comparison(); as cmp) {
+        <p class="lab-note" role="status">{{ cmp.diff.length ? fmt(t.changed, { list: cmp.diff.map(heading).join(', ') }) : t.same }}</p>
+        <div class="pl-sides">
+          @for (side of [{ label: versionLabel(compareA()), an: cmp.a, text: cmp.promptA }, { label: versionLabel(compareB()), an: cmp.b, text: cmp.promptB }]; track $index) {
+            <div class="pl-side">
+              <h4>{{ side.label }}</h4>
+              <p class="pl-mini">
+                @for (c of criteria; track c.id) {
+                  <span>{{ i18n.t(c.name) }}: <strong>{{ side.an.scores[c.id] }}</strong></span>
+                }
+              </p>
+              <pre class="pl-prompt" tabindex="0">{{ side.text }}</pre>
+            </div>
+          }
+        </div>
+      }
+    </section>
+
+    <section class="lab-panel" aria-labelledby="pl-run">
+      <h2 id="pl-run" class="lab-panel-title">{{ t.run }}</h2>
+      <p class="lab-note">{{ t.runNote }}</p>
+      <app-model-panel task="text-generation"></app-model-panel>
+      @if (llm()) {
+        <p class="lab-note">{{ t.smallModel }}</p>
+        <div class="lab-actions">
+          <button type="button" class="btn-x btn-primary-x" (click)="runCurrent()" [disabled]="!!running() || !prompt()">{{ t.runCurrent }}</button>
+          <button type="button" class="btn-x" (click)="runBoth()" [disabled]="!!running() || !comparison()">{{ t.runBoth }}</button>
+          <button type="button" class="btn-x" (click)="stop()" [disabled]="!running()">{{ t.stop }}</button>
+        </div>
+        @if (running()) {
+          <p class="lab-note" role="status">{{ t.running }} ({{ running() }})</p>
+          <p class="pl-out">{{ manager.streaming() }}</p>
+        }
+        <div class="pl-sides">
+          @for (key of ['A', 'B']; track key) {
+            @let o = key === 'A' ? outputs().A : outputs().B;
+            @if (o) {
+              <div class="pl-side">
+                <h4>{{ key }} · {{ fmt(t.output, { m: o.model }) }}</h4>
+                <p class="pl-out">{{ o.text }}</p>
+                <p class="lab-note">{{ fmt(t.outputMetrics, { t: o.tokens, s: o.seconds, r: o.rate }) }}</p>
+              </div>
+            }
+          }
+        </div>
+      }
+      @if (runError()) {
+        <p class="lab-error" role="alert">{{ runError() }}</p>
+      }
+    </section>
+
+    <section class="lab-panel" aria-labelledby="pl-tech">
+      <h2 id="pl-tech" class="lab-panel-title">{{ t.techniques }}</h2>
+      <div class="pl-tech">
+        @for (tech of techniques; track tech.id) {
+          <details class="pl-card">
+            <summary>{{ i18n.t(tech.name) }}</summary>
+            <p>{{ i18n.t(tech.what) }}</p>
+            <pre class="pl-prompt">{{ i18n.t(tech.example) }}</pre>
+          </details>
+        }
+      </div>
+    </section>
+
+    <section class="lab-panel" aria-labelledby="pl-inj">
+      <h2 id="pl-inj" class="lab-panel-title">{{ t.injection }}</h2>
+      <p class="ai-sim-note">{{ t.injectionNote }}</p>
+      @let inj = injectionView();
+      <div class="pl-sides">
+        <div class="pl-side">
+          <h4>{{ t.naive }}</h4>
+          <pre class="pl-prompt" tabindex="0">{{ inj.naive }}</pre>
+        </div>
+        <div class="pl-side">
+          <h4>{{ t.mitigated }}</h4>
+          <pre class="pl-prompt" tabindex="0">{{ inj.mitigated }}</pre>
+        </div>
+      </div>
+      <p class="lab-note" role="status">
+        <strong>{{ fmt(t.guardrailResult, { r: inj.guard.blocked.includes('prompt-injection') ? t.detected : t.notDetected }) }}</strong>
+      </p>
+      <h3 class="pl-sub">{{ t.mitigations }}</h3>
+      <ul>
+        @for (m of injection.mitigations; track $index) {
+          <li>{{ i18n.t(m) }}</li>
+        }
+      </ul>
+    </section>
+  </div>
+</app-ai-lab-page>

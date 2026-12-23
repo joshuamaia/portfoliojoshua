@@ -6,6 +6,7 @@ import { I18nService } from '../../i18n/i18n.service';
 import { CodeRef, LabCodeComponent } from '../../engineering-playground/shared/lab-code.component';
 import { AiEducation, AiLabId } from '../ai-lab.model';
 import { aiLabInfo } from '../ai-labs.catalog';
+import { AiBadgesComponent } from './ai-badges.component';
 import { aiText } from './ai-text';
 
 /**
@@ -15,7 +16,7 @@ import { aiText } from './ai-text';
  */
 @Component({
   selector: 'app-ai-lab-page',
-  imports: [RouterLink, FontAwesomeModule, LabCodeComponent],
+  imports: [RouterLink, FontAwesomeModule, LabCodeComponent, AiBadgesComponent],
   templateUrl: './ai-lab-page.component.html',
   styleUrls: ['../../engineering-playground/shared/lab-page.component.css', './ai-lab-page.component.css'],
   encapsulation: ViewEncapsulation.None,

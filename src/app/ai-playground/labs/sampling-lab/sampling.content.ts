@@ -110,6 +110,22 @@ export const TEXT = {
   config: l('Configuração', 'Configuration'),
   apply: l('Aplicar', 'Apply'),
   current: l('Atual', 'Current'),
+  editor: l('Editar logits e candidatos', 'Edit logits and candidates'),
+  editorText: l('Altere os logits, renomeie ou remova candidatos e adicione novos (de 2 a 12). Tudo é recalculado na hora com o softmax estável.', 'Change the logits, rename or remove candidates and add new ones (2 to 12). Everything is recomputed at once with the stable softmax.'),
+  addCandidate: l('Adicionar candidato', 'Add candidate'),
+  removeCandidate: l('Remover', 'Remove'),
+  newToken: l(' novo', ' new'),
+  restoreScenario: l('Restaurar cenário', 'Restore scenario'),
+  shapes: l('Distribuições prontas', 'Preset distributions'),
+  shapeUniform: l('Uniforme', 'Uniform'),
+  shapePeaked: l('Muito confiante', 'Very confident'),
+  shapeTail: l('Cauda longa (Zipf)', 'Long tail (Zipf)'),
+  shapeBimodal: l('Duas opções fortes', 'Two strong options'),
+  shapeHuge: l('Logits × 100 (testa o softmax estável)', 'Logits × 100 (tests the stable softmax)'),
+  stableNote: l('Com logits na casa de centenas, exp(z) estouraria (Infinity). O softmax estável subtrai o maior logit antes da exponencial, e as probabilidades continuam corretas.', 'With logits in the hundreds, exp(z) would overflow (Infinity). The stable softmax subtracts the largest logit before exponentiating, and the probabilities stay correct.'),
+  tokenLabel: l('Token {n}', 'Token {n}'),
+  logitLabel: l('Logit do token {n}', 'Logit of token {n}'),
+  edited: l('Cenário editado', 'Edited scenario'),
 };
 
 export const EDUCATION: AiEducation = {
@@ -131,6 +147,15 @@ export const EDUCATION: AiEducation = {
     { name: l('Softmax estável', 'Stable softmax'), text: l('Subtrai o maior logit antes da exponencial para evitar estouro numérico.', 'Subtracts the largest logit before exponentiating to avoid numeric overflow.') },
     { name: l('Top-K e Top-P', 'Top-K and Top-P'), text: l('Ordenação por probabilidade, corte e renormalização sobre os candidatos mantidos.', 'Sorting by probability, cut-off and renormalization over the kept candidates.') },
     { name: l('Transformada inversa', 'Inverse transform'), text: l('Sorteio u ∈ [0,1) com gerador mulberry32 de semente fixa, reprodutível.', 'Draw u ∈ [0,1) with a fixed-seed mulberry32 generator, reproducible.') },
+  ],
+  math: l(
+    'softmax(zᵢ / T) = e^((zᵢ − max z) / T) / Σⱼ e^((zⱼ − max z) / T); T = 0 → argmax.\nTop-K: mantém os K maiores; Top-P: o menor conjunto com Σ p ≥ P; depois, renormaliza p′ᵢ = pᵢ / Σ p mantidos.\nAmostragem: u ~ U(0, 1) com semente; escolhe o primeiro i com Σ_{j≤i} p′ⱼ ≥ u.',
+    'softmax(zᵢ / T) = e^((zᵢ − max z) / T) / Σⱼ e^((zⱼ − max z) / T); T = 0 → argmax.\nTop-K: keeps the K largest; Top-P: the smallest set with Σ p ≥ P; then renormalize p′ᵢ = pᵢ / Σ kept p.\nSampling: u ~ U(0, 1) with a seed; picks the first i with Σ_{j≤i} p′ⱼ ≥ u.',
+  ),
+  technologies: ['Softmax estável', 'Temperature', 'Top-K', 'Top-P (nucleus)', 'PRNG com semente (mulberry32)'],
+  examples: [
+    l('Coloque T = 0: a escolha é sempre o maior logit, em qualquer semente.', 'Set T = 0: the choice is always the largest logit, whatever the seed.'),
+    l('Rode 1.000 amostras e compare a frequência observada com a probabilidade teórica.', 'Run 1,000 samples and compare the observed frequency with the theoretical probability.'),
   ],
   limitations: [
     l('Os logits são predefinidos e cobrem só poucos candidatos; um modelo real pontua dezenas de milhares de tokens.', 'Logits are predefined and cover only a few candidates; a real model scores tens of thousands of tokens.'),

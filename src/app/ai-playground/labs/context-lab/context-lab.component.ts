@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { I18nService } from '../../../i18n/i18n.service';
 import { TokenizerService } from '../../core/tokenizer.service';
 import { asyncValue } from '../../shared/async-value';
@@ -6,13 +6,15 @@ import { AiLabPageComponent } from '../../shared/ai-lab-page.component';
 import { labPairs } from '../../shared/ai-text';
 import { SNIPPETS } from './context-lab.snippets';
 import { CODE, CONVERSATION, DOCUMENTS, EDUCATION, FACTS, ROLE_NAMES, STRATEGY_TEXT, SUMMARY_HEADER, SYSTEM, TEXT } from './context.content';
-import { CAPACITIES, CTX_LIMITS, ContextItem, Fact, FitResult, Measured, Role, STRATEGIES, Strategy, factsKept, fit, summaryLine } from './context.engine';
+import { CAPACITIES, CAPACITY_LIMITS, CTX_LIMITS, ContextItem, Fact, FitResult, LARGE_CAPACITIES, MESSAGE_OVERHEAD, Measured, Role, STRATEGIES, Strategy, TURN_PRESETS, factsKept, fit, longHistory, summaryLine } from './context.engine';
+import { ModelManagerService } from '../../core/runtime/model-manager.service';
+import { ModelPanelComponent, runtimeErrorText } from '../../shared/model-panel.component';
 
 type Segment = { key: Role | 'summary' | 'reserve' | 'free'; tokens: number };
 
 @Component({
   selector: 'app-context-lab',
-  imports: [AiLabPageComponent],
+  imports: [AiLabPageComponent, ModelPanelComponent],
   templateUrl: './context-lab.component.html',
   styleUrl: './context-lab.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -30,6 +32,15 @@ export class ContextLabComponent {
   readonly strategyText = STRATEGY_TEXT;
   readonly documents = DOCUMENTS;
   readonly limits = CTX_LIMITS;
+  readonly capacityLimits = CAPACITY_LIMITS;
+  readonly largeCapacities = LARGE_CAPACITIES;
+  readonly turnPresets = TURN_PRESETS;
+  readonly manager = inject(ModelManagerService);
+  readonly llm = this.manager.activeLlm;
+  readonly turns = signal<number>(1_000);
+  readonly genBusy = signal(false);
+  readonly genError = signal('');
+  readonly genSummary = signal<{ text: string; tokens: number; model: string; facts: { kept: Fact[]; lost: Fact[] }; source: string } | null>(null);
 
   readonly capacity = signal<number>(512);
   readonly reserve = signal(128);
@@ -112,6 +123,104 @@ export class ContextLabComponent {
       return { capacity, reserve, total: r.total, overflow: r.overflow, kept: Object.values(r.status).filter((s) => s === 'kept').length, facts: f.kept.length };
     });
   });
+
+  /** Comparação de todas as estratégias na capacidade atual */
+  readonly strategyRows = computed(() => {
+    const c = this.counts.value();
+    if (!c) return [];
+    return STRATEGIES.map((s) => {
+      const r = fit(c.items, this.capacity(), this.reserve(), s, c.header);
+      const status = Object.values(r.status);
+      const f = factsKept(this.items(), r, this.facts());
+      return { strategy: s, total: r.total, overflow: r.overflow, kept: status.filter((x) => x === 'kept').length, compacted: status.filter((x) => x === 'compacted').length, dropped: status.filter((x) => x === 'dropped').length, facts: f.kept.length, lost: f.lost };
+    });
+  });
+  /** Itens removidos ou compactados pela estratégia atual (o que o modelo deixa de ver na íntegra) */
+  readonly removed = computed(() => {
+    const r = this.result();
+    if (!r) return [];
+    return this.items().filter((m) => r.status[m.id] !== 'kept').map((m) => ({ ...m, status: r.status[m.id] }));
+  });
+  /** Perfil de um turno (a conversa de exemplo) medido com o tokenizador, para o histórico sintético */
+  readonly profile = computed(() => {
+    const c = this.counts.value();
+    if (!c) return null;
+    const conversation = c.items.filter((m) => m.role === 'user' || m.role === 'assistant');
+    const fixed = c.items.filter((m) => m.role === 'system' || m.role === 'document').reduce((s, m) => s + m.tokens + MESSAGE_OVERHEAD, 0);
+    return {
+      turn: {
+        perTurn: conversation.reduce((s, m) => s + m.tokens + MESSAGE_OVERHEAD, 0),
+        important: conversation.filter((m) => m.important).reduce((s, m) => s + m.tokens + MESSAGE_OVERHEAD, 0),
+        summary: conversation.reduce((s, m) => s + m.summaryTokens, 0),
+      },
+      fixed,
+      header: c.header.tokens + MESSAGE_OVERHEAD,
+      messages: conversation.length,
+    };
+  });
+  readonly long = computed(() => {
+    const p = this.profile();
+    return p ? longHistory(p.turn, p.fixed, p.header, this.capacity(), this.reserve(), this.turns()) : [];
+  });
+  /** Validação contra o modelo carregado: a capacidade simulada não é a do modelo */
+  readonly modelCheck = computed(() => {
+    const m = this.llm();
+    const r = this.result();
+    if (!m || !r) return null;
+    return { name: m.name, limit: m.contextTokens, capacityOk: this.capacity() <= m.contextTokens, fitsModel: r.total + this.reserve() <= m.contextTokens };
+  });
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => {
+      if (this.genBusy()) this.manager.interrupt();
+    });
+  }
+
+  setCustomCapacity(raw: string): void {
+    const v = Math.trunc(Number(raw));
+    if (!Number.isFinite(v)) return;
+    this.setCapacity(Math.max(CAPACITY_LIMITS.min, Math.min(CAPACITY_LIMITS.max, v)));
+  }
+
+  reserveStep(): number {
+    return Math.max(16, Math.round(this.capacity() / 512 / 16) * 16);
+  }
+
+  fmtN(n: number): string {
+    return n.toLocaleString(this.i18n.lang() === 'en' ? 'en-US' : 'pt-BR');
+  }
+
+  fill(text: string, values: Record<string, string | number>): string {
+    return Object.entries(values).reduce((s, [key, v]) => s.replace(`{${key}}`, String(v)), text);
+  }
+
+  // #region snippet:generative-summary
+  /** Resumo gerativo opcional (LLM local) das mensagens que saíram; o resumo extrativo continua sendo o usado no encaixe */
+  async summarizeWithLlm(): Promise<void> {
+    const model = this.llm();
+    const gone = this.removed().filter((m) => m.role !== 'document');
+    if (!model || !gone.length || this.genBusy()) return;
+    const source = gone.map((m) => `${m.role}: ${m.text}`).join('\n');
+    this.genBusy.set(true);
+    this.genError.set('');
+    try {
+      const res = await this.manager.generate(
+        model.id,
+        [{ role: 'user', content: `${this.t().genInstruction}\n\n${source.slice(0, 6000)}` }],
+        { temperature: 0, topP: 1, maxNewTokens: 160, repetitionPenalty: 1.1 },
+      );
+      const text = res.text.trim();
+      const [tokens] = await this.tokenizer.count([text]);
+      const facts = this.facts();
+      const kept = facts.filter((f) => text.includes(f.needle));
+      this.genSummary.set({ text, tokens, model: model.name, facts: { kept, lost: facts.filter((f) => !kept.includes(f)) }, source });
+    } catch (e) {
+      this.genError.set(runtimeErrorText(e instanceof Error ? e.message : String(e), (x) => this.i18n.t(x)));
+    } finally {
+      this.genBusy.set(false);
+    }
+  }
+  // #endregion
 
   preset(): ContextItem[] {
     return [{ id: 'system', role: 'system', text: this.i18n.t(SYSTEM) }, ...CONVERSATION.map((m, i) => ({ id: `m${i + 1}`, role: m.role, text: this.i18n.t(m.text), important: m.important }))];

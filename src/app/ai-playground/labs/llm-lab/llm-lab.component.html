@@ -1,0 +1,117 @@
+@let t = this.t();
+<app-ai-lab-page lab="local-llm" [education]="education" [code]="code" [snippets]="snippets">
+  <div class="lab-layout ll">
+    <app-model-panel task="text-generation" [detailed]="true"></app-model-panel>
+
+    <section class="lab-panel ll-chat" aria-labelledby="ll-chat-title">
+      <div class="ll-head">
+        <h2 id="ll-chat-title" class="lab-panel-title">{{ t.conversation }}</h2>
+        <fieldset class="ll-mode">
+          <legend class="visually-hidden">{{ t.modeLabel }}</legend>
+          <label><input type="radio" name="ll-mode" [checked]="mode() === 'real'" [disabled]="!llm() || generating()" (change)="modeChoice.set('real')" /> {{ t.modeReal }}</label>
+          <label><input type="radio" name="ll-mode" [checked]="mode() === 'demo'" [disabled]="generating()" (change)="modeChoice.set('demo')" /> {{ t.modeDemo }}</label>
+        </fieldset>
+      </div>
+      @if (mode() === 'demo') {
+        <p class="ai-sim-note"><strong>{{ t.simulatedTag }}.</strong> {{ t.demoNote }}</p>
+        @if (!llm()) {
+          <p class="lab-note">{{ t.realNeedsModel }}</p>
+        }
+      } @else {
+        <p class="lab-note"><strong>{{ t.realTag }} · {{ llm()?.name }}.</strong> {{ t.realNote }}</p>
+      }
+
+      <details class="ll-settings" open>
+        <summary>{{ t.settings }}</summary>
+        <label class="ll-field">
+          <span>{{ t.system }}</span>
+          <textarea rows="2" [attr.maxlength]="limits.system" [value]="system()" (input)="system.set($any($event.target).value)" [disabled]="generating()"></textarea>
+        </label>
+        <div class="ll-ranges">
+          <label class="ai-range">
+            <span>{{ t.temperature }}: <output>{{ temperature() | number: '1.1-1' }}</output></span>
+            <input type="range" min="0" max="2" step="0.1" [value]="temperature()" (input)="temperature.set(+$any($event.target).value)" />
+          </label>
+          <label class="ai-range">
+            <span>{{ t.topP }}: <output>{{ topP() | number: '1.2-2' }}</output></span>
+            <input type="range" min="0.05" max="1" step="0.05" [value]="topP()" (input)="topP.set(+$any($event.target).value)" />
+          </label>
+          <label class="ai-range">
+            <span>{{ t.maxTokens }}: <output>{{ maxTokens() }}</output></span>
+            <input type="range" [min]="limits.minTokens" [max]="limits.maxTokens" step="16" [value]="maxTokens()" (input)="maxTokens.set(+$any($event.target).value)" />
+          </label>
+          @if (mode() === 'demo') {
+            <label class="ai-range">
+              <span>{{ t.speed }}</span>
+              <select [value]="speed()" (change)="speed.set(+$any($event.target).value)">
+                @for (s of speeds; track s) {
+                  <option [value]="s" [selected]="s === speed()">{{ s }} tokens/s</option>
+                }
+              </select>
+            </label>
+          }
+        </div>
+      </details>
+
+      <ol class="ll-log" tabindex="0" [attr.aria-label]="t.conversation" aria-live="polite" [attr.aria-busy]="generating()">
+        @for (m of entries(); track $index) {
+          <li [class]="'ll-msg ll-' + m.role">
+            <p class="ll-who">
+              <strong>{{ m.role === 'user' ? t.you : t.assistant }}</strong>
+              @if (m.role === 'assistant') {
+                <span [class]="'ai-badge ' + (m.kind === 'demo' ? 'll-sim' : 'll-real')">{{ m.kind === 'demo' ? t.simulatedTag : t.realTag + (m.model ? ' · ' + m.model : '') }}</span>
+              }
+            </p>
+            <p class="ll-text">{{ m.content }}</p>
+            @if (m.metrics; as x) {
+              <dl class="ll-metrics" [attr.aria-label]="t.metrics">
+                <div><dt>{{ t.ttft }}</dt><dd>{{ x.ttftMs }} ms</dd></div>
+                <div><dt>{{ t.total }}</dt><dd>{{ x.totalMs }} ms</dd></div>
+                <div><dt>{{ t.tps }}</dt><dd>{{ x.tokensPerSecond }}</dd></div>
+                <div><dt>{{ t.promptTokens }}</dt><dd>{{ x.promptTokens }} <small>{{ m.kind === 'demo' ? t.tokensCountedDemo : t.tokensCounted }}</small></dd></div>
+                <div><dt>{{ t.outputTokens }}</dt><dd>{{ x.outputTokens }}</dd></div>
+                <div><dt>{{ t.stopReason }}</dt><dd>{{ stopText(x.stop) }}</dd></div>
+              </dl>
+              @if (m.kind === 'demo') {
+                <p class="lab-note">{{ t.demoMetrics }}</p>
+              }
+            }
+            @if (m.variant; as v) {
+              <p class="lab-note">{{ t.variant }}: {{ v.index + 1 }} · {{ t.probs }}: {{ pcts(v.probs) }}</p>
+            }
+          </li>
+        } @empty {
+          <li class="lab-note">{{ t.empty }}</li>
+        }
+        @if (generating()) {
+          <li class="ll-msg ll-assistant">
+            <p class="ll-who"><strong>{{ t.assistant }}</strong> <span class="ai-badge">{{ t.generating }}</span></p>
+            <p class="ll-text">{{ streamingText() }}<span class="ll-caret" aria-hidden="true">▍</span></p>
+          </li>
+        }
+      </ol>
+      @if (note()) {
+        <p class="lab-note" role="status">{{ note() }}</p>
+      }
+      @if (error()) {
+        <p class="lab-error" role="alert">{{ error() }}</p>
+      }
+
+      <form class="ll-form" (submit)="$event.preventDefault(); send()">
+        <label class="ll-field">
+          <span>{{ t.message }}</span>
+          <textarea rows="3" [value]="draft()" (input)="draft.set($any($event.target).value)" (keydown)="onKey($event)" [attr.aria-invalid]="tooLong()"></textarea>
+        </label>
+        @if (tooLong()) {
+          <p class="lab-error" role="alert">{{ fmt(t.tooLong, limits.prompt) }}</p>
+        }
+        <div class="lab-actions">
+          <button type="submit" class="btn-x btn-primary-x" [disabled]="generating() || !draft().trim() || tooLong()">{{ t.send }}</button>
+          <button type="button" class="btn-x" (click)="stop()" [disabled]="!generating()">{{ t.stop }}</button>
+          <button type="button" class="btn-x" (click)="clear()" [disabled]="generating() || !entries().length">{{ t.clear }}</button>
+        </div>
+        <p class="lab-note">{{ t.savedLocal }}</p>
+      </form>
+    </section>
+  </div>
+</app-ai-lab-page>

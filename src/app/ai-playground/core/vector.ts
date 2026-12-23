@@ -90,11 +90,17 @@ export interface Projection {
  * autovetores por Jacobi; coordenada do ponto i no eixo k = √λk · uk[i].
  */
 export function pca2d(vectors: readonly SparseVector[]): Projection {
+  const terms = [...new Set(vectors.flatMap((v) => [...v.keys()]))];
+  return pca2dDense(vectors.map((v) => terms.map((t) => v.get(t) ?? 0)));
+}
+
+/** A mesma PCA para vetores densos (embeddings semânticos, vetores sintéticos) */
+export function pca2dDense(vectors: readonly (readonly number[])[]): Projection {
   const n = vectors.length;
   if (n === 0) return { points: [], explained: [0, 0] };
-  const terms = [...new Set(vectors.flatMap((v) => [...v.keys()]))];
-  const mean = new Map(terms.map((t) => [t, vectors.reduce((s, v) => s + (v.get(t) ?? 0), 0) / n]));
-  const centered = vectors.map((v) => terms.map((t) => (v.get(t) ?? 0) - (mean.get(t) ?? 0)));
+  const dims = vectors[0].length;
+  const mean = Array.from({ length: dims }, (_, k) => vectors.reduce((s, v) => s + v[k], 0) / n);
+  const centered = vectors.map((v) => v.map((x, k) => x - mean[k]));
   const gram = centered.map((a) => centered.map((b) => a.reduce((s, x, k) => s + x * b[k], 0)));
   const { values, vectors: eig } = jacobi(gram);
   const order = values.map((_, i) => i).sort((i, j) => values[j] - values[i]);

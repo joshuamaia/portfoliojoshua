@@ -1,0 +1,132 @@
+@let st = state();
+@let m = selected();
+<section class="mp" [attr.aria-labelledby]="'mp-title-' + task()">
+  <h2 class="mp-title" [id]="'mp-title-' + task()">
+    <span class="mp-dot" [class.mp-on]="loaded()" aria-hidden="true"></span>
+    {{ t(task() === 'text-generation' ? s.titleLlm : s.titleEmbed) }}
+    <span class="mp-status" role="status">{{ t(statusText[st.status]) }}</span>
+  </h2>
+  <p class="mp-intro">{{ t(s.intro) }}</p>
+
+  <fieldset class="mp-models" [disabled]="busy()">
+    <legend class="visually-hidden">{{ t(s.choose) }}</legend>
+    @for (opt of models(); track opt.id) {
+      <label class="mp-model" [class.mp-picked]="opt.id === m.id">
+        <input type="radio" [name]="'mp-' + task()" [value]="opt.id" [checked]="opt.id === m.id" (change)="pick(opt.id)" />
+        <span class="mp-name">{{ opt.name }} <small>· {{ opt.parameters }} · {{ opt.license }}</small></span>
+        <span class="mp-desc">{{ t(opt.description) }}</span>
+      </label>
+    }
+  </fieldset>
+
+  <dl class="mp-facts">
+    <div><dt>{{ t(s.family) }}</dt><dd>{{ m.family }}</dd></div>
+    <div><dt>{{ t(s.size) }}</dt><dd>{{ m.variants.wasm.sizeMb + m.extraMb | number: '1.0-0' }}–{{ m.variants.webgpu[m.variants.webgpu.length - 1].sizeMb + m.extraMb | number: '1.0-0' }} MB</dd></div>
+    <div><dt>{{ t(s.license) }}</dt><dd><a [href]="m.licenseUrl" target="_blank" rel="noopener noreferrer">{{ m.license }}</a></dd></div>
+    <div><dt>{{ t(s.languages) }}</dt><dd>{{ t(m.languages) }}</dd></div>
+    <div><dt>{{ t(s.context) }}</dt><dd>{{ m.contextTokens | number }} tokens</dd></div>
+    @if (m.dimensions) {
+      <div><dt>{{ t(s.dims) }}</dt><dd>{{ m.dimensions }}</dd></div>
+    }
+    <div><dt>{{ t(s.revision) }}</dt><dd><code>{{ m.revision.slice(0, 10) }}</code></dd></div>
+  </dl>
+
+  @switch (st.status) {
+    @case ('awaiting-confirmation') {
+      <div class="mp-confirm" role="group" [attr.aria-label]="t(s.confirmTitle)">
+        <p class="mp-confirm-title"><strong>{{ t(s.confirmTitle) }}</strong></p>
+        <p>{{ st.cached ? t(s.confirmCached) : confirmText(st.plan!.downloadMb) }}</p>
+        <p class="mp-plan">
+          {{ t(s.device) }}: <strong>{{ st.plan!.device === 'webgpu' ? 'WebGPU' : 'WebAssembly (CPU)' }}</strong> ·
+          {{ t(s.quantization) }}: <strong>{{ st.plan!.dtype }}</strong>
+        </p>
+        @if (st.plan!.warnings.length) {
+          <ul class="mp-warn">
+            @for (w of st.plan!.warnings; track w) {
+              <li>{{ t(issues[w]) }}</li>
+            }
+          </ul>
+        }
+        <div class="mp-actions">
+          <button type="button" class="btn-x btn-primary-x" (click)="confirm()">{{ t(s.confirm) }}</button>
+          <button type="button" class="btn-x" (click)="cancel()">{{ t(s.cancel) }}</button>
+        </div>
+      </div>
+    }
+    @case ('downloading') {
+      <div class="mp-progress">
+        <div class="ai-bar" role="progressbar" [attr.aria-label]="t(s.progressLabel)" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="percent()">
+          <span [style.width.%]="percent()"></span>
+        </div>
+        <p class="mp-small">{{ t(s.downloading) }}: {{ mb(st.loaded ?? 0) }} / {{ mb(st.total ?? 0) }} MB ({{ percent() }}%) · <code>{{ st.file }}</code></p>
+        <button type="button" class="btn-x" (click)="cancel()">{{ t(s.cancelDownload) }}</button>
+      </div>
+    }
+    @case ('initializing') {
+      <div class="mp-progress">
+        <div class="ai-bar mp-indeterminate" aria-hidden="true"><span style="width: 100%"></span></div>
+        <button type="button" class="btn-x" (click)="cancel()">{{ t(s.cancel) }}</button>
+      </div>
+    }
+    @case ('checking') {}
+    @case ('ready') {
+      <p class="mp-ready">
+        <strong>{{ t(s.readyIn) }}</strong> · {{ st.plan?.device === 'webgpu' ? 'WebGPU' : 'WebAssembly' }} · {{ st.plan?.dtype }}. {{ t(s.useHere) }}
+      </p>
+      <button type="button" class="btn-x" (click)="unload()">{{ t(s.unload) }}</button>
+    }
+    @case ('running') {
+      <p class="mp-ready"><strong>{{ t(statusText.running) }}</strong></p>
+    }
+    @default {
+      @if (st.status === 'error') {
+        <p class="lab-error" role="alert">{{ error(st.error) }}</p>
+      }
+      <button type="button" class="btn-x btn-primary-x" (click)="check()">{{ t(st.status === 'error' ? s.retry : s.check) }}</button>
+    }
+  }
+  <p class="mp-small">{{ t(s.fallbackNote) }}</p>
+
+  @if (detailed()) {
+    @let caps = manager.capabilities();
+    <details class="mp-more">
+      <summary>{{ t(s.caps) }}</summary>
+      @if (caps) {
+        <dl class="mp-facts">
+          <div><dt>{{ t(s.capWebgpu) }}</dt><dd>{{ t(caps.webgpu ? s.yes : s.no) }}{{ caps.adapter ? ' (' + caps.adapter + ')' : '' }}</dd></div>
+          <div><dt>{{ t(s.capF16) }}</dt><dd>{{ t(caps.shaderF16 ? s.yes : s.no) }}</dd></div>
+          <div><dt>{{ t(s.capWasm) }}</dt><dd>{{ t(caps.wasm ? s.yes : s.no) }}</dd></div>
+          <div><dt>{{ t(s.capThreads) }}</dt><dd>{{ t(caps.threads ? s.yes : s.no) }}</dd></div>
+          <div><dt>{{ t(s.capCores) }}</dt><dd>{{ caps.cores ?? t(s.unknown) }}</dd></div>
+          <div><dt>{{ t(s.capMemory) }}</dt><dd>{{ caps.memoryGb !== null ? caps.memoryGb + ' GB' : t(s.unknown) }}</dd></div>
+          <div><dt>{{ t(s.capStorage) }}</dt><dd>{{ caps.storageFreeMb !== null ? (caps.storageFreeMb | number) + ' MB' : t(s.unknown) }}</dd></div>
+        </dl>
+      } @else {
+        <button type="button" class="btn-x" (click)="manager.detect()">{{ t(s.check) }}</button>
+      }
+    </details>
+    <details class="mp-more">
+      <summary>{{ t(s.storage) }}</summary>
+      @let c = manager.cache();
+      @if (c && (c.models.length || c.runtimeBytes)) {
+        <ul class="mp-cache">
+          @for (x of c.models; track x.modelId) {
+            <li>
+              <span>{{ nameOf(x.modelId) }} · {{ mb(x.bytes) }} MB</span>
+              <button type="button" class="btn-x" (click)="remove(x.modelId)" [attr.aria-label]="t(s.delete) + ' ' + nameOf(x.modelId)">{{ t(s.delete) }}</button>
+            </li>
+          }
+          @if (c.runtimeBytes) {
+            <li>
+              <span>{{ t(s.runtime) }} · {{ mb(c.runtimeBytes) }} MB</span>
+              <button type="button" class="btn-x" (click)="remove('runtime')" [attr.aria-label]="t(s.delete) + ' ' + t(s.runtime)">{{ t(s.delete) }}</button>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="mp-small">{{ t(s.storageEmpty) }}</p>
+      }
+      <button type="button" class="btn-x" (click)="manager.refreshCache()">{{ t(s.refresh) }}</button>
+    </details>
+  }
+</section>

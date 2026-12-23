@@ -2,7 +2,7 @@
 import { handle } from './tokenizer.core';
 import { TokenizerRequest } from './tokenizer.model';
 
-/** O vocabulário (≈ 1 MB) é carregado e executado fora da thread da interface */
-addEventListener('message', ({ data }: MessageEvent<TokenizerRequest>) => {
-  postMessage(handle(data));
+/** Os vocabulários (0,6 a 2,4 MB) são carregados e executados fora da thread da interface */
+addEventListener('message', async ({ data }: MessageEvent<TokenizerRequest>) => {
+  postMessage(await handle(data));
 });

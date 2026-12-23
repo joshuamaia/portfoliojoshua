@@ -1,11 +1,13 @@
 import { DestroyRef, Injectable, inject, signal } from '@angular/core';
-import { TokenizeResult, TokenizerRequest, TokenizerResponse } from './tokenizer.model';
+import { EncodingId, TokenizeResult, TokenizerRequest, TokenizerResponse } from './tokenizer.model';
 
-type Pending = { resolve: (value: TokenizeResult | number[]) => void; reject: (error: Error) => void };
+type Result = TokenizeResult | number[] | number;
+type Pending = { resolve: (value: Result) => void; reject: (error: Error) => void };
 
 /**
  * Cliente do tokenizador: um Web Worker criado sob demanda e compartilhado pelos laboratórios
- * (Tokenization, RAG e Context Window). Sem suporte a Worker, carrega o mesmo código na página.
+ * (Tokenization, RAG, Context Window, Attention, Prompt e Pipeline). Sem suporte a Worker, carrega o
+ * mesmo código na página. Cada vocabulário é baixado uma vez e fica na memória do worker.
  */
 @Injectable({ providedIn: 'root' })
 export class TokenizerService {
@@ -19,27 +21,42 @@ export class TokenizerService {
     inject(DestroyRef).onDestroy(() => this.dispose());
   }
 
-  tokenize(text: string): Promise<TokenizeResult> {
-    return this.send({ id: this.nextId++, op: 'tokenize', text }) as Promise<TokenizeResult>;
+  /** Vocabulários já carregados nesta sessão (o próximo uso não baixa nada) */
+  readonly loaded = signal<ReadonlySet<EncodingId>>(new Set());
+
+  tokenize(text: string, encoding: EncodingId = 'cl100k_base'): Promise<TokenizeResult> {
+    return this.track(encoding, this.send({ id: this.nextId++, op: 'tokenize', text, encoding }) as Promise<TokenizeResult>);
   }
 
-  count(texts: string[]): Promise<number[]> {
-    return texts.length ? (this.send({ id: this.nextId++, op: 'count', texts }) as Promise<number[]>) : Promise.resolve([]);
+  count(texts: string[], encoding: EncodingId = 'cl100k_base'): Promise<number[]> {
+    return texts.length ? this.track(encoding, this.send({ id: this.nextId++, op: 'count', texts, encoding }) as Promise<number[]>) : Promise.resolve([]);
+  }
+
+  vocabularySize(encoding: EncodingId): Promise<number> {
+    return this.track(encoding, this.send({ id: this.nextId++, op: 'info', encoding }) as Promise<number>);
+  }
+
+  private track<T>(encoding: EncodingId, p: Promise<T>): Promise<T> {
+    return p.then((v) => {
+      if (!this.loaded().has(encoding)) this.loaded.set(new Set([...this.loaded(), encoding]));
+      return v;
+    });
   }
 
   /** Encerra o worker e rejeita o que estiver pendente (o próximo pedido cria outro) */
   dispose(): void {
     this.worker?.terminate();
     this.worker = undefined;
+    this.loaded.set(new Set());
     for (const p of this.pending.values()) p.reject(new Error('disposed'));
     this.pending.clear();
   }
 
-  private send(request: TokenizerRequest): Promise<TokenizeResult | number[]> {
+  private send(request: TokenizerRequest): Promise<Result> {
     if (this.status() === 'idle') this.status.set('loading');
     if (typeof Worker === 'undefined') {
       this.local ??= import('./tokenizer.core');
-      return this.local.then((core) => this.settle(core.handle(request)));
+      return this.local.then(async (core) => this.settle(await core.handle(request)));
     }
     return new Promise((resolve, reject) => {
       this.pending.set(request.id, { resolve, reject });
@@ -68,7 +85,7 @@ export class TokenizerService {
     return worker;
   }
 
-  private settle(response: TokenizerResponse): TokenizeResult | number[] {
+  private settle(response: TokenizerResponse): Result {
     if (!response.ok) throw new Error(response.error);
     this.status.set('ready');
     return response.result;

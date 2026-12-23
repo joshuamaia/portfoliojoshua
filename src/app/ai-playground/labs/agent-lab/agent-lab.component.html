@@ -12,7 +12,7 @@
       </div>
       <label class="lab-field">
         <span class="lab-h">{{ t.goal }}</span>
-        <input type="text" [maxLength]="limits.maxGoal" [value]="goal()" (change)="editGoal($any($event.target).value)" aria-describedby="ag-goal-hint" />
+        <input type="text" [attr.maxlength]="limits.maxGoal" [value]="goal()" (change)="editGoal($any($event.target).value)" aria-describedby="ag-goal-hint" />
       </label>
       <p id="ag-goal-hint" class="lab-note">{{ t.goalHint }}</p>
 
@@ -110,6 +110,94 @@
       </dl>
     </aside>
   </div>
+
+  <section class="lab-panel ag-gap" aria-labelledby="ag-custom">
+    <h2 id="ag-custom" class="lab-h">{{ t.custom }}</h2>
+    <p class="lab-note">{{ t.customText }}</p>
+    <ol class="ag-steps">
+      @for (s of customSteps(); track $index; let i = $index) {
+        <li>
+          <span class="ag-dot">{{ i + 1 }}</span>
+          <select [value]="s.tool" (change)="setStepTool(i, $any($event.target).value)" [attr.aria-label]="fmtN(t.stepTool, i + 1)">
+            @for (tool of tools; track tool.id) {
+              <option [value]="tool.id">{{ i18n.t(tool.name) }}</option>
+            }
+          </select>
+          @if (s.tool === 'document') {
+            <select [value]="s.input" (change)="setStepInput(i, $any($event.target).value)" [attr.aria-label]="fmtN(t.stepInput, i + 1)">
+              @for (d of documentIds; track d) {
+                <option [value]="d">{{ d }}</option>
+              }
+            </select>
+          } @else if (s.tool === 'data') {
+            <select [value]="s.input" (change)="setStepInput(i, $any($event.target).value)" [attr.aria-label]="fmtN(t.stepInput, i + 1)">
+              @for (p of dataPresets; track p.id) {
+                <option [value]="p.id">{{ i18n.t(p.name) }}</option>
+              }
+            </select>
+          } @else {
+            <input type="text" [attr.maxlength]="customLimits.input" [value]="s.input" (change)="setStepInput(i, $any($event.target).value)" [attr.aria-label]="fmtN(t.stepInput, i + 1)" />
+          }
+          <span class="ag-step-actions">
+            <button type="button" class="btn-x btn-ghost-x" (click)="moveStep(i, -1)" [disabled]="i === 0" [attr.aria-label]="fmtN(t.up, i + 1)">↑</button>
+            <button type="button" class="btn-x btn-ghost-x" (click)="moveStep(i, 1)" [disabled]="i === customSteps().length - 1" [attr.aria-label]="fmtN(t.down, i + 1)">↓</button>
+            <button type="button" class="btn-x btn-ghost-x" (click)="removeStep(i)" [disabled]="customSteps().length <= 1" [attr.aria-label]="fmtN(t.removeStep, i + 1)">×</button>
+          </span>
+        </li>
+      }
+    </ol>
+    <p class="lab-note">{{ t.calcHint }}</p>
+    <div class="lab-row">
+      <button type="button" class="btn-x btn-ghost-x" (click)="addStep()" [disabled]="customSteps().length >= customLimits.steps">{{ t.addStep }}</button>
+      <label class="lab-field ag-inline">{{ t.completion }}
+        <select [value]="completion()" (change)="setCompletion($any($event.target).value)">
+          @for (c of completions; track c) {
+            <option [value]="c">{{ completionName(c) }}</option>
+          }
+        </select>
+      </label>
+    </div>
+    @if (customCheck().errors.length) {
+      <div class="lab-error" role="alert"><strong>{{ t.invalidPlan }}:</strong>
+        <ul>@for (e of customCheck().errors; track $index) {<li>{{ i18n.t(e) }}</li>}</ul>
+      </div>
+    }
+    <div class="lab-row">
+      @if (usingCustom()) {
+        <p class="lab-note" role="status">{{ t.usingCustom }}</p>
+        <button type="button" class="btn-x btn-ghost-x" (click)="useCustom(false)">{{ t.backToRules }}</button>
+      } @else {
+        <button type="button" class="btn-x btn-primary-x" (click)="useCustom(true)" [disabled]="customCheck().errors.length > 0">{{ t.runCustom }}</button>
+      }
+    </div>
+
+    <h3 class="lab-sub">{{ t.llmTitle }}</h3>
+    <p class="lab-note">{{ t.llmText }}</p>
+    <app-model-panel task="text-generation"></app-model-panel>
+    @if (llm()) {
+      <div class="lab-row">
+        <button type="button" class="btn-x btn-primary-x" (click)="planWithLlm()" [disabled]="llmBusy()">{{ t.llmPlan }}</button>
+      </div>
+      @if (llmBusy()) {
+        <p class="lab-note" role="status">{{ t.llmBusy }}</p>
+      }
+      @if (llmError()) {
+        <p class="lab-error" role="alert">{{ llmError() }}</p>
+      }
+      @if (llmPlan(); as p) {
+        <h4 class="lab-sub">{{ t.llmRaw }}</h4>
+        <pre class="lab-code ag-raw" tabindex="0">{{ llmRaw() }}</pre>
+        @if (p.errors.length) {
+          <div class="lab-error" role="alert"><strong>{{ t.invalidPlan }}:</strong>
+            <ul>@for (e of p.errors; track $index) {<li>{{ i18n.t(e) }}</li>}</ul>
+          </div>
+        } @else {
+          <p class="lab-note" role="status">{{ fmtN(t.llmValid, p.steps.length) }}</p>
+          <button type="button" class="btn-x btn-primary-x" (click)="acceptLlmPlan()">{{ t.llmAccept }}</button>
+        }
+      }
+    }
+  </section>
 
   <section class="lab-panel ag-gap" [attr.aria-label]="t.log">
     <h2 class="lab-h">{{ t.log }} ({{ r.log.length }})</h2>

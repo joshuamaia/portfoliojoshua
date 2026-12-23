@@ -15,10 +15,12 @@ export type Validator<T> = (value: unknown) => value is T;
 export class LabStorageService {
   /** Muda a cada gravação ou remoção (telas derivadas se atualizam) */
   readonly version = signal(0);
+  /** Prefixo das chaves; o AI Playground usa outro (AiStorageService) */
+  protected readonly prefix: string = LAB_STORAGE_PREFIX;
 
   available(): boolean {
     try {
-      const probe = `${LAB_STORAGE_PREFIX}:probe`;
+      const probe = `${this.prefix}:probe`;
       localStorage.setItem(probe, '1');
       localStorage.removeItem(probe);
       return true;
@@ -28,7 +30,7 @@ export class LabStorageService {
   }
 
   key(lab: string, name: string): string {
-    return `${LAB_STORAGE_PREFIX}:${lab}:${name}`;
+    return `${this.prefix}:${lab}:${name}`;
   }
 
   read<T>(lab: string, name: string, isValid: Validator<T>, fallback: T): T {
@@ -62,7 +64,7 @@ export class LabStorageService {
 
   /** Chaves gravadas por um laboratório (ou por todos, sem argumento) */
   keys(lab?: string): string[] {
-    const prefix = lab ? `${LAB_STORAGE_PREFIX}:${lab}:` : `${LAB_STORAGE_PREFIX}:`;
+    const prefix = lab ? `${this.prefix}:${lab}:` : `${this.prefix}:`;
     try {
       const out: string[] = [];
       for (let i = 0; i < localStorage.length; i++) {

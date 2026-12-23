@@ -5,7 +5,7 @@ import { settle } from '../../shared/ai-testing';
 import { RagLabComponent } from './rag-lab.component';
 import { SNIPPETS } from './rag-lab.snippets';
 import { CODE, SAMPLE_DOCS } from './rag.content';
-import { RagDocument, buildIndex, isComplete, buildPrompt, extractiveAnswer, retrieve } from './rag.engine';
+import { Hit, RagDocument, Retrieval, applyThreshold, buildIndex, isComplete, buildPrompt, extractiveAnswer, retrieve, semanticRetrieve, verifyAnswer } from './rag.engine';
 
 const docs: RagDocument[] = SAMPLE_DOCS.map((d) => ({ id: d.id, title: d.title.pt, text: d.text.pt }));
 
@@ -94,5 +94,111 @@ describe('RAG Lab: componente', () => {
 
   it('os trechos de código citados existem', () => {
     for (const c of CODE) expect(SNIPPETS[c.id]).withContext(c.id).toBeDefined();
+  });
+});
+
+describe('RAG Lab: recuperação semântica, limiar e verificação', () => {
+  beforeEach(() => clearStoredPreferences());
+
+  const small: RagDocument[] = [
+    { id: 'deploy', title: 'Deploy', text: 'O deploy canário envia 5% do tráfego para a nova versão. O rollback é automático quando a taxa de erro passa de 2%.' },
+    { id: 'ferias', title: 'Férias', text: 'Férias devem ser pedidas com 30 dias de antecedência. O gestor aprova o pedido no portal interno.' },
+    { id: 'cafe', title: 'Café', text: 'A cafeteria abre às sete horas e fecha às dezoito horas.' },
+  ];
+
+  it('ordena pelo cosseno dos vetores fornecidos e descarta score ≤ 0', () => {
+    const index = buildIndex(small, 800, 0);
+    expect(index.chunks.length).toBe(3);
+    const vectors = [
+      [0.6, 0.8, 0],
+      [1, 0, 0],
+      [0, 0, 1],
+    ];
+    const r = semanticRetrieve(index, vectors, [1, 0, 0], 'Como pedir férias?', 5);
+    expect(r.hits.map((h) => h.chunk.docId)).toEqual(['ferias', 'deploy']);
+    expect(r.hits[0].score).toBeCloseTo(1, 12);
+    expect(r.hits[1].score).toBeCloseTo(0.6, 12);
+    expect(r.candidates).toBe(3);
+    expect(r.queryTerms).toEqual(['pedir', 'ferias']);
+    expect(r.hits[0].matched).toEqual(['ferias']);
+    // ignora a sobreposição lexical: um vetor oposto não entra mesmo com termos em comum
+    expect(semanticRetrieve(index, vectors, [-1, 0, 0], 'férias', 5).hits).toEqual([]);
+  });
+
+  it('respeita os limites de K (mínimo 1, máximo 8)', () => {
+    const many: RagDocument[] = Array.from({ length: 10 }, (_, i) => ({ id: `d${i}`, title: `Doc ${i}`, text: `Documento número ${i} sobre o assunto ${i}.` }));
+    const index = buildIndex(many, 800, 0);
+    expect(index.chunks.length).toBe(10);
+    const vectors = index.chunks.map((_, i) => [1, i / 10]);
+    const q = [1, 0];
+    expect(semanticRetrieve(index, vectors, q, 'assunto', 3).hits.length).toBe(3);
+    expect(semanticRetrieve(index, vectors, q, 'assunto', 0).hits.length).toBe(1);
+    expect(semanticRetrieve(index, vectors, q, 'assunto', -5).hits.length).toBe(1);
+    expect(semanticRetrieve(index, vectors, q, 'assunto', 99).hits.length).toBe(8);
+    const top = semanticRetrieve(index, vectors, q, 'assunto', 8).hits;
+    expect(top[0].chunk.docId).toBe('d0');
+    for (let i = 1; i < top.length; i++) expect(top[i - 1].score).toBeGreaterThanOrEqual(top[i].score);
+  });
+
+  it('o limiar remove trechos abaixo do mínimo sem alterar o original', () => {
+    const index = buildIndex(small, 800, 0);
+    const r: Retrieval = { queryTerms: ['x'], candidates: 3, hits: index.chunks.map((chunk, i) => ({ chunk, score: [0.9, 0.5, 0.2][i], matched: [] })) };
+    const t = applyThreshold(r, 0.5);
+    expect(t.hits.map((h) => h.score)).toEqual([0.9, 0.5]);
+    expect(t.queryTerms).toEqual(['x']);
+    expect(t.candidates).toBe(3);
+    expect(r.hits.length).toBe(3);
+    expect(applyThreshold(r, 0.95).hits).toEqual([]);
+    expect(applyThreshold(r, 0).hits.length).toBe(3);
+  });
+
+  describe('verifyAnswer', () => {
+    const hitsOf = (): Hit[] => buildIndex(small, 800, 0).chunks.map((chunk) => ({ chunk, score: 1, matched: [] }));
+    const question = 'Como funciona o rollback do deploy?';
+
+    it('frase copiada de um trecho é verificada com a fonte certa', () => {
+      const hits = hitsOf();
+      const [v] = verifyAnswer('O gestor aprova o pedido no portal interno.', hits, question);
+      expect(v.source).toBe(2);
+      expect(v.support).toBe(1);
+      expect(v.repeated).toBeFalsy();
+      expect(v.echo).toBeFalsy();
+      expect(verifyAnswer('A cafeteria abre às sete horas.', hits, question)[0].source).toBe(3);
+      expect(verifyAnswer('O rollback é automático quando a taxa de erro passa de 2%.', hits, question)[0].source).toBe(1);
+    });
+
+    it('frase que só repete a pergunta não é verificada e é marcada como eco', () => {
+      const hits = hitsOf();
+      const [v] = verifyAnswer('O rollback do deploy funciona.', hits, question);
+      expect(v.source).toBeNull();
+      expect(v.support).toBe(0);
+      expect(v.echo).toBeTrue();
+      // sem pergunta, os mesmos termos contam como apoio
+      expect(verifyAnswer('O rollback do deploy funciona.', hits)[0].source).toBe(1);
+    });
+
+    it('frases repetidas são marcadas e não verificadas', () => {
+      const out = verifyAnswer('O gestor aprova o pedido no portal. o gestor aprova o pedido no portal.', hitsOf(), question);
+      expect(out.length).toBe(2);
+      expect(out[0].source).toBe(2);
+      expect(out[0].repeated).toBeFalsy();
+      expect(out[1].repeated).toBeTrue();
+      expect(out[1].source).toBeNull();
+      expect(out[1].support).toBe(0);
+    });
+
+    it('texto sem relação não tem apoio; resposta vazia não gera frases', () => {
+      const hits = hitsOf();
+      const [v] = verifyAnswer('A capital da Austrália é Camberra.', hits, question);
+      expect(v.source).toBeNull();
+      expect(v.support).toBe(0);
+      expect(v.echo).toBeFalsy();
+      const [partial] = verifyAnswer('O gestor aprova viagens à Lua e a Marte.', hits, question);
+      expect(partial.support).toBeLessThan(0.5);
+      expect(partial.source).toBeNull();
+      expect(verifyAnswer('', hits, question)).toEqual([]);
+      expect(verifyAnswer('   ', hits, question)).toEqual([]);
+      expect(verifyAnswer('O gestor aprova o pedido.', [], question)[0].source).toBeNull();
+    });
   });
 });

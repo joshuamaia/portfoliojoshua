@@ -4,7 +4,7 @@ import { AiEducation } from '../../ai-lab.model';
 import { l } from '../../shared/ai-text';
 
 export interface SentenceSet {
-  id: 'similar' | 'different' | 'mixed';
+  id: 'similar' | 'different' | 'mixed' | 'synonyms';
   label: L;
   pt: string[];
   en: string[];
@@ -47,6 +47,12 @@ export const SETS: SentenceSet[] = [
     pt: ['A receita de bolo leva farinha e ovos.', 'O cluster Kubernetes escalou para dez nós.', 'A seleção venceu o jogo de ontem.'],
     en: ['The cake recipe needs flour and eggs.', 'The Kubernetes cluster scaled to ten nodes.', 'The team won yesterday’s match.'],
   },
+  {
+    id: 'synonyms',
+    label: l('Sinônimos (lexical × semântico)', 'Synonyms (lexical vs semantic)'),
+    pt: ['Comprei um automóvel novo.', 'Adquiri um carro zero.', 'O cachorro late no quintal.', 'A fatura do cartão venceu.'],
+    en: ['I bought a new automobile.', 'I purchased a brand-new car.', 'The dog barks in the yard.', 'The card bill is due.'],
+  },
 ];
 
 export const CODE: CodeRef[] = [
@@ -88,6 +94,18 @@ export const TEXT = {
   dimensions: l('Dimensões', 'Dimensions'),
   emptyVector: l('vetor nulo: nenhum termo após a normalização', 'null vector: no terms after normalization'),
   chartLabel: l('Gráfico de dispersão da projeção 2D; a matriz acima traz os mesmos dados em tabela.', 'Scatter plot of the 2D projection; the matrix above has the same data as a table.'),
+  semantic: l('Lexical (TF-IDF) × semântico (modelo local)', 'Lexical (TF-IDF) vs semantic (local model)'),
+  semanticText: l('O TF-IDF continua sendo o padrão. Carregue um modelo de embeddings abaixo para calcular, no navegador, vetores semânticos das mesmas frases. Os dois espaços são mostrados separados: vetores de técnicas diferentes nunca são comparados entre si.', 'TF-IDF remains the default. Load an embedding model below to compute, in the browser, semantic vectors for the same sentences. The two spaces are shown separately: vectors from different techniques are never compared to each other.'),
+  semanticLoading: l('Gerando embeddings no navegador…', 'Generating embeddings in the browser…'),
+  semanticError: l('Não foi possível gerar os embeddings.', 'The embeddings could not be generated.'),
+  semanticPairs: l('Cosseno por par nos dois espaços', 'Cosine per pair in both spaces'),
+  colPair: l('Par', 'Pair'),
+  colLexical: l('Lexical (TF-IDF)', 'Lexical (TF-IDF)'),
+  colSemantic: l('Semântico ({m})', 'Semantic ({m})'),
+  colDelta: l('Diferença', 'Difference'),
+  semanticProjection: l('PCA do espaço semântico ({m}, {d} dimensões)', 'PCA of the semantic space ({m}, {d} dimensions)'),
+  semanticChart: l('Frases projetadas do espaço semântico em 2D', 'Sentences projected from the semantic space into 2D'),
+  semanticNote: l('Cossenos semânticos tendem a ser positivos mesmo para frases sem relação; compare a ordem dos pares, não só os valores.', 'Semantic cosines tend to be positive even for unrelated sentences; compare the order of the pairs, not just the values.'),
 };
 
 export const EDUCATION: AiEducation = {
@@ -109,6 +127,15 @@ export const EDUCATION: AiEducation = {
     { name: l('TF-IDF suavizado', 'Smoothed TF-IDF'), text: l('idf = ln((1+N)/(1+df)) + 1, como no scikit-learn.', 'idf = ln((1+N)/(1+df)) + 1, as in scikit-learn.') },
     { name: l('Similaridade de cosseno', 'Cosine similarity'), text: l('cos θ = (A·B)/(‖A‖‖B‖) sobre vetores esparsos.', 'cos θ = (A·B)/(‖A‖‖B‖) over sparse vectors.') },
     { name: l('PCA por Jacobi', 'PCA via Jacobi'), text: l('Autovetores da matriz de Gram dos vetores centrados, pelo método de Jacobi, para projetar em 2D.', 'Eigenvectors of the Gram matrix of the centered vectors, via the Jacobi method, to project to 2D.') },
+  ],
+  math: l(
+    'TF-IDF: w(t, d) = tf(t, d) · log((1 + N) / (1 + df(t))) + 1\ncos(a, b) = a · b / (‖a‖ ‖b‖)\nPCA: projeção nos dois autovetores de maior autovalor da matriz de covariância.\nEmbedding semântico: média dos vetores dos tokens (mean pooling), normalizada para ‖v‖ = 1.',
+    'TF-IDF: w(t, d) = tf(t, d) · log((1 + N) / (1 + df(t))) + 1\ncos(a, b) = a · b / (‖a‖ ‖b‖)\nPCA: projection onto the two largest-eigenvalue eigenvectors of the covariance matrix.\nSemantic embedding: mean of the token vectors (mean pooling), normalized to ‖v‖ = 1.',
+  ),
+  technologies: ['TF-IDF', 'Sentence Transformers (MiniLM)', 'Transformers.js', 'PCA', 'Bancos vetoriais'],
+  examples: [
+    l('“carro” e “automóvel” têm similaridade zero no TF-IDF (sem termos em comum) e alta no modo semântico.', '“car” and “automobile” have zero similarity in TF-IDF (no shared terms) and a high one in semantic mode.'),
+    l('Projete as frases em 2D nos dois espaços: os grupos mudam porque cada técnica mede coisas diferentes.', 'Project the sentences in 2D in both spaces: the groups change because each technique measures different things.'),
   ],
   limitations: [
     l('Não captura sinônimos, paráfrases com outras palavras nem a ordem das palavras.', 'It does not capture synonyms, paraphrases with other words or word order.'),

@@ -1,21 +1,23 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, signal, untracked } from '@angular/core';
 import { prefersReducedMotion } from '../../../engineering-playground/shared/step-player';
 import { I18nService } from '../../../i18n/i18n.service';
 import { CHUNK_LIMITS } from '../../core/chunking';
 import { highlight } from '../../core/text';
 import { TokenizerService } from '../../core/tokenizer.service';
+import { ModelManagerService } from '../../core/runtime/model-manager.service';
+import { ModelPanelComponent, runtimeErrorText } from '../../shared/model-panel.component';
 import { asyncValue } from '../../shared/async-value';
 import { AiLabPageComponent } from '../../shared/ai-lab-page.component';
 import { labPairs } from '../../shared/ai-text';
 import { SNIPPETS } from './rag-lab.snippets';
 import { CODE, EDUCATION, PROMPT, QUESTIONS, SAMPLE_DOCS, STAGES, TEXT } from './rag.content';
-import { RAG_LIMITS, RagDocument, buildIndex, buildPrompt, extractiveAnswer, retrieve } from './rag.engine';
+import { RAG_LIMITS, RagDocument, VerifiedSentence, applyThreshold, buildIndex, buildPrompt, extractiveAnswer, retrieve, semanticRetrieve, verifyAnswer } from './rag.engine';
 
 const STAGE_MS = 420;
 
 @Component({
   selector: 'app-rag-lab',
-  imports: [AiLabPageComponent],
+  imports: [AiLabPageComponent, ModelPanelComponent],
   templateUrl: './rag-lab.component.html',
   styleUrl: './rag-lab.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -23,6 +25,7 @@ const STAGE_MS = 420;
 export class RagLabComponent {
   readonly i18n = inject(I18nService);
   private readonly tokenizer = inject(TokenizerService);
+  readonly manager = inject(ModelManagerService);
   readonly t = labPairs(TEXT);
   readonly education = EDUCATION;
   readonly code = CODE;
@@ -44,6 +47,14 @@ export class RagLabComponent {
   readonly newTitle = signal('');
   readonly newText = signal('');
   readonly addError = signal(false);
+  readonly mode = signal<'lexical' | 'semantic'>('lexical');
+  /** Limiares separados: cossenos de embeddings são altos até para textos sem relação, então o semântico exige mais */
+  readonly minLexical = signal(0.05);
+  readonly minSemantic = signal(0.45);
+  readonly minScore = computed(() => (this.mode() === 'semantic' ? this.minSemantic() : this.minLexical()));
+  readonly generating = signal(false);
+  readonly generated = signal<{ text: string; model: string; outputTokens: number; ttftMs: number; totalMs: number; tokensPerSecond: number; verified: VerifiedSentence[] } | null>(null);
+  readonly genError = signal('');
   private timer?: ReturnType<typeof setTimeout>;
   private nextDoc = 1;
 
@@ -53,7 +64,37 @@ export class RagLabComponent {
       .chunks.filter((c) => c.docId === this.selectedDoc())
       .map((c) => ({ ...c, head: c.text.slice(0, c.overlap), tail: c.text.slice(c.overlap) })),
   );
-  readonly retrieval = computed(() => (this.question() ? retrieve(this.index(), this.question(), this.topK()) : null));
+  readonly embedder = this.manager.activeEmbedder;
+  readonly llm = this.manager.activeLlm;
+  /** Embeddings dos chunks e da pergunta: mesmo modelo, nunca misturados com o TF-IDF */
+  readonly chunkEmbeddings = asyncValue({
+    params: () => {
+      const m = this.embedder();
+      return m && this.mode() === 'semantic' ? { id: m.id, texts: this.index().chunks.map((c) => c.text) } : undefined;
+    },
+    loader: (p: { id: string; texts: string[] }) => (p.texts.length ? this.manager.embed(p.id, p.texts) : Promise.resolve([] as number[][])),
+  });
+  readonly questionEmbedding = asyncValue({
+    params: () => {
+      const m = this.embedder();
+      return m && this.mode() === 'semantic' && this.question() ? { id: m.id, q: this.question() } : undefined;
+    },
+    loader: async (p: { id: string; q: string }) => (await this.manager.embed(p.id, [p.q]))[0],
+  });
+  readonly timed = computed(() => {
+    const q = this.question();
+    if (!q) return null;
+    const start = performance.now();
+    let r;
+    if (this.mode() === 'semantic') {
+      const vecs = this.chunkEmbeddings.value();
+      const qv = this.questionEmbedding.value();
+      if (!this.embedder() || !vecs || !qv || vecs.length !== this.index().chunks.length) return null;
+      r = semanticRetrieve(this.index(), vecs, qv, q, this.topK());
+    } else r = retrieve(this.index(), q, this.topK());
+    return { retrieval: applyThreshold(r, this.minScore()), best: r.hits[0]?.score ?? 0, ms: performance.now() - start };
+  });
+  readonly retrieval = computed(() => this.timed()?.retrieval ?? null);
   readonly hits = computed(() =>
     (this.retrieval()?.hits ?? []).map((h, i) => ({ ...h, rank: i + 1, segments: highlight(h.chunk.text, new Set(h.matched)) })),
   );
@@ -86,7 +127,61 @@ export class RagLabComponent {
   });
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => clearTimeout(this.timer));
+    // Pergunta ou contexto mudou: a resposta gerativa anterior deixa de valer
+    effect(() => {
+      this.prompt();
+      untracked(() => {
+        this.generated.set(null);
+        this.genError.set('');
+      });
+    });
+    inject(DestroyRef).onDestroy(() => {
+      clearTimeout(this.timer);
+      if (this.generating()) this.manager.interrupt();
+    });
+  }
+
+  fmt(template: string, values: Record<string, string | number>): string {
+    return Object.entries(values).reduce((s, [key, v]) => s.replace(`{${key}}`, String(v)), template);
+  }
+
+  // #region snippet:generative
+  /** Resposta gerativa com o LLM local, sobre o mesmo contexto; sem trechos relevantes o modelo não é chamado */
+  async generate(): Promise<void> {
+    const model = this.llm();
+    const r = this.retrieval();
+    if (!model || !r || !r.hits.length || this.generating()) return;
+    this.generating.set(true);
+    this.genError.set('');
+    try {
+      const res = await this.manager.generate(
+        model.id,
+        [
+          { role: 'system', content: this.t().genSystem },
+          { role: 'user', content: this.prompt() },
+        ],
+        { temperature: 0, topP: 1, maxNewTokens: 160, repetitionPenalty: 1.1 },
+      );
+      const text = res.text.trim();
+      this.generated.set({ text, model: model.name, outputTokens: res.outputTokens, ttftMs: res.ttftMs, totalMs: res.totalMs, tokensPerSecond: res.tokensPerSecond, verified: verifyAnswer(text, r.hits, this.question()) });
+    } catch (e) {
+      this.genError.set(this.fmt(this.t().genError, { e: runtimeErrorText(e instanceof Error ? e.message : String(e), (x) => this.i18n.t(x)) }));
+    } finally {
+      this.generating.set(false);
+    }
+  }
+  // #endregion
+
+  setMinScore(v: number): void {
+    (this.mode() === 'semantic' ? this.minSemantic : this.minLexical).set(v);
+  }
+
+  stop(): void {
+    this.manager.interrupt();
+  }
+
+  verifiedCount(v: readonly VerifiedSentence[]): number {
+    return v.filter((s) => s.source !== null).length;
   }
 
   samples(): RagDocument[] {

@@ -44,7 +44,7 @@ Currículo profissional e portfólio de **Joshua Maia Rodrigues** — Tech Lead,
 | **Explorar** (`/explore`) | Architecture Explorer, Engineering Challenges, mapa de competências, linha do tempo interativa e currículo direcionado |
 | **Dev Playground** (`/playground`) | Doze jogos que rodam no navegador para demonstrar algoritmos, estruturas de dados e tecnologias web, com IA comportamental e evolutiva, física 2D com geração procedural e um motor de xadrez implementados do zero ([detalhes](#dev-playground)) |
 | **Engineering Playground** (`/engineering-playground`) | Doze laboratórios no navegador: algoritmos, arquitetura, SQL com SQLite em WebAssembly, estruturas de dados, terminal do currículo, desafios de system design, concorrência, padrões de projeto, depuração de incidentes, processos BPMN, segurança web e performance ([detalhes](#engineering-playground)) |
-| **AI Playground** (`/ai-playground`) | Seis laboratórios de Inteligência Artificial com processamento local e sem APIs: tokenização BPE real, embeddings TF-IDF e similaridade, pipeline RAG, temperatura e amostragem, agente com máquina de estados e janela de contexto ([detalhes](#ai-playground)) |
+| **AI Playground** (`/ai-playground`) | Doze laboratórios de Inteligência Artificial com processamento local e sem APIs pagas: tokenização, atenção, janela de contexto, LLM local opcional, amostragem, engenharia de prompt, embeddings, busca vetorial, treino de rede neural, RAG, agentes e pipelines de IA ([detalhes](#ai-playground)) |
 | **Acessibilidade** (`/acessibilidade`) | Declaração de acessibilidade |
 | **Currículo em PDF** | Versão visual e versão ATS, em português e inglês, geradas a partir dos mesmos dados do site |
 
@@ -361,96 +361,129 @@ Componentes standalone com Signals e `OnPush`, tipagem estrita sem `any`, nenhum
 
 ## AI Playground
 
-*Conceitos de Inteligência Artificial explicados com algoritmos que rodam de verdade no navegador.*
+*Conceitos de Inteligência Artificial explicados com algoritmos que rodam de verdade no navegador, e com modelos de IA reais executados localmente quando o visitante quiser.*
 
-Seção em `/ai-playground` (item **AI Playground** do menu, com ícone de cérebro) com seis laboratórios carregados sob demanda. **Não há chamada a APIs de IA, chave, custo nem download de modelo**: todo o processamento acontece no navegador do visitante, e o site continua estático no GitHub Pages. O hub mostra os indicadores **"Processamento local"** e **"Sem custos com APIs"**, e cada card traz ícone, descrição curta, conceitos, complexidade e um selo do que é real e do que é simulado.
+Seção em `/ai-playground` (item **AI Playground** do menu, com ícone de cérebro) com **12 laboratórios** carregados sob demanda, agrupados em quatro categorias. **Não há API de inferência, chave nem custo**: os cálculos, treinos e inferências acontecem no navegador do visitante, e o site continua estático no GitHub Pages. Os modelos de IA são **opcionais**: só são baixados (do Hugging Face Hub, gratuitos e públicos) depois que o visitante verifica a compatibilidade do aparelho e confirma o download. Prompts, documentos e conversas nunca saem do navegador. O hub mostra os indicadores "Processamento 100% local" e "Sem custos com APIs", e cada card traz categoria, ícone, descrição, conceitos, complexidade e selos (algoritmo real, simulação educacional, inferência local, treino real).
 
-![Hub do AI Playground com os seis laboratórios](readme/ai/home.png)
+![Hub do AI Playground com os doze laboratórios](readme/ai/home.png)
 
-| Laboratório | Rota | O que faz |
-|---|---|---|
-| **Tokenization Lab** | `/ai-playground/tokenization` | Tokenização BPE real com o vocabulário **cl100k_base** (biblioteca gpt-tokenizer), num Web Worker: tokens coloridos, IDs, bytes UTF-8 em hexadecimal, mapeamento cursor do texto ↔ token, exibição de espaços, exemplos (código, emoji, acentos, números) e comparação **português × inglês** da mesma frase |
-| **Embedding & Similarity Lab** | `/ai-playground/embeddings` | Vetores **TF-IDF** de 2 a 8 frases, **similaridade de cosseno** real, matriz de similaridade, detalhe de um par (fórmula e pesos dos termos em comum), ranking e projeção 2D por **PCA** |
-| **RAG Lab** | `/ai-playground/rag` | Pipeline completo e animado: documentos fictícios editáveis, **chunking** com tamanho e sobreposição ajustáveis, vetorização, índice invertido, recuperação **Top-K** por cosseno, contexto **"hipoteticamente enviado ao LLM"** com contagem de tokens, resposta **extrativa** e fontes |
-| **Temperature & Sampling Lab** | `/ai-playground/sampling` | Logits predefinidos para três cenários, **softmax com temperatura**, filtros **Top-K** e **Top-P**, entropia, amostragem repetida com semente, histograma comparado à probabilidade esperada e tabela de configurações (greedy, preciso, equilibrado, criativo, limitado) |
-| **AI Agent Lab** | `/ai-playground/agent` | Agente como **máquina de estados** (objetivo → planejamento → seleção → execução → observação → avaliação), com planejamento por regras, 4 cenários e 4 ferramentas (busca, calculadora, análise de documento e consulta a dados), falhas simuladas, retentativas, limite de iterações, modos automático e passo a passo, log e métricas |
-| **Context Window Lab** | `/ai-playground/context-window` | Conversa e documentos fictícios contados com o tokenizador local, capacidade de 256 a 4.096 tokens, reserva para a resposta, alertas de ocupação, estouro, estratégias (remover as mais antigas, priorizar as importantes, compactar), fatos perdidos e comparação entre capacidades |
+| Categoria | Laboratório | Rota | O que faz |
+|---|---|---|---|
+| AI Fundamentals | **Tokenization Lab** | `/ai-playground/tokenization` | Tokenização BPE real com quatro vocabulários locais (**cl100k_base**, **o200k_base**, **p50k_base**, **r50k_base**), num Web Worker: tokens coloridos, IDs, bytes UTF-8, mapeamento texto ↔ token, comparação português × inglês e **comparação entre tokenizadores**, incluindo, se o visitante quiser, os tokenizadores reais dos modelos locais (SmolLM2, Qwen2.5, MiniLM), baixados sob confirmação |
+| AI Fundamentals | **Attention & Transformer Lab** | `/ai-playground/attention` | Atenção *scaled dot-product* passo a passo sobre os tokens reais de uma frase: embeddings, codificação posicional, Q, K e V, scores, escala, máscara causal, softmax e saída; multi-head com concatenação, mapas de calor acessíveis (tabelas), arcos de atenção e pesos editáveis |
+| AI Fundamentals | **Context Window Lab** | `/ai-playground/context-window` | Conversa e documentos contados com o tokenizador local; capacidade de 256 tokens a **1.000.000** (ou personalizada), reserva para a resposta, estratégias de corte comparadas lado a lado, o que saiu e os fatos perdidos, histórico sintético de até 100 mil turnos calculado por aritmética, validação contra a janela do modelo carregado e resumo gerativo opcional |
+| Generative AI | **Local LLM Lab** | `/ai-playground/local-llm` | Chat com um **LLM real rodando no navegador** (Transformers.js + ONNX Runtime, WebGPU ou WebAssembly), com System Prompt, temperatura, Top-P, limite de tokens, streaming, interrupção e métricas medidas (1º token, tempo total, tokens/s); modo demonstrativo sem download, identificado como simulado |
+| Generative AI | **Temperature & Sampling Lab** | `/ai-playground/sampling` | Softmax estável com temperatura, Top-K, Top-P e renormalização sobre logits **editáveis** (adicionar e remover candidatos, distribuições prontas, logits ×100), entropia, amostragem com semente, observado × teórico e comparação de configurações |
+| Generative AI | **Prompt Engineering Lab** | `/ai-playground/prompt` | Editor de prompt por seções (papel, objetivo, contexto, instruções, restrições, formato, exemplos), análise heurística (ambiguidade, conflitos, restrições não mensuráveis, contexto sem delimitação, injeção), notas por critério, 12 modelos, versões salvas, comparação A/B, demonstração de *prompt injection* com mitigação e execução opcional no LLM local |
+| Machine Learning | **Embedding & Similarity Lab** | `/ai-playground/embeddings` | Vetores **TF-IDF** com cosseno, matriz e projeção 2D por PCA; opcionalmente, **embeddings semânticos reais** (MiniLM) em um espaço vetorial separado, com a comparação lexical × semântico por par |
+| Machine Learning | **Vector Search Lab** | `/ai-playground/vector-search` | Base de documentos fictícios editável e importável (JSON, CSV, TXT); busca exata (cosseno, euclidiana, Manhattan, produto interno), BM25, híbrida (RRF ou pesos) e aproximada por **LSH** com recall medido; filtros, mapa 2D e simulação de crescimento até 20 mil vetores |
+| Machine Learning | **Neural Network Lab** | `/ai-playground/neural-network` | **Treino real** de um MLP no navegador (forward, backpropagation, SGD/Momentum/Adam), 6 conjuntos de dados sintéticos com semente (4 de classificação e 2 de regressão), fronteira de decisão ao vivo, curvas de perda e acurácia (treino × validação), diagnóstico de underfit/overfit, pesos, gradientes e pontos manuais |
+| AI Architecture & Engineering | **RAG Lab** | `/ai-playground/rag` | Chunking, TF-IDF, índice invertido e recuperação Top-K; recuperação **semântica** opcional, relevância mínima e recusa por contexto insuficiente, resposta extrativa e, opcionalmente, **gerativa** com o LLM local, lado a lado, com verificação de ancoragem por frase |
+| AI Architecture & Engineering | **AI Agent Lab** | `/ai-playground/agent` | Agente como máquina de estados, com 4 cenários, ferramentas reais sobre dados fictícios, falhas, retentativas e limites; **cenário personalizado** (sequência de ferramentas e condição de conclusão) e planejamento opcional por LLM, sempre validado antes de executar |
+| AI Architecture & Engineering | **AI Pipeline Lab** | `/ai-playground/pipeline` | Editor visual de pipelines de IA (arrastar, conectar, teclado), 20 componentes (entrada, prompt de sistema, documentos, chunking, tokenização, embeddings, vector store, recuperação, reranking, contexto, template, LLM, agente, ferramentas, parser, guardrails, validador, cache, observabilidade e saída), validação de tipos e ciclos, execução animada com falhas e retentativas, log de entrada/saída, métricas, 5 modelos prontos e importação/exportação em JSON |
 
-Cada laboratório tem as seções **como usar**, **o que é**, **como funciona**, **onde é usado**, **qual problema resolve**, **uso corporativo**, **algoritmos**, **limitações**, **demonstração × produção** e trechos reais do código-fonte (extraídos por `scripts/generate-snippets.mjs`).
+Cada laboratório tem as seções **como usar**, **o que é**, **como funciona**, **onde é usado**, **qual problema resolve**, **uso corporativo**, **matemática** (quando se aplica), **algoritmos**, **tecnologias**, **exemplos**, **limitações**, **demonstração × produção** e trechos reais do código-fonte (extraídos por `scripts/generate-snippets.mjs`, que inclui em cada laboratório só os trechos de `core/` que ele cita).
 
-### Tokenization Lab
+<details>
+<summary>Capturas dos 12 laboratórios</summary>
 
-O tokenizador é o BPE **cl100k_base**, o vocabulário de 100 mil tokens usado pelos modelos GPT-3.5 e GPT-4, implementado pela biblioteca [gpt-tokenizer](https://github.com/niieani/gpt-tokenizer) (MIT). O nome do vocabulário aparece na tela. O vocabulário vem dentro do próprio bundle (nenhum arquivo é baixado de outro domínio) e roda num **Web Worker**, então digitar não trava a interface; sem Workers, o mesmo código roda num chunk carregado sob demanda. Tokens especiais (como `<|endoftext|>`) são tratados como texto comum. Como um emoji ou letra acentuada pode ser dividido em mais de um token, tokens com bytes UTF-8 incompletos são agrupados para exibição, e o detalhe mostra os IDs e bytes de cada parte. Limite: 4.000 caracteres na tela (20.000 no worker).
+![Tokenization Lab: tokens e comparação entre tokenizadores](readme/ai/tokenization.png)
 
-![Tokenization Lab: tokens coloridos e comparação português × inglês](readme/ai/tokenization.png)
-
-### Embedding & Similarity Lab
-
-Os vetores são **TF-IDF** (idf suavizado), calculados sobre as próprias frases, sem acentos e sem *stopwords* em português e inglês. A similaridade é o cosseno real entre esses vetores, e a projeção 2D é uma PCA calculada pela decomposição da matriz de Gram (método de Jacobi). A tela avisa que a representação é **lexical**: frases com o mesmo sentido e palavras diferentes ("carro" e "automóvel") ficam distantes, o que um embedding neural resolveria.
-
-![Embedding & Similarity Lab: matriz de similaridade e projeção 2D](readme/ai/embeddings.png)
-
-### RAG Lab
-
-A base tem cinco documentos de uma empresa **fictícia** (férias, incidentes, deploy, senhas e reembolso), que podem ser editados, removidos, restaurados ou complementados (até 12 documentos de 20.000 caracteres). Chunking, vetorização TF-IDF, índice invertido e recuperação são reais; o ranking usa só os chunks que têm algum termo da pergunta, e uma pergunta fora do tema não recupera nada. A etapa de geração **não usa um LLM**: o prompt montado é exibido como seria enviado, e a resposta é **extrativa** (as frases completas mais relevantes dos chunks recuperados), identificada assim na tela, com as fontes citadas.
-
-![RAG Lab: pipeline, chunks recuperados e resposta com fontes](readme/ai/rag.png)
-
-### Temperature & Sampling Lab
-
-Os logits são **simulados** (valores fixos escritos para cada cenário, e não saídas de um modelo); a partir deles, tudo é calculado: softmax com temperatura, Top-K, Top-P (núcleo), renormalização, entropia e amostragem pela função de distribuição acumulada com gerador de semente fixa. A tabela mostra a probabilidade original e a final de cada token e por que ele foi removido. A temperatura 0 é tratada como escolha determinística (greedy).
-
-![Temperature & Sampling Lab: probabilidades e histograma de amostras](readme/ai/sampling.png)
-
-### AI Agent Lab
-
-O agente **não usa um LLM**: o plano é escolhido por regras de palavras-chave sobre o objetivo, e cada passo chama uma ferramenta real em TypeScript (busca TF-IDF em artigos fictícios, calculadora com o interpretador seguro de expressões do Workflow Lab, sem `eval`, extração de valores e percentuais de um contrato fictício e consultas a tabelas fictícias). Falhas são sorteadas com semente fixa conforme a taxa configurada, ou forçadas ao marcar uma ferramenta como indisponível; o agente tenta de novo até o limite e encerra com falha ao estourar o limite de iterações. O motor (`step`) é uma função pura, testada sem a interface.
-
-![AI Agent Lab: ciclo do agente, log e métricas](readme/ai/agent.png)
-
-### Context Window Lab
-
-Mensagens e documentos de um projeto **fictício** são contados com o mesmo tokenizador cl100k_base, com um acréscimo fixo de 4 tokens por mensagem (estimativa do formato de chat, informada na tela). A mensagem de sistema e a última mensagem nunca saem. As estratégias são: remover as mais antigas, manter primeiro as marcadas como importantes e compactar, que troca as mensagens antigas por um resumo **extrativo** (a primeira frase de cada uma) em vez de um resumo gerado. A tela mostra o que coube, o que saiu, quais fatos da conversa se perderam e como cada capacidade se compara.
+![Attention & Transformer Lab: etapas da atenção e mapas de calor](readme/ai/attention.png)
 
 ![Context Window Lab: ocupação da janela e estratégias](readme/ai/context-window.png)
 
+![Local LLM Lab no modo demonstrativo](readme/ai/local-llm.png)
+
+![Temperature & Sampling Lab: amostras e comparação](readme/ai/sampling.png)
+
+![Prompt Engineering Lab: editor e análise](readme/ai/prompt.png)
+
+![Embedding & Similarity Lab: matriz e projeção 2D](readme/ai/embeddings.png)
+
+![Vector Search Lab: resultados dos quatro métodos](readme/ai/vector-search.png)
+
+![Neural Network Lab: fronteira de decisão após o treino do XOR](readme/ai/neural-network.png)
+
+![RAG Lab: pipeline e trechos recuperados](readme/ai/rag.png)
+
+![AI Agent Lab: ciclo, plano e métricas](readme/ai/agent.png)
+
+![AI Pipeline Lab: pipeline RAG executado no canvas](readme/ai/pipeline.png)
+
+</details>
+
+### Modelos locais (opcionais)
+
+| Modelo | Tarefa | Licença | Download (aprox.) | Revisão fixada | Onde é usado |
+|---|---|---|---|---|---|
+| SmolLM2 135M Instruct (`HuggingFaceTB/SmolLM2-135M-Instruct`) | Geração de texto | Apache-2.0 | 118–182 MB (WebGPU) · 137 MB (WASM) | `12fd25f773` | Local LLM, Prompt, RAG, Agent, Context Window, Pipeline, Tokenization |
+| SmolLM2 360M Instruct (`HuggingFaceTB/SmolLM2-360M-Instruct`) | Geração de texto | Apache-2.0 | 273–388 MB · 365 MB | `a10cc1512e` | Idem |
+| Qwen2.5 0.5B Instruct (`onnx-community/Qwen2.5-0.5B-Instruct`) | Geração de texto (multilíngue) | Apache-2.0 | 483–786 MB · 512 MB | `22942cb7d7` | Idem; recomendado só com WebGPU |
+| all-MiniLM-L6-v2 (`Xenova/all-MiniLM-L6-v2`) | Embeddings (384 dim.) | Apache-2.0 | 23 MB | `751bff3718` | Embedding, Vector Search, RAG, Pipeline, Tokenization |
+| paraphrase-multilingual-MiniLM-L12-v2 (`Xenova/paraphrase-multilingual-MiniLM-L12-v2`) | Embeddings multilíngues | Apache-2.0 | 118 MB | `2c4055b120` | Idem |
+
+Como os modelos funcionam:
+
+- **Ciclo de vida.** Um serviço único (`ModelManagerService`) controla os estados de cada modelo: não carregado → verificando compatibilidade → aguardando confirmação → baixando (com progresso e cancelamento) → carregando → disponível → executando → descarregado, ou erro com nova tentativa.
+- **Compatibilidade.** Antes de oferecer o download, o painel verifica Web Workers, WebAssembly, WebGPU, memória e armazenamento disponíveis. Em aparelhos sem WebGPU ou com pouca memória, a escolha se ajusta ou o download fica bloqueado.
+- **Isolamento.** A inferência roda num Web Worker dedicado (`model-runtime.worker.ts`), sem travar a interface.
+- **Requisições controladas.** O `fetch` usado pela biblioteca é substituído. Só são permitidos o próprio site, `huggingface.co` e o CDN do Hub (`*.hf.co`, para onde os arquivos são redirecionados). Em `huggingface.co`, só os repositórios do catálogo, sempre na **revisão fixada**: pedidos para `main` são reescritos para o commit fixado. Tudo sem cookies e sem referer.
+- **Runtime self-hosted.** O runtime do ONNX (`ort-wasm-simd-threaded.asyncify.wasm`, cerca de 27 MB) é servido pelo próprio site em `assets/ort/`. Ele é baixado apenas quando um modelo é carregado.
+- **Cache.** Os arquivos ficam no Cache Storage do navegador. O Local LLM Lab mostra o espaço ocupado e permite apagar cada modelo.
+- **Bibliotecas.** As versões ficam fixadas no `package.json`: `@huggingface/transformers` 4.3.2 e `onnxruntime-web` como dependência dela. Elas só entram em chunks carregados sob demanda, nunca no bundle inicial.
+
+Navegadores testados: **somente Chromium (Chrome Headless 159 e o Chromium do Playwright)**. Outros navegadores não foram testados.
+
 ### Real × simulado (AI Playground)
 
-| Laboratório | Real | Simulado |
+| Laboratório | Real | Simulado ou opcional |
 |---|---|---|
-| Tokenization Lab | O tokenizador BPE cl100k_base, os IDs e os bytes | Nada |
-| Embedding & Similarity Lab | TF-IDF, cosseno, matriz e PCA | A representação é lexical, não um embedding neural |
-| RAG Lab | Chunking, vetorização, índice, recuperação Top-K, montagem do prompt e contagem de tokens | A geração: a resposta é extrativa, sem LLM; os documentos são fictícios |
-| Temperature & Sampling Lab | Softmax, temperatura, Top-K, Top-P, entropia e amostragem | Os logits, escritos à mão |
-| AI Agent Lab | A máquina de estados, as ferramentas, as retentativas e os limites | O planejamento (regras, sem LLM), as falhas e os dados |
-| Context Window Lab | A contagem de tokens e as estratégias de corte | O acréscimo por mensagem (estimativa) e o resumo (extrativo, sem LLM) |
+| Tokenization Lab | Os quatro tokenizadores BPE locais, IDs, bytes; os tokenizadores dos modelos (se baixados) | Nada |
+| Attention & Transformer Lab | Todas as contas (Q, K, V, softmax, máscara, multi-head) | Os embeddings e as matrizes de projeção são aleatórios com semente, não pesos treinados |
+| Context Window Lab | Contagem de tokens, estratégias, histórico longo (aritmética exata) | O acréscimo de 4 tokens por mensagem (estimativa); o resumo gerativo é opcional |
+| Local LLM Lab | Inferência, streaming e métricas, quando um modelo é baixado | O modo demonstrativo (respostas pré-escritas e métricas simuladas, identificados como tal) |
+| Temperature & Sampling Lab | Softmax, filtros, entropia e amostragem | Os logits (escritos à mão ou editados pelo visitante) |
+| Prompt Engineering Lab | Montagem, contagem de tokens e execução no LLM local (opcional) | A análise é heurística (regras), não uma avaliação por modelo |
+| Embedding & Similarity Lab | TF-IDF, cosseno, PCA; embeddings neurais (se baixados) | Nada |
+| Vector Search Lab | Todas as buscas, métricas e o benchmark (vetores aleatórios com semente) | Os documentos são fictícios |
+| Neural Network Lab | O treino inteiro | Os conjuntos de dados são sintéticos |
+| RAG Lab | Chunking, recuperação lexical e semântica, verificação de ancoragem, geração (se baixada) | A resposta extrativa não usa modelo; os documentos são fictícios |
+| AI Agent Lab | Máquina de estados, ferramentas, validação de planos, chamada ao LLM (opcional) | O planejamento padrão (regras), as falhas e os dados |
+| AI Pipeline Lab | Validação, ordem topológica, execução, cache, guardrails, parser, tokenização e modelos (se baixados) | As falhas sorteadas e, sem modelo, a etapa de LLM (texto identificado como simulação) |
 
-### Privacidade e processamento local
+### Privacidade e segurança
 
-Nenhum texto digitado sai do navegador: não há `fetch` nem chamadas a serviços nos laboratórios, e o teste e2e falha se alguma página do AI Playground fizer uma requisição a outro domínio. Nada é salvo no `localStorage`. As entradas são validadas e limitadas (tamanho de texto, quantidade de frases, documentos e mensagens), e todo o conteúdo é exibido pela interpolação do Angular, sem `innerHTML`. Todos os exemplos usam dados fictícios.
+- **O que é baixado.** As páginas não fazem requisições a outros domínios. As únicas exceções são os downloads de modelos confirmados pelo visitante, e o teste e2e falha se houver qualquer outra.
+- **Nada é enviado.** Prompts, documentos e conversas não são enviados a lugar nenhum.
+- **localStorage.** Guarda versões de prompts, pipelines, documentos do Vector Search Lab, plano personalizado do agente, conversa do Local LLM Lab e cache do Pipeline. Tudo fica sob o prefixo `aiPlayground:v1` e é validado ao ler.
+- **Entradas.** Têm limite de tamanho, inclusive nos arquivos importados (até 200 kB no Vector Search Lab).
+- **JSON.** Pipelines, documentos e planos do LLM são lidos com `JSON.parse` e validados contra um esquema. Não há `eval` nem execução de código vindo do usuário ou de um modelo. A calculadora usa um interpretador seguro.
+- **Saídas de modelo.** São exibidas pela interpolação do Angular, sem `innerHTML`.
+- **Dados fictícios.** Todos os exemplos usam dados fictícios.
 
 ### Organização do código
 
 ```
 src/app/ai-playground/
-├── ai.routes.ts              # Rotas lazy (hub + 6 laboratórios)
-├── ai-labs.catalog.ts        # Registro central: nome, descrição, conceitos, complexidade e real × simulado
+├── ai.routes.ts              # Rotas lazy (hub + 12 laboratórios)
+├── ai-labs.catalog.ts        # Registro central: categoria, nome, descrição, conceitos, selos, real × simulado
 ├── ai-lab.model.ts           # Tipos do catálogo e do conteúdo educacional
-├── ai-strings.ts             # Textos comuns (pt/en)
 ├── pages/                    # Hub
-├── core/                     # Algoritmos compartilhados: text (termos, stopwords), vector (TF-IDF, cosseno, PCA),
-│                             # chunking, sampling (softmax, filtros, amostragem), tokenizer (worker, serviço, núcleo)
-├── shared/                   # AiLabPage (layout e seções educacionais), ícones, asyncValue, utilitários de teste
-└── labs/
-    ├── tokenization-lab/     # Tokens, mapeamento texto ↔ token, comparação pt × en
-    ├── embedding-lab/        # embedding.engine (espaço vetorial e pontos 2D)
-    ├── rag-lab/              # rag.engine (índice, recuperação, prompt, resposta extrativa)
-    ├── sampling-lab/         # Cenários e configurações
-    ├── agent-lab/            # agent.engine (máquina de estados), agent.tools, agent.scenarios
-    └── context-lab/          # context.engine (estratégias de corte e fatos perdidos)
+├── core/                     # Algoritmos compartilhados (funções puras)
+│   ├── tokenizer.*           # BPE em Web Worker, quatro vocabulários sob demanda
+│   ├── vector.ts linalg.ts   # TF-IDF, cosseno, PCA, álgebra linear densa
+│   ├── search.ts             # Busca exata, BM25, LSH, fusão RRF
+│   ├── attention.ts          # Atenção scaled dot-product e multi-head
+│   ├── sampling.ts guardrails.ts chunking.ts text.ts
+│   ├── nn/                   # MLP (forward/backprop/otimizadores) e conjuntos de dados
+│   ├── pipeline/             # Componentes, validação, motor, presets, import/export
+│   └── runtime/              # Catálogo de modelos, compatibilidade, cache, worker de inferência, ModelManagerService
+├── shared/                   # AiLabPage, painel de modelo, heatmap, selos, armazenamento, asyncValue
+└── labs/                     # Um diretório por laboratório (componente + *.engine.ts + *.content.ts)
 ```
 
-Para incluir um laboratório: acrescente o id em `AiLabId`, a entrada em `AI_LABS` e o carregador em `AI_LAB_LOADERS`. Rota, card, título da página, sitemap e pré-renderização saem desse registro. Algoritmos ficam separados da interface (funções puras em `core/` e nos `*.engine.ts`), e os componentes são standalone, com Signals e `OnPush`. Com `prefers-reduced-motion`, as animações do RAG e do agente vão direto ao resultado.
+Para incluir um laboratório: acrescente o id em `AiLabId`, a entrada em `AI_LABS` e o carregador em `AI_LAB_LOADERS`. Rota, card, título da página, sitemap e pré-renderização saem desse registro. Os componentes são standalone, com Signals e `OnPush`; com `prefers-reduced-motion`, as animações vão direto ao resultado.
 
 ---
 
@@ -487,7 +520,7 @@ Para incluir um laboratório: acrescente o id em `AiLabId`, a entrada em `AI_LAB
 | PDF | jsPDF (geração), ng2-pdf-viewer/pdf.js (visualização, carregado sob demanda) |
 | Dev Playground | Canvas 2D, SVG, Web Worker, Web Audio, Three.js (WebGL, carregado só na rota do cubo) |
 | Engineering Playground | SVG, Web Worker, sql.js (SQLite em WebAssembly, carregado só na rota do SQL), bpmn-js (editor BPMN, carregado só no Workflow Lab), Web Crypto API, PerformanceObserver, simulação de eventos discretos em TypeScript |
-| AI Playground | gpt-tokenizer (BPE cl100k_base, num Web Worker, carregado só nos laboratórios que contam tokens), SVG, TF-IDF, PCA e softmax implementados em TypeScript |
+| AI Playground | gpt-tokenizer (BPE cl100k_base, o200k_base, p50k_base e r50k_base, num Web Worker, carregados sob demanda), `@huggingface/transformers` 4.3.2 com ONNX Runtime Web (WebGPU/WebAssembly, num Web Worker, só quando o visitante confirma o download de um modelo), SVG; TF-IDF, BM25, LSH, PCA, atenção, MLP com backpropagation e softmax implementados em TypeScript |
 | Testes | Jasmine + Karma (unitários), Playwright + axe-core (e2e e acessibilidade), Lighthouse |
 | Build e publicação | @angular/build (esbuild), scripts Node (geração estática e pré-renderização), GitHub Pages |
 
@@ -640,7 +673,7 @@ Para criar um novo token, defina-o em `:root` e nos blocos de tema e de alto con
 - O nível de inglês informado no currículo não foi alterado.
 - **Exceção:** os conteúdos técnicos *Architecture Explorer* e *Engineering Challenges* estão apenas em inglês, marcados com `lang="en"` e com aviso em português.
 - **Engineering Playground:** todo texto visível (cards, guias, instruções, 60 questões, exemplos e desafios de SQL, cenários, incidentes, padrões, processos BPMN de exemplo, experimentos, comandos do terminal) existe em português e inglês, em dicionários `Record<Lang, …>` tipados por laboratório. Trocar o idioma não reinicia a simulação, a consulta ou o quiz. No Workflow Lab, um processo em execução ou já editado mantém o idioma em que foi aberto. Ficam no original os termos técnicos consagrados (round-robin, cache aside, Circuit Breaker) e as palavras-chave de SQL.
-- **AI Playground:** cards, conteúdo educacional, exemplos, documentos, cenários do agente, conversas e mensagens de status existem em português e inglês. Os campos editáveis (texto a tokenizar, pergunta do RAG e objetivo do agente) não são traduzidos ao trocar o idioma, para não apagar o que foi digitado. Percentuais e números seguem o formato do idioma. Termos consagrados (token, embedding, Top-K, Top-P, RAG) ficam no original.
+- **AI Playground:** cards, conteúdo educacional, exemplos, documentos, cenários do agente, conversas e mensagens de status existem em português e inglês. Os campos editáveis (texto a tokenizar, pergunta do RAG, objetivo do agente, prompts, documentos e pipelines) não são traduzidos ao trocar o idioma, para não apagar o que foi digitado. Percentuais e números seguem o formato do idioma. Termos consagrados (token, embedding, Top-K, Top-P, RAG) ficam no original.
 
 ---
 
@@ -658,7 +691,7 @@ Para criar um novo token, defina-o em `:root` e nos blocos de tema e de alto con
 
 - **Content Security Policy** (meta) em todas as páginas, com hash dos scripts inline, `object-src 'none'` e `base-uri 'self'`. Só são liberados os domínios do VLibras.
 - Fontes, worker do pdf.js e WebAssembly do SQLite servidos pelo próprio site (sem Google Fonts, jsDelivr ou outra CDN), sem analytics nem rastreamento. A CSP já permitia `'wasm-unsafe-eval'` e `worker-src 'self'`, então não foi afrouxada.
-- O AI Playground não usa APIs de IA nem envia textos a serviços: tokenizador, vetores e algoritmos rodam no navegador, e o vocabulário do tokenizador é servido pelo próprio site.
+- O AI Playground não usa APIs de inferência nem envia textos a serviços: tokenizadores, vetores, treinos e algoritmos rodam no navegador, e os vocabulários são servidos pelo próprio site. Os modelos opcionais são baixados do Hugging Face Hub só após confirmação, na revisão fixada, por um `fetch` restrito a uma lista de permissões (sem cookies e sem referer); veja [Modelos locais](#modelos-locais-opcionais).
 - Links externos com `rel="noopener noreferrer"`.
 - Nenhum dado pessoal sensível (CPF, RG, endereço, telefone ou e-mail) é publicado. O contato é feito pelo LinkedIn.
 - HTTPS pelo GitHub Pages com `upgrade-insecure-requests`. Cabeçalhos HTTP (HSTS, `frame-ancestors`) não podem ser configurados no GitHub Pages.
@@ -679,28 +712,40 @@ npm run lighthouse   # Lighthouse mobile e desktop
 - **IA do Dev Playground (unitários)**: na Caça no Labirinto, conectividade e simetria dos labirintos, fila e heap, BFS e A* com o mesmo custo em 450 pares de casas e A* visitando menos nós, heurística admissível, ausência de meia-volta, transições da máquina de estados, estratégias distintas, buffer de entrada, túnel, colisões, vidas, conclusão de fase, determinismo e nenhuma sentinela atravessando paredes em 4.000 ticks. No Voo Neural: operações matriciais, forward, Xavier, serialização, torneio, roleta com zeros e inválidos, cruzamento, mutação limitada, gaussiana, elitismo, diversidade, portais reproduzíveis, física, colisão, sensores, histórico idêntico com a mesma semente, retomada pelo snapshot (Web Worker) igual à execução direta, limites de geração, aprendizado real (semente 2026) e validação de cada tipo de arquivo inválido.
 - **Expedição Pixel (unitários)**: física (pulo parado e correndo, coyote time, buffer, altura variável, gelo, vento, ausência de tunelamento, plataformas móveis e de passagem única), as 12 fases validadas pelo grafo de alcançabilidade, vãos e degraus no limite do pulo, estratégias e transições dos inimigos, chefes, gerador determinístico por semente, segmentos rejeitados com motivo, chunks sempre válidos, câmera, culling, progresso e o componente (fases bloqueadas, Modo Desenvolvedor, semente inválida, execução assistida).
 - **Engineering Playground (unitários)**: algoritmos de ordenação conferidos contra `Array.sort` em entradas aleatórias, contagens de comparações e trocas, busca binária, Dijkstra e A* com o mesmo custo, labirinto sempre conexo; as 11 estruturas (invariantes de BST e heaps, colisões e redimensionamento da tabela hash, travessias, ponteiros das listas, fila circular cheia); o terminal (tokenizador, histórico, autocompletar, sugestões, comandos e dados vindos do currículo); as 60 questões (ids únicos, explicações, traduções), a pontuação, sequências e conquistas; no SQL, o banco real em WebAssembly no Karma (esquema, chaves estrangeiras, todos os exemplos e as soluções dos 16 desafios conferidas pelo comparador, truncamento de resultados), além do cliente do worker com tempo-limite, cancelamento e respostas atrasadas ignoradas; na arquitetura, cada um dos 8 cenários produz o efeito esperado (por exemplo, least connections reduz o p95, o Circuit Breaker troca timeouts por fallback, o retry aumenta o sucesso e amplifica a carga, a autoescala adiciona instâncias), além de determinismo, percentis, cache LRU e Circuit Breaker isolados. Os componentes também são testados, com o armazenamento local validado. Nos seis laboratórios novos: os 30 padrões e suas demonstrações; os 20 incidentes solucionáveis, pontuação e post-mortem; os 12 cenários de concorrência, detecção de ciclo e workers reais; criptografia conferida com vetores conhecidos, JWT adulterado recusado, RBAC, CORS, PKCE e XSS; estatística, calibração, cancelamento e os 12 experimentos executados; e, no Workflow Lab, expressões, importação e arquivos maliciosos, validação, gateways, junção, deadlock, ciclos, falhas, cancelamento, distribuição, edição com o bpmn-js real, desfazer e exportação.
-- **AI Playground (unitários)**: tokenização (IDs conhecidos do cl100k_base, bytes de caracteres multibyte agrupados com o texto reconstruído, limites e entradas inválidas, serviço com o Web Worker real), TF-IDF e cosseno conferidos com o cálculo manual, Jacobi com autovalores conhecidos e PCA; chunking com sobreposição e limites; softmax que soma 1, temperatura, Top-K, Top-P, entropia e amostragem reprodutível pela semente que converge para as probabilidades; RAG (índice, recuperação, pergunta fora do tema sem resultado, resposta só com frases completas); agente (plano por regras, cada cenário concluído, falhas, retentativas, limite de iterações, determinismo pela semente, ferramenta indisponível); janela de contexto (cada estratégia respeita a capacidade, sistema e última mensagem preservados, fatos perdidos); o helper `asyncValue` (respostas atrasadas ignoradas) e os componentes dos seis laboratórios, inclusive a existência dos trechos de código citados.
+- **AI Playground (unitários)**: tokenização (IDs conhecidos do cl100k_base, bytes de caracteres multibyte agrupados com o texto reconstruído, limites e entradas inválidas, serviço com o Web Worker real), TF-IDF e cosseno conferidos com o cálculo manual, Jacobi com autovalores conhecidos e PCA; chunking com sobreposição e limites; softmax que soma 1, temperatura, Top-K, Top-P, entropia e amostragem reprodutível pela semente que converge para as probabilidades; RAG (índice, recuperação, pergunta fora do tema sem resultado, resposta só com frases completas); agente (plano por regras, cada cenário concluído, falhas, retentativas, limite de iterações, determinismo pela semente, ferramenta indisponível); janela de contexto (cada estratégia respeita a capacidade, sistema e última mensagem preservados, fatos perdidos); o helper `asyncValue` (respostas atrasadas ignoradas) e os componentes dos laboratórios, inclusive a existência dos trechos de código citados.
+- **AI Playground, labs novos e evoluções (unitários)**:
+  - **Runtime.** Catálogo de modelos (revisões de 40 caracteres hexadecimais, licença e hosts permitidos), plano de compatibilidade por aparelho e detecção de capacidades com navegador falso, além do cache de modelos. O `ModelManagerService` usa um backend falso. Os testes cobrem: nada criado antes da confirmação, ciclo de vida completo, erros, cancelamento durante o download, streaming, interrupção e delegação de embeddings e tokenização.
+  - **Matemática.** Álgebra linear, busca exata, BM25, LSH (recall em relação à busca exata) e RRF. Atenção: linhas somando 1, máscara causal e formatos multi-head. Backpropagation conferida por diferenças finitas, conjuntos de dados determinísticos e PCA.
+  - **Pipeline.** Registro de componentes, validação (ciclos, tipos, entradas opcionais), execução determinística dos 5 modelos prontos, falha forçada com retentativas e fallback (a resposta degradada não entra no cache), cache hit pulando o LLM, import/export com JSON inválido ou grande demais, e guardrails.
+  - **Prompt.** Montagem e análise heurística, e os 12 modelos em pt e en.
+  - **Vector Search.** Importação de JSON, CSV e TXT com limites, filtros e benchmark determinístico.
+  - **Neural Network.** XOR com acurácia de treino de pelo menos 90%, execução determinística e cada diagnóstico.
+  - **Local LLM.** Modo demonstrativo.
+  - **RAG.** Recuperação semântica, limiar, e verificação de ancoragem (eco da pergunta e frases repetidas não contam).
+  - **Sampling.** Logits editáveis, formas prontas e softmax estável com logits na casa de milhares.
+  - **Agent.** Validação de planos (lista de permissões, `{n}`, ids herdados do protótipo), plano do LLM lido sem `eval` e as três condições de conclusão.
+  - **Context Window.** Histórico longo (somas exatas e 2.000 cálculos com 10⁹ turnos em menos de 500 ms).
 - **Xadrez (unitários)**: perft de 1 a 4 meios-lances na posição inicial e nas posições de referência, Zobrist incremental igual ao recálculo em partidas aleatórias, transposições, roque, en passant, promoção, cravadas, todos os empates (inclusive reivindicação com lance anunciado e posição morta que não pode ser declarada enquanto houver mate possível), FEN inválido por tipo de erro, SAN com desambiguação, PGN com variantes e entradas inválidas, avaliação simétrica, TT (substituição e estatísticas), mate em 1 e em 2, captura de dama solta em todos os níveis exceto o aleatório, minimax e alfa-beta com o mesmo valor, aprofundamento iterativo (inclusive no minimax), orçamento de tempo, lance de reserva, regra dos 50 lances e repetição dentro da busca, árvore de decisão, comparador, análise de lances, relógio, cancelamento e Web Worker real, além do componente (lances legais, mate com estatística e partida arquivada, promoção, reivindicação, retomada, importação de PGN com confirmação, editor de posição, Modo Desenvolvedor e médias por lado no computador × computador).
 - **E2E (Playwright + axe-core)** sobre o build servido como no GitHub Pages:
-  - **Varredura axe** (WCAG 2.0/2.1/2.2 A e AA) em 46 páginas (incluindo o Dev Playground, os 12 jogos, o Engineering Playground, os 12 laboratórios, o AI Playground e seus 6 laboratórios) × 4 combinações (pt-BR claro, en escuro, alto contraste claro e escuro) × desktop e celular.
+  - **Varredura axe** (WCAG 2.0/2.1/2.2 A e AA) em 52 páginas (incluindo o Dev Playground, os 12 jogos, o Engineering Playground, os 12 laboratórios, o AI Playground e seus 12 laboratórios) × 4 combinações (pt-BR claro, en escuro, alto contraste claro e escuro) × desktop e celular.
   - **Teclado**: atalho para o conteúdo, foco visível, diálogo modal com Escape e retorno do foco, abas com setas e menu móvel.
   - **Funcionais**: navegação, idioma e tema persistentes, preferências restauradas, PDFs, visualizador carregado sob demanda, links externos, páginas sem JavaScript, sitemap, robots e llms.txt.
   - **Responsividade**: 320 px em todas as páginas, texto em 200%, espaçamentos da WCAG 1.4.12, orientação horizontal e áreas de toque.
   - **Dev Playground**: cards e rotas diretas dos 12 jogos, indicador de Modo Desenvolvedor, "Por trás do código", jogada e reinício, troca de idioma e de tema sem reiniciar a partida, preferência salva, Sudoku pelo teclado, cubo (movimento + inverso, solução após embaralhar e recorde exibido no card), Caça no Labirinto (pausa, Modo Desenvolvedor, passo a passo, BFS/A*, camadas, idioma sem reiniciar) e Voo Neural (modo clássico, gerações com gráficos, exportação, importação válida e inválida, demonstração e modo acelerado em Web Worker), Expedição Pixel (fase 1-1 pelo teclado, pausa, Modo Desenvolvedor, passo a passo e semente do modo infinito) e Xadrez (lance por clique e por arraste, resposta do motor, comparador no Modo Desenvolvedor, PGN inválido rejeitado e PGN com variantes importado).
   - **Engineering Playground**: hub com os 12 cards e navegação de ida e volta (hub e currículo), terminal com autocompletar e histórico, resposta a uma questão de system design, ordenação real conferida pelas alturas finais das barras, busca na BST, consulta SQL executada no SQLite em WebAssembly com validação de um desafio e simulação de arquitetura gerando requisições com o aviso de simulação visível. Nos seis novos: as demonstrações rápidas do início ao fim, condição de corrida com e sem proteção, busca de padrão, hipótese avaliada num incidente, JWT adulterado recusado, benchmark com histórico após recarregar, e um processo BPMN simulado, editado, exportado e importado sem nenhuma requisição externa.
-  - **AI Playground**: hub com os 6 cards, indicadores e navegação de ida e volta, título de cada página, e um fluxo por laboratório (tokens contados com o vocabulário local, alternância para IDs e comparação pt × en, detalhe do cosseno de um par, pergunta respondida com fonte no RAG, amostragem e comparação de configurações, agente executado até o fim e falhando com uma ferramenta indisponível, estouro da janela de contexto e compactação). Todos falham se houver requisição a outro domínio, erro de CSP ou erro na página.
+  - **AI Playground**: hub com os 12 cards, indicadores e navegação de ida e volta, título de cada página, e um fluxo por laboratório (tokens contados com o vocabulário local, alternância para IDs e comparação pt × en, detalhe do cosseno de um par, pergunta respondida com fonte no RAG, amostragem e comparação de configurações, agente executado até o fim e falhando com uma ferramenta indisponível, estouro da janela de contexto e compactação, Local LLM respondendo no modo demonstrativo sem nenhum download, etapas e máscara causal do Attention Lab, análise do Prompt Lab, busca do Vector Search Lab, uma época de treino no Neural Network Lab, pipeline executado até a saída, cenário personalizado do agente com melhor esforço). Todos falham se houver requisição a outro domínio, erro de CSP ou erro na página.
 
 ---
 
 ## Resultados obtidos
 
-Testes de 22/12/2026, após a inclusão do AI Playground. Lighthouse e Core Web Vitals medidos em 07/12/2026, antes do Dev Playground, sobre o build de produção servido localmente com gzip (não foram medidos de novo).
+Testes, build e Lighthouse do AI Playground de 23/12/2026, após os 6 novos laboratórios e as evoluções dos existentes. As linhas gerais de Lighthouse e Core Web Vitals abaixo são de 07/12/2026 (antes do Dev Playground) e não foram medidas de novo, exceto as páginas listadas na tabela do AI Playground.
 
 | Verificação | Resultado |
 |---|---|
-| Testes unitários | **778 aprovados** (eram 726 antes do AI Playground) |
-| Testes e2e e de acessibilidade | **576 aprovados** (eram 492) |
-| axe-core | **0 violações** graves ou críticas em 368 varreduras (46 páginas × 4 combinações × desktop e celular) |
+| Testes unitários | **955 aprovados** (eram 778 antes dos novos laboratórios de IA) |
+| Testes e2e e de acessibilidade | **649 aprovados** (eram 576) |
+| axe-core | **0 violações** graves ou críticas em 416 varreduras (52 páginas × 4 combinações × desktop e celular) |
 | Perft do Xadrez (`npm run perft`) | **todas as contagens conferem** até a profundidade 5 nas seis posições de referência |
 | Lighthouse desktop | Desempenho **99–100**, Acessibilidade **100**, Boas práticas **100**, SEO **100** |
 | Lighthouse mobile (simulação de 4G lento) | Desempenho **89–91**, Acessibilidade **100**, Boas práticas **100**, SEO **100** |
@@ -714,7 +759,24 @@ Testes de 22/12/2026, após a inclusão do AI Playground. Lighthouse e Core Web 
 
 **Impacto dos seis novos laboratórios:** +0,2 KB com gzip (+0,6 KB sem compressão) no JavaScript inicial, medido comparando os builds antes e depois. Cada laboratório é um chunk *lazy*, com gzip: Design Patterns 61,4 KB, Debugging 50,7 KB, Workflow 41,2 KB, Security 38,8 KB, Concurrency 36,4 KB e Performance 24,6 KB. O bpmn-js (editor 91,7 KB, mais uma parte comum de cerca de 63 KB), seu CSS (6,3 KB) e a fonte de ícones (13,2 KB) só são baixados no Workflow Lab. O diretório publicado cresceu de 34,7 MB para 37,5 MB.
 
-**Impacto do AI Playground:** +0,8 KB com gzip no carregamento inicial (+2,7 KB sem compressão: item de menu, rota, ícone e textos de SEO), medido comparando os builds antes e depois (157,3 KB → 158,1 KB com gzip). Cada laboratório é um chunk *lazy*, com cerca de (gzip): Agent 19,8 KB, Context Window 16,7 KB, RAG 16,3 KB, Embedding 11,8 KB, Tokenization 11,8 KB, Sampling 11,5 KB e o hub 3,3 KB. O Web Worker do tokenizador (com o vocabulário) tem 1,05 MB, cerca de 374 KB com gzip, e só é baixado nos laboratórios que contam tokens. A primeira versão usava a API `resource()` do Angular, que colocava cerca de 6,5 KB no chunk inicial compartilhado; ela foi trocada por um helper próprio baseado em `effect` (`asyncValue`). O diretório publicado cresceu de 37,5 MB para 40 MB, sobretudo pelo vocabulário (que aparece no worker e no chunk alternativo, usado só sem Web Workers).
+**Impacto do AI Playground (primeira versão):** +0,8 KB com gzip no carregamento inicial (+2,7 KB sem compressão: item de menu, rota, ícone e textos de SEO), medido comparando os builds antes e depois (157,3 KB → 158,1 KB com gzip). Cada laboratório é um chunk *lazy*, com cerca de (gzip): Agent 19,8 KB, Context Window 16,7 KB, RAG 16,3 KB, Embedding 11,8 KB, Tokenization 11,8 KB, Sampling 11,5 KB e o hub 3,3 KB. O Web Worker do tokenizador (com o vocabulário) tem 1,05 MB, cerca de 374 KB com gzip, e só é baixado nos laboratórios que contam tokens. A primeira versão usava a API `resource()` do Angular, que colocava cerca de 6,5 KB no chunk inicial compartilhado; ela foi trocada por um helper próprio baseado em `effect` (`asyncValue`). O diretório publicado cresceu de 37,5 MB para 40 MB, sobretudo pelo vocabulário (que aparece no worker e no chunk alternativo, usado só sem Web Workers).
+
+**Impacto dos novos laboratórios de IA e das evoluções:** o JavaScript inicial passou de 605,91 KB / 158,14 KB (gzip) para **613,12 KB / 160,89 KB** (+7,2 KB / +2,7 KB: catálogo com 12 laboratórios, categorias, selos e textos do hub). Uma primeira medição deu 662 KB / 171 KB: o `FormsModule` usado em quatro laboratórios fazia o esbuild mover 51,7 KB do `@angular/forms` para o chunk principal (o ng-bootstrap, carregado no início, também o importa). Os campos foram trocados por `[value]`/`(input)`, como no resto do projeto. O Transformers.js e o ONNX Runtime ficam só no Web Worker de inferência (561 KB, 137 KB com gzip), baixado ao carregar um modelo, e o runtime WebAssembly do ONNX (26,8 MB) só quando um modelo é executado. Chunks *lazy* dos laboratórios (com gzip, sem contar o código compartilhado entre eles): Pipeline 31,8 KB, Prompt 25,6 KB, Vector Search 20,6 KB, Context Window 20,0 KB, Neural Network 19,3 KB, Agent 19,1 KB, Local LLM 18,2 KB, Attention 14,1 KB, Tokenization 13,6 KB, Embedding 12,3 KB, Sampling 10,5 KB, RAG 10,3 KB e o hub 4,4 KB. Os vocabulários o200k_base, p50k_base e r50k_base (de 169 KB a 808 KB com gzip) só são baixados ao escolhê-los. O diretório publicado passou de 39,3 MB para 74,4 MB, sobretudo pelo runtime do ONNX e pelos novos vocabulários (cada um aparece no worker e no chunk alternativo). O CSS do Pipeline Lab (4,96 KB) passa do limite de aviso de 4 KB, mas fica abaixo do limite de erro (8 KB).
+
+**Lighthouse do AI Playground (simulação, build de produção servido localmente)**, antes (22/12/2026) → depois (23/12/2026):
+
+| Página | Mobile (desempenho) | Desktop (desempenho) | A11y / BP / SEO | Observação |
+|---|---|---|---|---|
+| `/` | 89 → 89 | 99 → 99 | 100 / 100 / 100 | sem mudança |
+| `/ai-playground/` | 89 → 90 | 99 → 99 | 100 / 100 / 100 | |
+| `/ai-playground/tokenization/` | 88 → 88 | 97 → 99 | 100 / 100 / 100 | CLS desktop 0,096 → 0,017 |
+| `/ai-playground/rag/` | 89 → **84** | 99 → 99 | 100 / 100 / 100 | regressão: LCP mobile 3,4 → 3,9 s (repetido duas vezes) |
+| `/ai-playground/local-llm/` | novo: 85 | novo: 99 | 100 / 100 / 100 | |
+| `/ai-playground/neural-network/` | novo: 86 | novo: 99 | 100 / 100 / 100 | |
+| `/ai-playground/pipeline/` | novo: 81–83 | novo: 99 | 100 / 100 / 100 | LCP mobile 4,2 s |
+| `/ai-playground/attention/` | novo: 87 | novo: 99 | 100 / 100 / 100 | |
+
+A queda do RAG Lab no mobile vem da página maior (painel de modelos, seção gerativa e comparação; HTML pré-renderizado de 207 KB para 236 KB, além de um chunk maior). Adiar a seção com `@defer (on viewport)` foi testado e não mudou a nota (84), além de acrescentar 1,6 KB ao JavaScript inicial, por isso foi revertido. A regressão fica registrada como pendência.
 
 Pontuações automáticas **não comprovam** conformidade com a WCAG: ver limitações e avaliação manual.
 
@@ -731,7 +793,14 @@ Pontuações automáticas **não comprovam** conformidade com a WCAG: ver limita
 - **Dev Playground:** o cubo precisa de WebGL para a visão 3D (sem ele, há aviso, botões e planificação 2D). A demonstração do cubo apenas reproduz o inverso dos movimentos feitos; não há resolvedor para posições arbitrárias. No Sudoku, o nível difícil exige pares ocultos, X-Wing ou técnicas além delas, conforme informado na tela. Recordes ficam só no navegador do visitante. Na Caça no Labirinto, os labirintos são fixos (três layouts escritos à mão), e o tempo das buscas depende do dispositivo. No Voo Neural, a rede só enxerga o próximo portal, a aptidão é medida em um único percurso por geração e não há checkpoint do treino completo: só a melhor rede é salva, e o treino recomeça ao recarregar a página. Na Expedição Pixel, o validador prova que existe uma rota com as entradas simuladas, mas não que todo trecho seja confortável de jogar, e os inimigos não entram no grafo; a memória do heap só aparece em navegadores que expõem `performance.memory`. No Xadrez, a força do motor é modesta (sem livro de aberturas, tabelas de finais, extensões de busca ou poda nula) e os nomes dos níveis não correspondem a ratings Elo; a posição morta é detectada só por material insuficiente (bloqueios de peões não são reconhecidos); cancelar uma busca encerra e recria o Web Worker, o que descarta a tabela de transposição; desfazer um lance não devolve o tempo gasto no relógio; o PGN importado é só a primeira partida do arquivo, sem as tags de relógio (`%clk`). Os jogos com IA, a Expedição Pixel e o Xadrez não foram testados em aparelhos físicos, só em emulação de celular no Playwright.
 - **Engineering Playground:** a simulação de arquitetura é um modelo didático (filas, tempos log-normais, semente fixa). Ela não mede sistemas reais, e seus números mostram tendências, não capacidade de produtos. Ela roda na thread principal (decisão de projeto: o laço avança a simulação e atualiza a tela no mesmo quadro, e não foi movido para um Web Worker). O banco do SQL Playground fica só em memória: alterações somem ao recarregar, cancelar ou estourar o tempo-limite (o worker é recriado). O dialeto é o SQLite, sem procedures armazenadas nem tipos específicos de outros bancos. O editor de SQL tem destaque de sintaxe, mas não tem autocompletar. Com `prefers-reduced-motion`, as animações passo a passo vão direto ao resultado e o tráfego animado da arquitetura não é desenhado (métricas e gráficos continuam). Não foram feitos testes em aparelhos físicos, só emulação no Playwright.
 - **Laboratórios mais novos:** o Workflow Lab executa só o subconjunto do BPMN descrito acima; em telas estreitas, a paleta do bpmn-js fica oculta e a edição usa o painel de propriedades. No Concurrency Lab, a simulação usa tiques abstratos: ela mostra intercalações possíveis, não o comportamento exato da JVM ou do sistema operacional. No Security Lab, os fluxos são didáticos e não substituem bibliotecas mantidas nem uma revisão de segurança. No Performance Lab, navegadores reduzem a precisão de `performance.now()`, e diferenças pequenas podem ser só variação.
-- **AI Playground:** o tokenizador é só o cl100k_base; outros modelos (Llama, Claude, Gemini, GPT-4o com o o200k_base) usam vocabulários diferentes e contam tokens de outro jeito. Os vetores são TF-IDF lexicais, não embeddings neurais, e o vocabulário é o das próprias frases. O RAG e o Context Window Lab não geram texto: a resposta e o resumo são extrativos. O agente planeja por regras e entende só os quatro cenários (um objetivo fora deles é recusado). Os logits do Sampling Lab são fixos. As capacidades do Context Window Lab (até 4.096 tokens) são pequenas de propósito, para caber na tela, e o acréscimo de 4 tokens por mensagem é uma estimativa. O primeiro uso do tokenizador leva um instante para baixar e preparar o vocabulário (mensagem "carregando" na tela). Não foram feitos testes em outros navegadores nem em aparelhos físicos.
+- **AI Playground:**
+  - **Modelos pequenos.** Os modelos locais são pequenos (135M a 0,5B parâmetros) e erram com frequência. Nos testes em Chromium headless (WebAssembly, sem WebGPU), o SmolLM2 135M respondeu em inglês de forma simples, mas gerou texto sem sentido em português no RAG. Nem o 135M nem o 360M produziram um plano em JSON válido no Agent Lab. A validação recusou esses planos, que é o comportamento esperado.
+  - **Sem WebGPU nos testes.** O Qwen2.5 0.5B, recomendado para português, só é oferecido com WebGPU, e o ambiente de teste não tinha WebGPU. Por isso ele não foi testado.
+  - **Downloads.** Os modelos têm de 23 MB a 786 MB. O runtime do ONNX, servido pelo site, tem cerca de 27 MB e aumenta o diretório publicado.
+  - **Análises por regra.** A verificação de ancoragem do RAG e a análise do Prompt Lab são heurísticas lexicais, não avaliações por modelo.
+  - **Simulações.** Os embeddings e as projeções do Attention Lab são aleatórios com semente, não pesos treinados. O histórico longo do Context Window Lab é aritmético. O acréscimo de 4 tokens por mensagem é uma estimativa.
+  - **Planejamento padrão.** Sem LLM, o agente planeja por regras e entende só os quatro cenários e o cenário personalizado.
+  - **Navegadores.** Só Chromium foi testado. Outros navegadores e aparelhos físicos não foram testados.
 - **Compatibilidade:** testado no Chrome (desktop e emulação de celular). Os recursos usados (Web Workers, Web Crypto, WebAssembly, `<dialog>`) existem nas versões atuais de Edge, Firefox e Safari, mas o site **não foi testado** nesses navegadores. Sem Web Workers, Web Crypto ou Long Tasks, os laboratórios avisam o que não está disponível.
 - **Antes da inicialização:** o HTML pré-renderizado é exibido antes do JavaScript, mas os botões só respondem depois que o Angular inicia (poucas centenas de milissegundos em conexões comuns).
 

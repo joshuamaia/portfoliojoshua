@@ -1,0 +1,1 @@
+import{pr as te,wn as fy}from"./chunk-DFDmrXhy.js";import{a as h}from"./chunk-BOokSdaj.js";var c=`aiPlayground:v1`;var p=(()=>{class t extends h{constructor(){super(...arguments),this.prefix=c}static{this.ɵfac=(()=>{let r;return function(i){return(r||(r=fy(t)))(i||t)}})()}static{this.ɵprov=te({token:t,factory:t.ɵfac,providedIn:`root`})}}return t})();export{p as t};

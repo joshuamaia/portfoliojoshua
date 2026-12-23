@@ -1,0 +1,307 @@
+@let t = this.t();
+@let s = state();
+<app-ai-lab-page lab="neural-network" [education]="education" [code]="code" [snippets]="snippets">
+  <div class="lab-layout nn">
+    <section class="lab-panel nn-config" aria-labelledby="nn-cfg">
+      <h2 id="nn-cfg" class="lab-panel-title">{{ t.architecture }}</h2>
+      <p class="lab-note">{{ t.realNote }}</p>
+      <fieldset class="nn-group">
+        <legend>{{ t.data }}</legend>
+        <label class="ai-range">
+          <span>{{ t.dataset }}</span>
+          <select [value]="datasetId()" (change)="setDataset($any($event.target).value)" [disabled]="running()">
+            @for (d of datasets; track d.id) {
+              <option [value]="d.id" [selected]="d.id === datasetId()">{{ i18n.t(datasetNames[d.id]) }}</option>
+            }
+          </select>
+        </label>
+        <label class="ai-range">
+          <span>{{ t.points }}: <output>{{ points() }}</output></span>
+          <input type="range" min="40" max="500" step="20" [value]="points()" (change)="points.set(+$any($event.target).value)" [disabled]="running()" />
+        </label>
+        <label class="ai-range">
+          <span>{{ t.noise }}: <output>{{ noise() | number: '1.2-2' }}</output></span>
+          <input type="range" min="0" max="0.5" step="0.05" [value]="noise()" (change)="noise.set(+$any($event.target).value)" [disabled]="running()" />
+        </label>
+        <label class="ai-range">
+          <span>{{ t.seed }}</span>
+          <input type="number" min="1" max="9999" [value]="seed()" (change)="seed.set(+$any($event.target).value || 1)" [disabled]="running()" />
+        </label>
+      </fieldset>
+
+      <fieldset class="nn-group">
+        <legend>{{ t.architecture }}</legend>
+        <ol class="nn-layers">
+          @for (n of hidden(); track $index; let i = $index) {
+            <li>
+              <span>{{ fmt(t.layer, { n: i + 1 }) }}: <strong>{{ n }}</strong> {{ t.neurons }}</span>
+              <button type="button" class="btn-x nn-mini" (click)="setNeurons(i, -1)" [disabled]="running() || n <= 1" [attr.aria-label]="fmt(t.less, { n: i + 1 })">−</button>
+              <button type="button" class="btn-x nn-mini" (click)="setNeurons(i, 1)" [disabled]="running() || n >= limits.neurons" [attr.aria-label]="fmt(t.more, { n: i + 1 })">+</button>
+            </li>
+          }
+        </ol>
+        <div class="lab-actions">
+          <button type="button" class="btn-x" (click)="addLayer()" [disabled]="running() || hidden().length >= limits.layers">{{ t.addLayer }}</button>
+          <button type="button" class="btn-x" (click)="removeLayer()" [disabled]="running() || !hidden().length">{{ t.removeLayer }}</button>
+        </div>
+        <label class="ai-range">
+          <span>{{ t.activation }}</span>
+          <select [value]="activation()" (change)="activation.set($any($event.target).value)" [disabled]="running()">
+            @for (a of activations; track a) {
+              <option [value]="a" [selected]="a === activation()">{{ a }}</option>
+            }
+          </select>
+        </label>
+        <label class="ai-range">
+          <span>{{ t.loss }}</span>
+          <select [value]="config().loss" (change)="lossChoice.set($any($event.target).value)" [disabled]="running() || !classification()">
+            <option value="bce" [selected]="config().loss === 'bce'">Binary cross-entropy</option>
+            <option value="mse" [selected]="config().loss === 'mse'">MSE</option>
+          </select>
+        </label>
+        <label class="ai-range">
+          <span>{{ t.optimizer }}</span>
+          <select [value]="optimizer()" (change)="optimizer.set($any($event.target).value)" [disabled]="running()">
+            @for (o of optimizers; track o) {
+              <option [value]="o" [selected]="o === optimizer()">{{ o }}</option>
+            }
+          </select>
+        </label>
+        <label class="ai-range">
+          <span>{{ t.init }}</span>
+          <select [value]="init()" (change)="init.set($any($event.target).value)" [disabled]="running()">
+            @for (o of inits; track o) {
+              <option [value]="o" [selected]="o === init()">{{ o }}</option>
+            }
+          </select>
+        </label>
+        <label class="ai-range">
+          <span>{{ t.lr }}</span>
+          <select [value]="lr()" (change)="lr.set(+$any($event.target).value)" [disabled]="running()">
+            @for (r of rates; track r) {
+              <option [value]="r" [selected]="r === lr()">{{ r }}</option>
+            }
+          </select>
+        </label>
+        <label class="ai-range">
+          <span>{{ t.batch }}: <output>{{ batch() }}</output></span>
+          <input type="range" min="1" [max]="limits.batch" [value]="batch()" (change)="batch.set(+$any($event.target).value)" [disabled]="running()" />
+        </label>
+        <label class="ai-range">
+          <span>{{ t.maxEpochs }}: <output>{{ maxEpochs() }}</output></span>
+          <input type="range" min="50" [max]="limits.epochs" step="50" [value]="maxEpochs()" (input)="maxEpochs.set(+$any($event.target).value)" [disabled]="running()" />
+        </label>
+      </fieldset>
+      @if (errors().length) {
+        <p class="lab-error" role="alert">{{ fmt(t.configError, { e: errors().join('; ') }) }}</p>
+      }
+    </section>
+
+    <section class="lab-panel nn-main" aria-labelledby="nn-train">
+      <h2 id="nn-train" class="lab-panel-title">{{ classification() ? t.boundary : t.curve }}</h2>
+      <div class="lab-actions">
+        @if (running()) {
+          <button type="button" class="btn-x btn-primary-x" (click)="pause()">{{ t.pause }}</button>
+        } @else {
+          <button type="button" class="btn-x btn-primary-x" (click)="train()" [disabled]="!s">{{ t.train }}</button>
+        }
+        <button type="button" class="btn-x" (click)="stepOnce()" [disabled]="running() || !s">{{ t.step }}</button>
+        <button type="button" class="btn-x" (click)="reset()">{{ t.reset }}</button>
+      </div>
+      @if (s) {
+        <p class="nn-status" aria-live="polite">
+          <strong>{{ fmt(t.epoch, { e: s.epoch, m: maxEpochs() }) }}</strong> ·
+          {{ fmt(t.params, { p: s.params, l: config().loss.toUpperCase() }) }}
+        </p>
+        <dl class="nn-metrics" [attr.aria-label]="t.current">
+          <div><dt>{{ t.lossChart }} ({{ t.trainSeries }})</dt><dd>{{ s.last.train.loss | number: '1.4-4' }}</dd></div>
+          <div><dt>{{ t.lossChart }} ({{ t.valSeries }})</dt><dd>{{ s.last.validation.loss | number: '1.4-4' }}</dd></div>
+          @if (classification()) {
+            <div><dt>{{ t.accChart }} ({{ t.trainSeries }})</dt><dd>{{ (s.last.train.accuracy ?? 0) * 100 | number: '1.1-1' }}%</dd></div>
+            <div><dt>{{ t.accChart }} ({{ t.valSeries }})</dt><dd>{{ (s.last.validation.accuracy ?? 0) * 100 | number: '1.1-1' }}%</dd></div>
+          } @else {
+            <div><dt>R² ({{ t.trainSeries }})</dt><dd>{{ s.last.train.r2 ?? 0 | number: '1.3-3' }}</dd></div>
+            <div><dt>R² ({{ t.valSeries }})</dt><dd>{{ s.last.validation.r2 ?? 0 | number: '1.3-3' }}</dd></div>
+          }
+        </dl>
+      }
+      @if (message()) {
+        <p class="lab-note" role="status">{{ message() }}</p>
+      }
+
+      <svg
+        #plotSvg
+        class="nn-plot"
+        [attr.viewBox]="'0 0 ' + plot + ' ' + plot"
+        role="img"
+        [attr.aria-label]="
+          classification()
+            ? fmt(t.boundaryAlt, { a: s ? (((s.last.validation.accuracy ?? 0) * 100).toFixed(1) + '%') : '—' })
+            : fmt(t.curveAlt, { a: s ? (s.last.validation.r2 ?? 0).toFixed(3) : '—' })
+        "
+        (click)="plotClick($event, plotSvg)"
+      >
+        <rect x="0" y="0" [attr.width]="plot" [attr.height]="plot" class="nn-bg" />
+        @for (c of boundary(); track $index) {
+          <rect [attr.x]="c.x" [attr.y]="c.y" [attr.width]="c.size + 0.5" [attr.height]="c.size + 0.5" [style.fill]="shade(c.p)" />
+        }
+        @if (curve()) {
+          <path [attr.d]="curve()" class="nn-curve" />
+        }
+        @for (p of plotPoints(); track $index) {
+          @if (p.cls === 1) {
+            <circle [attr.cx]="p.x" [attr.cy]="p.y" r="3.5" [class]="'nn-pt nn-c1' + (p.validation ? ' nn-val' : '')" />
+          } @else {
+            <rect [attr.x]="p.x - 3.5" [attr.y]="p.y - 3.5" width="7" height="7" [class]="'nn-pt nn-c0' + (p.validation ? ' nn-val' : '')" />
+          }
+        }
+      </svg>
+      <p class="nn-legend">
+        @if (classification()) {
+          <span><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="5" class="nn-pt nn-c1" /></svg> {{ t.class1 }}</span>
+          <span><svg width="12" height="12" aria-hidden="true"><rect x="1" y="1" width="10" height="10" class="nn-pt nn-c0" /></svg> {{ t.class0 }}</span>
+        }
+        <span><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="4" class="nn-pt nn-c1 nn-val" /></svg> {{ t.validationPts }}</span>
+      </p>
+
+      <details class="nn-manual">
+        <summary>{{ t.manual }} · {{ fmt(t.manualCount, { n: manual().length }) }}</summary>
+        <p class="lab-note">{{ t.manualHelp }}</p>
+        <form class="nn-form" (submit)="$event.preventDefault(); addManual(manualX(), manualY())">
+          <label class="ai-range"><span>x</span><input type="number" step="0.1" [min]="-1.2" [max]="1.2" [value]="manualX()" (input)="manualX.set(+$any($event.target).value)" /></label>
+          <label class="ai-range"><span>{{ classification() ? 'y' : 'f(x)' }}</span><input type="number" step="0.1" [min]="-1.2" [max]="1.2" [value]="manualY()" (input)="manualY.set(+$any($event.target).value)" /></label>
+          @if (classification()) {
+            <label class="ai-range">
+              <span>{{ t.manualClass }}</span>
+              <select [value]="manualClass()" (change)="manualClass.set($any($event.target).value === '0' ? 0 : 1)">
+                <option value="1" [selected]="manualClass() === 1">{{ t.class1 }}</option>
+                <option value="0" [selected]="manualClass() === 0">{{ t.class0 }}</option>
+              </select>
+            </label>
+          }
+          <button type="submit" class="btn-x" [disabled]="running()">{{ t.addPoint }}</button>
+          <button type="button" class="btn-x" (click)="manual.set([])" [disabled]="running() || !manual().length">{{ t.clearManual }}</button>
+        </form>
+      </details>
+    </section>
+
+    @if (charts(); as ch) {
+      <section class="lab-panel" aria-labelledby="nn-charts">
+        <h2 id="nn-charts" class="lab-panel-title">{{ t.charts }}</h2>
+        <div class="nn-charts">
+          @for (kind of ['loss', 'metric']; track kind) {
+            @let series = kind === 'loss' ? ch.loss : ch.metric;
+            @let name = kind === 'loss' ? t.lossChart : metricLabel();
+            <figure class="nn-chart">
+              <figcaption>{{ name }}</figcaption>
+              <svg
+                [attr.viewBox]="'0 0 ' + chart.w + ' ' + chart.h"
+                role="img"
+                [attr.aria-label]="
+                  fmt(t.chartAlt, {
+                    m: name,
+                    t: kind === 'loss' ? (s?.last?.train?.loss ?? 0).toFixed(4) : ((classification() ? s?.last?.train?.accuracy : s?.last?.train?.r2) ?? 0).toFixed(3),
+                    v: kind === 'loss' ? (s?.last?.validation?.loss ?? 0).toFixed(4) : ((classification() ? s?.last?.validation?.accuracy : s?.last?.validation?.r2) ?? 0).toFixed(3),
+                    e: s?.epoch ?? 0,
+                  })
+                "
+              >
+                <line [attr.x1]="chart.pad" [attr.x2]="chart.w - 6" [attr.y1]="chart.h - chart.pad" [attr.y2]="chart.h - chart.pad" class="nn-axis" />
+                <line [attr.x1]="chart.pad" [attr.x2]="chart.pad" y1="8" [attr.y2]="chart.h - chart.pad" class="nn-axis" />
+                <text x="2" y="14" class="nn-tick">{{ kind === 'loss' ? (ch.lossMax | number: '1.2-2') : '1' }}</text>
+                <text x="2" [attr.y]="chart.h - chart.pad" class="nn-tick">0</text>
+                <text [attr.x]="chart.w - 6" [attr.y]="chart.h - 6" text-anchor="end" class="nn-tick">{{ ch.maxEpoch }}</text>
+                <path [attr.d]="series.train" class="nn-line nn-train" />
+                <path [attr.d]="series.val" class="nn-line nn-valline" />
+              </svg>
+            </figure>
+          }
+        </div>
+        <p class="nn-legend">
+          <span><svg width="22" height="8" aria-hidden="true"><line x1="0" x2="22" y1="4" y2="4" class="nn-line nn-train" /></svg> {{ t.trainSeries }}</span>
+          <span><svg width="22" height="8" aria-hidden="true"><line x1="0" x2="22" y1="4" y2="4" class="nn-line nn-valline" /></svg> {{ t.valSeries }}</span>
+        </p>
+        <p class="nn-diag" role="status"><strong>{{ t.diagnosis }}:</strong> {{ diagnosisText() }}</p>
+        <p class="lab-note">{{ t.diagRule }}</p>
+      </section>
+    }
+
+    @if (network(); as net) {
+      <section class="lab-panel" aria-labelledby="nn-weights">
+        <h2 id="nn-weights" class="lab-panel-title">{{ t.weights }}</h2>
+        <div class="lab-scroll" tabindex="0" role="region" [attr.aria-label]="t.weights">
+          <svg [attr.viewBox]="'0 0 ' + net.w + ' ' + net.h" class="nn-net" role="img" [attr.aria-label]="fmt(t.weightsAlt, { s: net.sizes })">
+            @for (k of net.links; track $index) {
+              <line [attr.x1]="k.x1" [attr.y1]="k.y1" [attr.x2]="k.x2" [attr.y2]="k.y2" [attr.stroke-width]="k.width" [class]="k.positive ? 'nn-pos' : 'nn-neg'" />
+            }
+            @for (n of net.nodes; track $index) {
+              <circle [attr.cx]="n.x" [attr.cy]="n.y" r="7" class="nn-node" />
+            }
+          </svg>
+        </div>
+        <p class="nn-legend">
+          <span><svg width="22" height="8" aria-hidden="true"><line x1="0" x2="22" y1="4" y2="4" stroke-width="3" class="nn-pos" /></svg> {{ t.positive }}</span>
+          <span><svg width="22" height="8" aria-hidden="true"><line x1="0" x2="22" y1="4" y2="4" stroke-width="3" class="nn-neg" /></svg> {{ t.negative }}</span>
+        </p>
+
+        @if (forward(); as fw) {
+          <h3 class="nn-sub">{{ t.forward }}</h3>
+          <label class="ai-range nn-pick">
+            <span>{{ t.forwardPoint }}: <output>{{ selected() + 1 }}</output></span>
+            <input type="range" min="0" [max]="data().validation.length - 1" [value]="selected()" (input)="selected.set(+$any($event.target).value)" />
+          </label>
+          <ol class="nn-fw">
+            @for (a of fw.layers; track $index; let i = $index, last = $last) {
+              <li>
+                <span class="nn-fw-name">{{ i === 0 ? t.input : last ? t.output : fmt(t.forwardLayer, { n: i }) }}</span>
+                <code>[{{ vec(a, 3) }}]</code>
+              </li>
+            }
+          </ol>
+          <p class="lab-note">{{ t.colExpected }}: {{ fw.point.y | number: '1.3-3' }}</p>
+          @if (fw.update.length) {
+            <h3 class="nn-sub">{{ t.backprop }}</h3>
+            <ul class="nn-bars">
+              @for (u of fw.update; track $index) {
+                <li>
+                  <span>W{{ $index + 1 }}</span>
+                  <span class="nn-bar" [style.width.%]="barWidth(u, fw.update)"></span>
+                  <code>{{ u.toExponential(2) }}</code>
+                </li>
+              }
+            </ul>
+            <p class="lab-note">{{ t.backpropNote }}</p>
+          }
+        }
+      </section>
+    }
+
+    @if (expected().length) {
+      <section class="lab-panel" aria-labelledby="nn-exp">
+        <h2 id="nn-exp" class="lab-panel-title">{{ t.expected }}</h2>
+        <div class="lab-scroll" tabindex="0" role="region" [attr.aria-label]="t.expected">
+          <table class="lab-table">
+            <thead>
+              <tr>
+                <th scope="col">{{ t.colX }}</th>
+                <th scope="col">{{ t.colExpected }}</th>
+                <th scope="col">{{ t.colPredicted }}</th>
+                <th scope="col">{{ t.colOk }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (r of expected(); track $index) {
+                <tr>
+                  <th scope="row">({{ vec(r.x, 2) }})</th>
+                  <td>{{ r.y | number: '1.2-2' }}</td>
+                  <td>{{ r.pred | number: '1.3-3' }}</td>
+                  <td>{{ r.ok ? '✓ ' + t.yes : '✗ ' + t.no }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    }
+  </div>
+</app-ai-lab-page>

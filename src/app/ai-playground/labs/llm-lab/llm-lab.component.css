@@ -1,0 +1,27 @@
+.ll{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.ll>*{min-width:0}
+.ll-chat{display:grid;gap:12px}
+.ll-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.ll-mode{display:flex;flex-wrap:wrap;gap:12px;margin:0;padding:0;border:0;font-size:.88rem}
+.ll-mode input{accent-color:var(--accent)}
+.ll-settings summary{cursor:pointer;font-weight:600}
+.ll-field{display:grid;gap:4px;font-size:.85rem;color:var(--text-soft)}
+.ll-field textarea{width:100%;padding:8px;border:1px solid var(--border-strong);border-radius:var(--radius-sm);background:var(--surface);color:var(--text);font:inherit;resize:vertical}
+.ll-ranges{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px;margin-top:10px}
+.ll-ranges select{padding:4px;border:1px solid var(--border-strong);border-radius:var(--radius-sm);background:var(--surface);color:var(--text)}
+.ll-log{display:grid;gap:10px;max-height:520px;margin:0;padding:0;overflow:auto;list-style:none}
+.ll-msg{padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);min-width:0}
+.ll-user{background:var(--accent-soft);border-color:var(--accent-border)}
+.ll-who{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 4px;font-size:.82rem;color:var(--heading)}
+.ll-text{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--text)}
+.ll-sim{border:1px dashed var(--warning)}
+.ll-real{border:1px solid var(--success)}
+.ll-metrics{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,120px),1fr));gap:4px 12px;margin:8px 0 0}
+.ll-metrics dt{font-size:.7rem;color:var(--text-soft)}
+.ll-metrics dd{margin:0;font:600 .82rem var(--font-mono);color:var(--heading)}
+.ll-metrics small{font:400 .68rem var(--font);color:var(--text-soft)}
+.ll-caret{animation:ll-blink 1s steps(2) infinite}
+@keyframes ll-blink{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.ll-caret{animation:none}}
+:host-context(html.a11y-reduce-motion) .ll-caret{animation:none}
+.ll-form{display:grid;gap:8px}

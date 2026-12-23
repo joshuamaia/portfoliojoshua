@@ -29,3 +29,12 @@
 .rg-chunks li{padding:8px 10px;border:1px dashed var(--border-strong);border-radius:var(--radius-sm)}
 .rg-over{background:var(--warning-soft);text-decoration:underline wavy var(--warning);text-underline-offset:3px}
 @media (prefers-reduced-motion:reduce){.rg-stage{transition:none}.rg-active{transform:none}}
+.rg-mode{display:grid;gap:4px;margin:8px 0;padding:0;border:0;font-size:.86rem}
+.rg-mode legend{font-size:.8rem;color:var(--text-soft)}
+.rg-models{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px;margin:10px 0}
+.rg-stream{white-space:pre-wrap;overflow-wrap:anywhere}
+.rg-cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}
+.rg-cmp h4{margin:0 0 6px;font-size:.9rem}
+.rg-verified{display:grid;gap:6px;margin:0;padding:0;list-style:none;font-size:.86rem}
+.rg-verified li{display:grid;gap:2px;padding:6px 10px;border:1px solid var(--border);border-left:4px solid var(--warning);border-radius:var(--radius-sm)}
+.rg-verified li.rg-ok{border-left-color:var(--success)}

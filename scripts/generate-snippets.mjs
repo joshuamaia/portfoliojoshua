@@ -108,7 +108,18 @@ console.log(`Trechos do Engineering Playground: ${labSummary.join(', ') || 'nenh
 
 // AI Playground: cada laboratório vê os próprios trechos e os dos algoritmos compartilhados (core/)
 const aiLabsDir = join(root, 'src', 'app', 'ai-playground', 'labs');
-const aiCore = collect(join(root, 'src', 'app', 'ai-playground', 'core'), 'src/app/ai-playground/core');
+// core/ e suas subpastas (runtime/, pipeline/, nn/): algoritmos compartilhados pelos laboratórios
+const aiCoreDir = join(root, 'src', 'app', 'ai-playground', 'core');
+const aiCore = {};
+for (const [dir, rel] of [
+  [aiCoreDir, 'src/app/ai-playground/core'],
+  ...(existsSync(aiCoreDir) ? readdirSync(aiCoreDir, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => [join(aiCoreDir, d.name), `src/app/ai-playground/core/${d.name}`]) : []),
+]) {
+  for (const [id, snippet] of Object.entries(existsSync(dir) ? collect(dir, rel) : {})) {
+    if (aiCore[id]) throw new Error(`ai-playground/core: trecho "${id}" definido em mais de um arquivo`);
+    aiCore[id] = snippet;
+  }
+}
 const aiSummary = [];
 if (existsSync(aiLabsDir)) {
   for (const lab of readdirSync(aiLabsDir, { withFileTypes: true }).filter((d) => d.isDirectory())) {
@@ -117,14 +128,17 @@ if (existsSync(aiLabsDir)) {
     for (const id of Object.keys(own)) {
       if (aiCore[id]) throw new Error(`${lab.name}: trecho "${id}" já existe em ai-playground/core/`);
     }
-    const all = { ...own, ...aiCore };
+    // Só os trechos de core/ citados pelo laboratório (id: '<trecho>'), para não inflar o chunk
+    const sources = readdirSync(dir).filter((f) => /\.ts$/.test(f) && !/\.(spec|snippets)\.ts$/.test(f)).map((f) => readFileSync(join(dir, f), 'utf8')).join('\n');
+    const cited = Object.fromEntries(Object.entries(aiCore).filter(([id]) => sources.includes(`id: '${id}'`)));
+    const all = { ...own, ...cited };
     const out =
       '// Arquivo gerado por scripts/generate-snippets.mjs a partir dos marcadores\n' +
       '// "#region snippet:<id>" do código-fonte. Não editar manualmente.\n\n' +
       `export const SNIPPETS: Record<string, { file: string; code: string }> = ${JSON.stringify(all, null, 2)};\n`;
     const target = join(dir, `${lab.name}.snippets.ts`);
     if (!existsSync(target) || readFileSync(target, 'utf8') !== out) writeFileSync(target, out);
-    aiSummary.push(`${lab.name} (${Object.keys(own).length})`);
+    aiSummary.push(`${lab.name} (${Object.keys(own).length} + ${Object.keys(cited).length})`);
   }
 }
-console.log(`Trechos do AI Playground (próprios + ${Object.keys(aiCore).length} de core/): ${aiSummary.join(', ') || 'nenhum laboratório'}`);
+console.log(`Trechos do AI Playground (próprios + citados de core/, de ${Object.keys(aiCore).length}): ${aiSummary.join(', ') || 'nenhum laboratório'}`);

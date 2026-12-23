@@ -8,39 +8,61 @@
       <li><fa-icon [icon]="icons.local"></fa-icon><span><strong>{{ ai.local }}</strong> {{ ai.localText }}</span></li>
       <li><fa-icon [icon]="icons.noCost"></fa-icon><span><strong>{{ ai.noCost }}</strong> {{ ai.noCostText }}</span></li>
       <li><fa-icon [icon]="icons.noData"></fa-icon><span><strong>{{ ai.noData }}</strong> {{ ai.noDataText }}</span></li>
+      <li><fa-icon [icon]="icons.consent"></fa-icon><span><strong>{{ ai.consent }}</strong> {{ ai.consentText }}</span></li>
     </ul>
     <p class="ah-note"><strong class="ah-count">{{ labs.length }}</strong> {{ ai.countLabs }} · {{ ai.legend }}</p>
+    <nav class="ah-cats" [attr.aria-label]="ai.categoriesLabel">
+      @for (c of categories; track c.id) {
+        <a [href]="'#ah-' + c.id" class="chip">{{ i18n.t(categoryNames[c.id]) }} ({{ c.labs.length }})</a>
+      }
+    </nav>
   </div>
 
-  <ul class="ah-grid">
-    @for (lab of labs; track lab.id; let i = $index) {
-      @let name = i18n.t(lab.name);
-      <li class="card-x ah-card" [style.--delay]="i * 40 + 'ms'">
-        <div class="ah-top">
-          <app-ai-icon [lab]="lab.id"></app-ai-icon>
-          <span [class]="'badge-x ah-' + lab.complexity">
-            <span class="visually-hidden">{{ ai.complexityLabel }}: </span>{{ ai.complexity[lab.complexity] }}
-          </span>
-        </div>
-        <h2 class="card-title ah-title">{{ name }}</h2>
-        <p class="ah-desc">{{ i18n.t(lab.description) }}</p>
-        <p class="ah-real"><strong>{{ ai.realLabel }}:</strong> {{ i18n.t(lab.real) }}</p>
-        @if (lab.simulated) {
-          <p class="ah-sim"><strong>{{ ai.simulatedLabel }}:</strong> {{ i18n.t(lab.simulated) }}</p>
+  @for (c of categories; track c.id; let ci = $index) {
+    <section class="ah-cat" [attr.aria-labelledby]="'ah-' + c.id">
+      <h2 class="ah-cat-title" [id]="'ah-' + c.id" tabindex="-1">{{ i18n.t(categoryNames[c.id]) }}</h2>
+      <p class="ah-note">{{ i18n.t(categoryNames[c.id].desc) }}</p>
+      <ul class="ah-grid">
+        @for (lab of c.labs; track lab.id; let i = $index) {
+          @let name = i18n.t(lab.name);
+          <li class="card-x ah-card" [style.--delay]="(ci * 3 + i) * 40 + 'ms'">
+            <div class="ah-top">
+              <app-ai-icon [lab]="lab.id"></app-ai-icon>
+              <span [class]="'badge-x ah-' + lab.complexity">
+                <span class="visually-hidden">{{ ai.complexityLabel }}: </span>{{ ai.complexity[lab.complexity] }}
+              </span>
+            </div>
+            <h3 class="card-title ah-title">{{ name }}</h3>
+            <p class="ah-desc">{{ i18n.t(lab.description) }}</p>
+            <app-ai-badges [badges]="lab.badges" [label]="ai.badgesLabel"></app-ai-badges>
+            <p class="ah-real"><strong>{{ ai.realLabel }}:</strong> {{ i18n.t(lab.real) }}</p>
+            @if (lab.simulated) {
+              <p class="ah-sim"><strong>{{ ai.simulatedLabel }}:</strong> {{ i18n.t(lab.simulated) }}</p>
+            }
+            <p class="visually-hidden">{{ ai.conceptsLabel }}:</p>
+            <ul class="chips ah-chips">
+              @for (k of lab.concepts; track $index) {
+                <li class="chip">{{ i18n.t(k) }}</li>
+              }
+            </ul>
+            <a class="btn-x btn-primary-x ah-open" [routerLink]="['/ai-playground', lab.id]" [attr.aria-label]="ai.openLab(name)">
+              {{ ai.open }}
+              <fa-icon [icon]="faArrowRight"></fa-icon>
+            </a>
+          </li>
         }
-        <p class="visually-hidden">{{ ai.conceptsLabel }}:</p>
-        <ul class="chips ah-chips">
-          @for (c of lab.concepts; track $index) {
-            <li class="chip">{{ i18n.t(c) }}</li>
-          }
-        </ul>
-        <a class="btn-x btn-primary-x ah-open" [routerLink]="['/ai-playground', lab.id]" [attr.aria-label]="ai.openLab(name)">
-          {{ ai.open }}
-          <fa-icon [icon]="faArrowRight"></fa-icon>
-        </a>
-      </li>
+      </ul>
+    </section>
+  }
+
+  <section class="ah-data" aria-labelledby="ah-data-title">
+    <h2 id="ah-data-title" class="ah-cat-title">{{ ai.savedData }}</h2>
+    <p class="ah-note">{{ ai.savedDataText }}</p>
+    <button type="button" class="btn-x" (click)="clear()" [disabled]="!hasData()">{{ ai.clearData }}</button>
+    @if (cleared()) {
+      <span class="ah-note" role="status"> {{ ai.cleared }}</span>
     }
-  </ul>
+  </section>
 
   <p class="ah-note ah-foot"><a routerLink="/engineering-playground">{{ ai.engineeringLink }}</a></p>
 </section>

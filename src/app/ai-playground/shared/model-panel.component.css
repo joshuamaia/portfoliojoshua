@@ -1,0 +1,32 @@
+.mp{display:grid;gap:10px;padding:16px;border:1px solid var(--accent-border);border-radius:var(--radius);background:var(--surface)}
+.mp-title{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0;font-size:1.02rem}
+.mp-dot{width:10px;height:10px;border-radius:50%;background:var(--border-strong)}
+.mp-on{background:var(--success)}
+.mp-status{margin-left:auto;font:600 .78rem var(--font-mono);color:var(--text-soft)}
+.mp-intro,.mp-small{margin:0;font-size:.85rem;color:var(--text-soft)}
+.mp-models{display:grid;gap:6px;margin:0;padding:0;border:0;min-width:0}
+.mp-model{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;padding:8px 10px;border:1px solid var(--border);border-radius:var(--radius-sm);cursor:pointer}
+.mp-model input{grid-row:span 2;margin-top:4px;accent-color:var(--accent)}
+.mp-picked{border-color:var(--accent);background:var(--accent-soft)}
+.mp-name{font-weight:600;color:var(--heading)}
+.mp-name small{font-weight:400;color:var(--text-soft)}
+.mp-desc{font-size:.82rem;color:var(--text-soft)}
+.mp-facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:6px 12px;margin:0}
+.mp-facts div{min-width:0}
+.mp-facts dt{font-size:.74rem;color:var(--text-soft)}
+.mp-facts dd{margin:0;font-size:.86rem;color:var(--heading);overflow-wrap:anywhere}
+.mp-confirm{display:grid;gap:6px;padding:12px;border:1px dashed var(--warning);border-radius:var(--radius-sm)}
+.mp-confirm p{margin:0;font-size:.88rem}
+.mp-warn{margin:0;padding-left:18px;font-size:.84rem;color:var(--heading)}
+.mp-actions{display:flex;flex-wrap:wrap;gap:8px}
+.mp-progress{display:grid;gap:6px}
+.mp-small code{overflow-wrap:anywhere}
+.mp-indeterminate>span{animation:mp-pulse 1.2s ease-in-out infinite alternate}
+@keyframes mp-pulse{from{opacity:.35}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.mp-indeterminate>span{animation:none}}
+:host-context(html.a11y-reduce-motion) .mp-indeterminate>span{animation:none}
+.mp-ready{margin:0;font-size:.88rem;color:var(--heading)}
+.mp-more summary{cursor:pointer;min-height:24px;padding:2px 0;font-size:.88rem;font-weight:600}
+.mp-cache{display:grid;gap:6px;margin:8px 0;padding:0;list-style:none}
+.mp-cache li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;font-size:.86rem}
+.mp .btn-x{justify-self:start}

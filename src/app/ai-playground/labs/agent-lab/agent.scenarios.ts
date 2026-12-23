@@ -22,12 +22,14 @@ export interface PlanStep {
 }
 
 export interface Scenario {
-  id: 'documents' | 'incident' | 'research' | 'planning';
+  id: 'documents' | 'incident' | 'research' | 'planning' | 'custom';
   name: L;
   goal: L;
   /** Regra de planejamento: termos (normalizados, sem acento) que ativam o plano */
   keywords: string[];
   steps: PlanStep[];
+  /** Condição de conclusão: todos os passos (padrão), o primeiro sucesso ou melhor esforço */
+  completion?: 'all' | 'first' | 'best-effort';
   conclude: (memory: Memory, lang: AgentLang) => string;
 }
 

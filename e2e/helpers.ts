@@ -19,7 +19,7 @@ export const ROUTES = [
   '/engineering-playground/',
   ...['algorithms', 'architecture', 'sql', 'data-structures', 'terminal', 'challenges', 'concurrency', 'design-patterns', 'debugging', 'workflow', 'security', 'performance'].map((id) => `/engineering-playground/${id}/`),
   '/ai-playground/',
-  ...['tokenization', 'embeddings', 'rag', 'sampling', 'agent', 'context-window'].map((id) => `/ai-playground/${id}/`),
+  ...['tokenization', 'attention', 'context-window', 'local-llm', 'sampling', 'prompt', 'embeddings', 'vector-search', 'neural-network', 'rag', 'agent', 'pipeline'].map((id) => `/ai-playground/${id}/`),
 ];
 
 export interface Prefs {

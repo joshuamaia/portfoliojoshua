@@ -18,3 +18,7 @@
 .sp-cur{background:var(--accent-soft)}
 .sp-apply{min-height:32px;padding:4px 10px;font-size:.8rem}
 @media (prefers-reduced-motion:reduce){.sp-bar,.sp-hbar{transition:none}}
+.sp-editor summary{cursor:pointer;font-weight:600;min-height:24px}
+.sp-cands{display:grid;gap:6px;margin:8px 0;padding:0;list-style:none}
+.sp-cands li{display:grid;grid-template-columns:minmax(0,1fr) 84px auto;gap:6px}
+.sp-cands input{min-width:0;padding:4px 6px;border:1px solid var(--border-strong);border-radius:var(--radius-sm);background:var(--surface);color:var(--text);font:12px var(--font-mono)}

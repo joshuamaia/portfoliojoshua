@@ -17,3 +17,10 @@
 .tz-hex,.tz-context{margin:0;white-space:pre-wrap}
 .tz-compare{margin-top:20px}
 .tz-link{padding:0;border:0;background:none;color:var(--accent);text-align:left;font:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.tz-enc{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;margin-top:10px}
+.tz-enc select{padding:5px 8px;border:1px solid var(--border-strong);border-radius:var(--radius-sm);background:var(--surface);color:var(--text);font:inherit;max-width:100%;min-width:0;width:100%}
+.tz-hub{display:grid;gap:8px;margin:0 0 12px;padding:0;list-style:none;font-size:.88rem}
+.tz-hub li{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tz-hub li>span:first-child{margin-right:auto}
+.tz-pieces{min-width:260px;white-space:normal}
+.tz-piece{display:inline-block;margin:1px;padding:0 4px;border:1px solid var(--border);border-radius:4px;background:var(--surface-2);font:11px var(--font-mono);white-space:pre}

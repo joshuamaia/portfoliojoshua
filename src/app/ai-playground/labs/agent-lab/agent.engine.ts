@@ -19,7 +19,7 @@ export interface AgentConfig {
 
 export const LIMITS = { maxGoal: 200, maxRetries: 3, minIterations: 3, maxIterations: 20, maxFailureRate: 0.6 } as const;
 
-export type StepStatus = 'pending' | 'running' | 'done' | 'failed';
+export type StepStatus = 'pending' | 'running' | 'done' | 'failed' | 'skipped';
 
 export interface LogEntry {
   n: number;
@@ -50,9 +50,11 @@ export interface AgentRun {
   metrics: { toolCalls: number; failures: number; retries: number };
   conclusion: string | null;
   failure: L | null;
+  /** Cenário já definido (personalizado ou plano validado de LLM): pula o planejador por regras */
+  preset: Scenario | null;
 }
 
-export function createRun(goal: string, lang: AgentLang): AgentRun {
+export function createRun(goal: string, lang: AgentLang, preset: Scenario | null = null): AgentRun {
   return {
     goal: goal.trim().slice(0, LIMITS.maxGoal),
     lang,
@@ -69,6 +71,7 @@ export function createRun(goal: string, lang: AgentLang): AgentRun {
     metrics: { toolCalls: 0, failures: 0, retries: 0 },
     conclusion: null,
     failure: null,
+    preset,
   };
 }
 
@@ -109,19 +112,40 @@ export function step(run: AgentRun, config: AgentConfig, random: () => number): 
     log('failed', reason, 'error');
   };
 
+  /** Próximo passo, ou fim: concluído se ao menos um passo deu certo (e todos, na condição “all”) */
+  const advance = () => {
+    r.stepIndex++;
+    r.attempt = 0;
+    if (r.stepIndex < r.scenario!.steps.length) {
+      r.state = 'select';
+      return;
+    }
+    if (!Object.keys(r.memory).length) {
+      r.stepIndex = r.scenario!.steps.length - 1;
+      r.state = 'failed';
+      r.failure = l('Nenhum passo produziu resultado.', 'No step produced a result.');
+      log('failed', r.failure, 'error');
+      return;
+    }
+    r.state = 'done';
+    r.conclusion = r.scenario!.conclude(r.memory, r.lang);
+    log('done', l('Passos concluídos: resposta montada a partir das observações.', 'Steps completed: answer built from the observations.'), 'ok');
+  };
+
   switch (r.state) {
     case 'goal':
       log('goal', l(`Objetivo recebido: “${r.goal}”`, `Goal received: “${r.goal}”`));
       r.state = 'planning';
       break;
     case 'planning': {
-      r.scenario = plan(r.goal);
+      r.scenario = r.preset ?? plan(r.goal);
       if (!r.scenario) {
         fail(l('Nenhuma regra de planejamento corresponde ao objetivo (o agente não “entende” texto livre).', 'No planning rule matches the goal (the agent does not “understand” free text).'));
         break;
       }
       r.statuses = r.scenario.steps.map(() => 'pending');
-      log('planning', l(`Regra “${r.scenario.keywords.join(' | ')}” → plano “${r.scenario.name.pt}” com ${r.scenario.steps.length} passos`, `Rule “${r.scenario.keywords.join(' | ')}” → plan “${r.scenario.name.en}” with ${r.scenario.steps.length} steps`));
+      if (r.preset) log('planning', l(`Plano definido pelo usuário (validado): ${r.scenario.steps.length} passos · conclusão “${r.scenario.completion ?? 'all'}”`, `User-defined plan (validated): ${r.scenario.steps.length} steps · completion “${r.scenario.completion ?? 'all'}”`));
+      else log('planning', l(`Regra “${r.scenario.keywords.join(' | ')}” → plano “${r.scenario.name.pt}” com ${r.scenario.steps.length} passos`, `Rule “${r.scenario.keywords.join(' | ')}” → plan “${r.scenario.name.en}” with ${r.scenario.steps.length} steps`));
       r.state = 'select';
       break;
     }
@@ -170,19 +194,23 @@ export function step(run: AgentRun, config: AgentConfig, random: () => number): 
         r.memory = { ...r.memory, [s.id]: o.result };
         r.statuses[r.stepIndex] = 'done';
         log('evaluate', l(`Critério do passo ${r.stepIndex + 1} atendido.`, `Step ${r.stepIndex + 1} criterion met.`), 'ok');
-        r.stepIndex++;
-        r.attempt = 0;
-        if (r.stepIndex < r.scenario!.steps.length) r.state = 'select';
-        else {
+        if (r.scenario!.completion === 'first') {
+          r.statuses = r.statuses.map((st, i) => (i > r.stepIndex && st === 'pending' ? 'skipped' : st));
           r.state = 'done';
           r.conclusion = r.scenario!.conclude(r.memory, r.lang);
-          log('done', l('Todos os passos concluídos: resposta montada a partir das observações.', 'All steps completed: answer built from the observations.'), 'ok');
+          log('done', l('Condição “primeiro sucesso” atendida: os passos restantes não são executados.', '“First success” condition met: the remaining steps are not run.'), 'ok');
+          break;
         }
+        advance();
       } else if (r.attempt < config.retries) {
         r.attempt++;
         r.metrics.retries++;
         log('evaluate', l(`Resultado insuficiente: nova tentativa ${r.attempt}/${config.retries}.`, `Insufficient result: retry ${r.attempt}/${config.retries}.`), 'error');
         r.state = 'execute';
+      } else if ((r.scenario!.completion ?? 'all') !== 'all') {
+        r.statuses[r.stepIndex] = 'failed';
+        log('evaluate', l(`Passo ${r.stepIndex + 1} sem resultado após ${config.retries} retentativa(s); a condição “${r.scenario!.completion}” permite seguir.`, `Step ${r.stepIndex + 1} without result after ${config.retries} retr${config.retries === 1 ? 'y' : 'ies'}; the “${r.scenario!.completion}” condition allows continuing.`), 'error');
+        advance();
       } else {
         fail(l(`Passo ${r.stepIndex + 1} falhou após ${config.retries} retentativa(s).`, `Step ${r.stepIndex + 1} failed after ${config.retries} retr${config.retries === 1 ? 'y' : 'ies'}.`));
       }

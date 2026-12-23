@@ -1,0 +1,190 @@
+@let t = this.t();
+@let r = result();
+@let h = head0();
+<app-ai-lab-page lab="attention" [education]="education" [code]="code" [snippets]="snippets">
+  <div class="lab-layout at">
+    <section class="lab-panel" aria-labelledby="at-controls">
+      <h2 id="at-controls" class="lab-panel-title">{{ t.input }}</h2>
+      <p class="ai-sim-note"><strong>{{ i18n.t({ pt: 'Pesos educacionais', en: 'Educational weights' }) }}.</strong> {{ t.educationalNote }}</p>
+      <input class="at-text" type="text" maxlength="300" [value]="text()" (input)="text.set($any($event.target).value)" [attr.aria-label]="t.input" />
+      @if (allPieces().length > limits.tokens) {
+        <p class="lab-note" role="status">{{ fmt(t.truncated, { n: limits.tokens }) }}</p>
+      }
+      <div class="at-controls">
+        <label class="ai-range">
+          <span>{{ t.dModel }}</span>
+          <select [value]="dModel()" (change)="setDims(+$any($event.target).value)">
+            @for (d of dims; track d) {
+              <option [value]="d" [selected]="d === dModel()">{{ d }}</option>
+            }
+          </select>
+        </label>
+        <label class="ai-range">
+          <span>{{ t.dK }}: <output>{{ dK() }}</output></span>
+          <input type="range" min="2" [max]="dModel()" step="1" [value]="dK()" (input)="dK.set(+$any($event.target).value)" />
+        </label>
+        <label class="ai-range">
+          <span>{{ t.heads }}: <output>{{ heads() }}</output></span>
+          <input type="range" min="1" [max]="limits.heads" step="1" [value]="heads()" (input)="heads.set(+$any($event.target).value)" />
+        </label>
+        <label class="ai-range">
+          <span>{{ t.seed }}</span>
+          <input type="number" min="1" max="9999" [value]="seed()" (change)="seed.set(+$any($event.target).value || 1)" />
+        </label>
+        <label class="at-check"><input type="checkbox" [checked]="positional()" (change)="positional.set($any($event.target).checked)" /> {{ t.positional }}</label>
+        <label class="at-check"><input type="checkbox" [checked]="causal()" (change)="causal.set($any($event.target).checked)" /> {{ t.causal }}</label>
+      </div>
+    </section>
+
+    <section class="lab-panel" aria-labelledby="at-flow">
+      <h2 id="at-flow" class="lab-panel-title">{{ t.stage }}: {{ i18n.t(stages[stage()].name) }}</h2>
+      <ol class="at-stages">
+        @for (s of stages; track s.id; let i = $index) {
+          <li [class.at-done]="i < stage()" [class.at-now]="i === stage()" [attr.aria-current]="i === stage() ? 'step' : null">
+            <button type="button" (click)="stage.set(i)">{{ i + 1 }}. {{ i18n.t(s.name) }}</button>
+          </li>
+        }
+      </ol>
+      <div class="lab-actions">
+        <button type="button" class="btn-x" (click)="prev()" [disabled]="stage() === 0">{{ t.back }}</button>
+        <button type="button" class="btn-x" (click)="next()" [disabled]="stage() === stages.length - 1">{{ t.step }}</button>
+        <button type="button" class="btn-x btn-primary-x" (click)="toggleAuto()">{{ auto() ? t.pause : t.auto }}</button>
+        <button type="button" class="btn-x" (click)="stopAuto(); stage.set(stages.length - 1)">{{ t.all }}</button>
+      </div>
+
+      @if (!tokens.hasValue()) {
+        <p class="lab-note" role="status">{{ t.loading }}</p>
+      }
+
+      @if (stage() >= 1) {
+        <ul class="at-tokens" [attr.aria-label]="t.selectToken">
+          @for (lbl of labels(); track $index) {
+            <li><button type="button" class="at-token" [attr.aria-pressed]="$index === sel()" (click)="selected.set($index)">{{ $index }} · {{ lbl }}</button></li>
+          }
+        </ul>
+      }
+
+      @if (stage() >= 2 && pieces().length) {
+        <div class="at-grid">
+          <app-heatmap [matrix]="x()" [rowLabels]="labels()" [caption]="fmt(t.embeddingsCap, { pe: positional() ? t.withPe : '' })" [selectedRow]="sel()"></app-heatmap>
+          @if (positional()) {
+            <app-heatmap [matrix]="pe()" [rowLabels]="labels()" [caption]="t.peCap" [range]="[-1, 1]"></app-heatmap>
+          }
+        </div>
+      }
+
+      @if (stage() >= 3 && h) {
+        <div class="at-grid">
+          <app-heatmap [matrix]="h.q" [rowLabels]="labels()" [caption]="t.qCap" [selectedRow]="sel()"></app-heatmap>
+          <app-heatmap [matrix]="h.k" [rowLabels]="labels()" [caption]="t.kCap" [selectedRow]="col()"></app-heatmap>
+          <app-heatmap [matrix]="h.v" [rowLabels]="labels()" [caption]="t.vCap"></app-heatmap>
+        </div>
+      }
+
+      @if (stage() >= 4 && h) {
+        <div class="at-grid">
+          <app-heatmap [matrix]="h.scores" [rowLabels]="labels()" [colLabels]="labels()" [caption]="t.scoresCap" [selectedRow]="sel()" [selectedCol]="col()" [selectable]="true" (pick)="selected.set($event)"></app-heatmap>
+          @if (stage() >= 5) {
+            <app-heatmap [matrix]="h.masked" [rowLabels]="labels()" [colLabels]="labels()" [caption]="fmt(t.scaledCap, { dk: dK(), mask: causal() ? t.maskOn : '' })" [selectedRow]="sel()" [selectedCol]="col()" [selectable]="true" (pick)="selected.set($event)"></app-heatmap>
+          }
+        </div>
+      }
+
+      @if (stage() >= 6 && h) {
+        <app-heatmap [matrix]="h.weights" [rowLabels]="labels()" [colLabels]="labels()" [caption]="t.weightsCap" [selectedRow]="sel()" [selectedCol]="col()" [selectable]="true" [range]="[0, 1]" (pick)="selected.set($event)"></app-heatmap>
+
+        <figure class="at-links">
+          <figcaption>{{ t.links }}</figcaption>
+          <div class="lab-scroll" tabindex="0" role="region" [attr.aria-label]="t.links">
+            <svg [attr.viewBox]="'0 0 ' + svgWidth() + ' 130'" [attr.width]="svgWidth()" height="130" role="img" [attr.aria-label]="linksText()">
+              @for (l of links(); track l.j) {
+                <path [attr.d]="arc(l.x1, l.x2)" class="at-arc" [attr.stroke-width]="1 + l.w * 10" [attr.opacity]="0.25 + l.w * 0.75" />
+              }
+              @for (lbl of labels(); track $index) {
+                <text [attr.x]="xOf($index)" y="118" text-anchor="middle" [class.at-sel]="$index === sel()">{{ lbl.length > 8 ? lbl.slice(0, 7) + '…' : lbl }}</text>
+              }
+            </svg>
+          </div>
+          <p class="lab-note">{{ linksText() }}</p>
+        </figure>
+
+        @if (cell(); as c) {
+          <div class="at-detail">
+            <h3>{{ t.detail }}</h3>
+            <label class="ai-range at-col">
+              <span>{{ t.pickCell }}</span>
+              <select [value]="col()" (change)="column.set(+$any($event.target).value)">
+                @for (lbl of labels(); track $index) {
+                  <option [value]="$index" [selected]="$index === col()">{{ $index }} · {{ lbl }}</option>
+                }
+              </select>
+            </label>
+            <p class="at-formula">
+              q{{ c.i }} · k{{ c.j }} =
+              @for (x of c.terms; track $index) {
+                <span>({{ x.q.toFixed(2) }} × {{ x.k.toFixed(2) }}){{ $last ? '' : ' + ' }}</span>
+              }
+              = <strong>{{ c.dot.toFixed(3) }}</strong>
+            </p>
+            <p class="at-formula">÷ √{{ dK() }} = <strong>{{ c.scaled.toFixed(3) }}</strong>{{ c.masked ? ' → −∞ (' + t.maskOn + ')' : '' }}</p>
+            <p class="at-formula">softmax → <strong>{{ c.weight.toFixed(3) }}</strong> · {{ t.rowSum }}: {{ c.rowSum.toFixed(3) }}</p>
+          </div>
+        }
+      }
+
+      @if (stage() >= 7 && r && h) {
+        <div class="at-grid">
+          <app-heatmap [matrix]="h.output" [rowLabels]="labels()" [caption]="t.outputCap" [selectedRow]="sel()"></app-heatmap>
+          @if (heads() > 1) {
+            <app-heatmap [matrix]="r.concat" [rowLabels]="labels()" [caption]="t.concatCap"></app-heatmap>
+          }
+        </div>
+        @if (heads() > 1) {
+          <div class="at-grid">
+            @for (hd of r.heads; track $index) {
+              <app-heatmap [matrix]="hd.weights" [rowLabels]="labels()" [colLabels]="labels()" [caption]="t.head + ' ' + ($index + 1)" [range]="[0, 1]"></app-heatmap>
+            }
+          </div>
+        }
+      }
+    </section>
+
+    @if (comparison(); as cmp) {
+      <section class="lab-panel" aria-labelledby="at-compare">
+        <h2 id="at-compare" class="lab-panel-title">{{ t.compare }}</h2>
+        <div class="at-grid">
+          <app-heatmap [matrix]="cmp.bidirectional" [rowLabels]="labels()" [colLabels]="labels()" [caption]="t.bidirectional" [range]="[0, 1]"></app-heatmap>
+          <app-heatmap [matrix]="cmp.causal" [rowLabels]="labels()" [colLabels]="labels()" [caption]="t.causalTitle" [range]="[0, 1]"></app-heatmap>
+        </div>
+      </section>
+    }
+
+    <details class="lab-panel at-edit">
+      <summary>{{ t.edit }}</summary>
+      <p class="lab-note">{{ t.editNote }}</p>
+      @let w = weights()[0];
+      @for (m of ['wq', 'wk', 'wv']; track m) {
+        @let mat = m === 'wq' ? w.wq : m === 'wk' ? w.wk : w.wv;
+        <fieldset class="at-matrix">
+          <legend>{{ m === 'wq' ? 'Wq' : m === 'wk' ? 'Wk' : 'Wv' }} ({{ dModel() }} × {{ dK() }})</legend>
+          <div class="lab-scroll" tabindex="0" role="region" [attr.aria-label]="m">
+            <table>
+              <tbody>
+                @for (row of mat; track i; let i = $index) {
+                  <tr>
+                    @for (v of row; track j; let j = $index) {
+                      <td>
+                        <input type="number" step="0.1" [value]="v" (change)="setWeight($any(m), i, j, $any($event.target).value)" [attr.aria-label]="fmt(t.matrixLabel, { m: m, i: i, j: j })" />
+                      </td>
+                    }
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </fieldset>
+      }
+      <button type="button" class="btn-x" (click)="resetWeights()" [disabled]="!edited()">{{ t.reset }}</button>
+    </details>
+  </div>
+</app-ai-lab-page>

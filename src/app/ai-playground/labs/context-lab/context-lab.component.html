@@ -11,10 +11,26 @@
           <button type="button" class="btn-x btn-ghost-x cw-cap" [class.lab-on]="c === capacity()" [attr.aria-pressed]="c === capacity()" (click)="setCapacity(c)">{{ c }}</button>
         }
       </div>
-      <label class="ai-range">
-        <span>{{ t.reserve }}: <output>{{ reserve() }} {{ t.tokens }}</output></span>
-        <input type="range" min="0" [max]="capacity() / 2" step="32" [value]="reserve()" (input)="reserve.set(+$any($event.target).value)" />
+      <div class="lab-row" role="group" [attr.aria-label]="t.largeCapacity">
+        <span class="lab-note">{{ t.largeCapacity }}:</span>
+        @for (c of largeCapacities; track c) {
+          <button type="button" class="btn-x btn-ghost-x cw-cap" [class.lab-on]="c === capacity()" [attr.aria-pressed]="c === capacity()" (click)="setCapacity(c)">{{ fmtN(c) }}</button>
+        }
+      </div>
+      <label class="lab-field cw-custom">{{ t.customCapacity }}
+        <input type="number" [min]="capacityLimits.min" [max]="capacityLimits.max" step="1" [value]="capacity()" (change)="setCustomCapacity($any($event.target).value)" />
       </label>
+      <label class="ai-range">
+        <span>{{ t.reserve }}: <output>{{ fmtN(reserve()) }} {{ t.tokens }}</output></span>
+        <input type="range" min="0" [max]="capacity() / 2" [step]="reserveStep()" [value]="reserve()" (input)="reserve.set(+$any($event.target).value)" />
+      </label>
+      @if (modelCheck(); as mc) {
+        <p [class]="mc.capacityOk && mc.fitsModel ? 'lab-note' : 'lab-error'" role="status">
+          {{ fill(mc.capacityOk ? t.modelOk : t.modelOver, { m: mc.name, n: fmtN(mc.limit) }) }}@if (!mc.fitsModel) { {{ t.modelNoFit }}}
+        </p>
+      } @else {
+        <p class="lab-note">{{ t.simulatedCapacity }}</p>
+      }
       <fieldset class="cw-strategies">
         <legend class="lab-h">{{ t.strategy }}</legend>
         @for (s of strategies; track s) {
@@ -124,6 +140,110 @@
         <p class="lab-error" role="alert">{{ t.addError }}</p>
       }
     </form>
+  </section>
+
+  <section class="lab-panel cw-gap" aria-labelledby="cw-strat">
+    <h2 id="cw-strat" class="lab-h">{{ t.strategyCompare }}</h2>
+    <div class="lab-scroll lab-focus" tabindex="0" role="region" [attr.aria-label]="t.strategyCompare">
+      <table class="lab-table">
+        <caption>{{ fill(t.strategyCaption, { n: fmtN(capacity()) }) }}</caption>
+        <thead><tr><th scope="col">{{ t.strategy }}</th><th scope="col">{{ t.tokens }}</th><th scope="col">{{ t.fits }}</th><th scope="col">{{ t.keptCol }}</th><th scope="col">{{ t.compactedCol }}</th><th scope="col">{{ t.droppedCol }}</th><th scope="col">{{ t.facts }}</th></tr></thead>
+        <tbody>
+          @for (s of strategyRows(); track s.strategy) {
+            <tr [class.cw-cur]="s.strategy === strategy()">
+              <th scope="row">{{ i18n.t(strategyText[s.strategy].name) }}</th>
+              <td class="lab-mono">{{ fmtN(s.total) }}</td>
+              <td>{{ s.overflow ? '✗ +' + fmtN(s.overflow) : '✓' }}</td>
+              <td class="lab-mono">{{ s.kept }}</td>
+              <td class="lab-mono">{{ s.compacted }}</td>
+              <td class="lab-mono">{{ s.dropped }}</td>
+              <td class="lab-mono">{{ s.facts }}/{{ facts().length }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="lab-sub">{{ t.removedTitle }} ({{ removed().length }})</h3>
+    @if (removed().length) {
+      <ul class="cw-removed">
+        @for (m of removed(); track m.id) {
+          <li><span class="ai-badge">{{ m.status === 'dropped' ? t.droppedCol : t.compactedCol }}</span> <strong>{{ roleNames[m.role] }}</strong>: {{ m.text }}</li>
+        }
+      </ul>
+      @if (factStatus(); as fs) {
+        @if (fs.after.lost.length) {
+          <p class="lab-error">{{ t.lostFacts }}: @for (f of fs.after.lost; track f.id; let last = $last) {{{ f.label }}@if (!last) {, }}</p>
+        } @else {
+          <p class="lab-note">{{ t.noLostFacts }}</p>
+        }
+      }
+    } @else {
+      <p [class]="r?.overflow ? 'lab-error' : 'lab-note'">{{ r?.overflow ? fill(t.nothingRemovedOverflow, { n: fmtN(r.overflow) }) : t.nothingRemoved }}</p>
+    }
+
+    <h3 class="lab-sub">{{ t.genTitle }}</h3>
+    <p class="lab-note">{{ t.genText }}</p>
+    <app-model-panel task="text-generation"></app-model-panel>
+    @if (llm()) {
+      <div class="lab-row">
+        <button type="button" class="btn-x btn-primary-x" (click)="summarizeWithLlm()" [disabled]="genBusy() || !removed().length">{{ t.genRun }}</button>
+      </div>
+      @if (genBusy()) {
+        <p class="lab-note" role="status">{{ t.genBusy }}</p>
+      }
+      @if (genError()) {
+        <p class="lab-error" role="alert">{{ genError() }}</p>
+      }
+      @if (genSummary(); as g) {
+        <div class="cw-sums">
+          <div>
+            <h4>{{ t.extractiveSummary }}</h4>
+            <pre class="lab-code" tabindex="0">{{ r?.summary ?? t.noExtractive }}</pre>
+            <p class="lab-note">{{ fmtN(r?.summaryTokens ?? 0) }} {{ t.tokens }}</p>
+          </div>
+          <div>
+            <h4>{{ fill(t.generativeSummary, { m: g.model }) }}</h4>
+            <pre class="lab-code" tabindex="0">{{ g.text }}</pre>
+            <p class="lab-note">{{ fmtN(g.tokens) }} {{ t.tokens }} · {{ t.facts }}: {{ g.facts.kept.length }}/{{ facts().length }}</p>
+          </div>
+        </div>
+        <p class="lab-note">{{ t.genNote }}</p>
+      }
+    }
+  </section>
+
+  <section class="lab-panel cw-gap" aria-labelledby="cw-long">
+    <h2 id="cw-long" class="lab-h">{{ t.longTitle }}</h2>
+    <p class="lab-note">{{ t.longText }}</p>
+    <div class="lab-row" role="group" [attr.aria-label]="t.turns">
+      <span class="lab-note">{{ t.turns }}:</span>
+      @for (n of turnPresets; track n) {
+        <button type="button" class="btn-x btn-ghost-x cw-cap" [class.lab-on]="n === turns()" [attr.aria-pressed]="n === turns()" (click)="turns.set(n)">{{ fmtN(n) }}</button>
+      }
+    </div>
+    @if (profile(); as p) {
+      <p class="lab-note">{{ fill(t.profile, { m: p.messages, t: fmtN(p.turn.perTurn), i: fmtN(p.turn.important), s: fmtN(p.turn.summary), f: fmtN(p.fixed) }) }}</p>
+      <div class="lab-scroll lab-focus" tabindex="0" role="region" [attr.aria-label]="t.longTitle">
+        <table class="lab-table">
+          <caption>{{ fill(t.longCaption, { n: fmtN(turns()), c: fmtN(capacity()), r: fmtN(reserve()) }) }}</caption>
+          <thead><tr><th scope="col">{{ t.strategy }}</th><th scope="col">{{ t.fullTurns }}</th><th scope="col">{{ t.summarizedTurns }}</th><th scope="col">{{ t.importantTurns }}</th><th scope="col">{{ t.droppedTurns }}</th><th scope="col">{{ t.tokens }}</th><th scope="col">{{ t.fits }}</th></tr></thead>
+          <tbody>
+            @for (row of long(); track row.strategy) {
+              <tr [class.cw-cur]="row.strategy === strategy()">
+                <th scope="row">{{ i18n.t(strategyText[row.strategy].name) }}</th>
+                <td class="lab-mono">{{ fmtN(row.full) }}</td>
+                <td class="lab-mono">{{ fmtN(row.summarized) }}</td>
+                <td class="lab-mono">{{ fmtN(row.importantOnly) }}</td>
+                <td class="lab-mono">{{ fmtN(row.dropped) }}</td>
+                <td class="lab-mono">{{ fmtN(row.total) }}</td>
+                <td>{{ row.overflow ? '✗ +' + fmtN(row.overflow) : '✓' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
   </section>
 
   <section class="lab-panel cw-gap" [attr.aria-label]="t.compare">

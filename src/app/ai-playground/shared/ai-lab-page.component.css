@@ -18,3 +18,5 @@ mark.ai-hit{padding:0 1px;border-radius:3px;background:var(--accent-soft);color:
 @media (prefers-reduced-motion:reduce){.ai-bar>span{transition:none}}
 html.a11y-reduce-motion .ai-bar>span{transition:none}
 .ai-page .lab-scroll{position:relative}
+.ai-math{white-space:pre-line;font-family:var(--font-mono);font-size:.88rem}
+.ai-page .lab-head app-ai-badges{display:block;margin-top:10px}

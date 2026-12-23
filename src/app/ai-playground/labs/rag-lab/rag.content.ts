@@ -76,6 +76,8 @@ export const STAGES: { id: string; name: L; text: L }[] = [
 ];
 
 export const CODE: CodeRef[] = [
+  { id: 'semantic-retrieve', title: l('Recuperação semântica (rag.engine.ts)', 'Semantic retrieval (rag.engine.ts)') },
+  { id: 'verify', title: l('Verificação de ancoragem da resposta gerativa (rag.engine.ts)', 'Generative answer grounding check (rag.engine.ts)') },
   { id: 'chunking', title: l('Chunking com sobreposição (core/chunking.ts)', 'Chunking with overlap (core/chunking.ts)') },
   { id: 'index', title: l('Vetorização e índice invertido (rag.engine.ts)', 'Vectorization and inverted index (rag.engine.ts)') },
   { id: 'retrieve', title: l('Recuperação Top-K (rag.engine.ts)', 'Top-K retrieval (rag.engine.ts)') },
@@ -118,6 +120,36 @@ export const TEXT = {
   sources: l('Fontes', 'Sources'),
   run: l('Executar pipeline', 'Run pipeline'),
   askFirst: l('Faça uma pergunta para executar a recuperação.', 'Ask a question to run retrieval.'),
+  retrievalMode: l('Recuperação', 'Retrieval'),
+  modeLexical: l('Lexical (TF-IDF, padrão)', 'Lexical (TF-IDF, default)'),
+  modeSemantic: l('Semântica (embeddings locais)', 'Semantic (local embeddings)'),
+  semanticNeeds: l('Para a recuperação semântica, carregue um modelo de embeddings no painel “Recuperação semântica e resposta gerativa”.', 'For semantic retrieval, load an embedding model in the “Semantic retrieval and generative answer” panel.'),
+  embedding: l('Gerando embeddings dos trechos…', 'Embedding the passages…'),
+  minScore: l('Relevância mínima', 'Minimum relevance'),
+  insufficient: l('Contexto insuficiente: nenhum trecho passou da relevância mínima. A resposta correta é dizer que não há informação na base, sem chamar o modelo.', 'Insufficient context: no passage passed the minimum relevance. The correct answer is to say the base has no information, without calling the model.'),
+  retrievalMetrics: l('Recuperação: {ms} ms · {c} candidatos · melhor score {s}', 'Retrieval: {ms} ms · {c} candidates · best score {s}'),
+  genTitle: l('Recuperação semântica e resposta gerativa (opcional)', 'Semantic retrieval and generative answer (optional)'),
+  genText: l('Modelos baixados só com sua confirmação, executados no navegador. O mesmo contexto da resposta extrativa é enviado ao LLM local, com a instrução de responder só com base nele.', 'Models are downloaded only with your confirmation and run in the browser. The same context as the extractive answer is sent to the local LLM, instructed to answer only from it.'),
+  generate: l('Gerar resposta com o LLM local', 'Generate answer with the local LLM'),
+  stop: l('Parar', 'Stop'),
+  generating: l('Gerando…', 'Generating…'),
+  compare: l('Extrativa × gerativa', 'Extractive vs generative'),
+  extractive: l('Extrativa (frases copiadas dos trechos)', 'Extractive (sentences copied from passages)'),
+  generative: l('Gerativa ({m})', 'Generative ({m})'),
+  genMetrics: l('{t} tokens · 1º token em {f} ms · total {s} ms · {r} tokens/s', '{t} tokens · first token in {f} ms · total {s} ms · {r} tokens/s'),
+  retrievedSources: l('Fontes recuperadas (enviadas no contexto)', 'Retrieved sources (sent in the context)'),
+  verified: l('Referências verificadas na resposta gerativa', 'Verified references in the generative answer'),
+  verifiedNote: l('Regra: uma frase é verificada quando ao menos 50% dos seus termos (fora os da pergunta) aparecem num mesmo trecho. É uma checagem lexical, não prova de veracidade.', 'Rule: a sentence is verified when at least 50% of its terms (excluding those from the question) appear in a single passage. It is a lexical check, not proof of truth.'),
+  supported: l('apoiada por [{n}] ({p}% dos termos)', 'supported by [{n}] ({p}% of terms)'),
+  unsupported: l('sem apoio nos trechos ({p}% dos termos)', 'no support in the passages ({p}% of terms)'),
+  groundingRate: l('{a} de {b} frases verificadas', '{a} of {b} sentences verified'),
+  genSystem: l('Você responde perguntas usando somente o contexto fornecido. Responda em uma ou duas frases curtas, em português, e cite a fonte como [n]. Se o contexto não tiver a resposta, diga que não há informação suficiente. Não repita a pergunta.', 'You answer questions using only the provided context. Reply in one or two short sentences and cite the source as [n]. If the context does not contain the answer, say there is not enough information. Do not repeat the question.'),
+  minLexicalNote: l('Escala do TF-IDF: 5% já filtra trechos sem termos em comum.', 'TF-IDF scale: 5% already filters passages with no shared terms.'),
+  minSemanticNote: l('Escala do cosseno entre embeddings: textos sem relação ainda ficam entre 10% e 30%, então o limiar padrão é 45%.', 'Embedding cosine scale: unrelated texts still score 10% to 30%, so the default threshold is 45%.'),
+  repeated: l('frase repetida (não conta)', 'repeated sentence (does not count)'),
+  echo: l('só repete termos da pergunta', 'only repeats the question terms'),
+  modelNote: l('Modelos pequenos (como o SmolLM2 135M) entendem pouco português e podem repetir texto ou inventar; o Qwen2.5 0.5B responde melhor. A verificação abaixo existe justamente para expor isso.', 'Small models (like SmolLM2 135M) understand little Portuguese and may repeat text or make things up; Qwen2.5 0.5B answers better. The check below exists precisely to expose that.'),
+  genError: l('A geração falhou: {e}', 'Generation failed: {e}'),
 };
 
 export const EDUCATION: AiEducation = {
@@ -139,6 +171,15 @@ export const EDUCATION: AiEducation = {
     { name: l('Chunking com sobreposição', 'Chunking with overlap'), text: l('Janela de caracteres que respeita fronteiras de palavra; a sobreposição evita perder frases cortadas entre chunks.', 'A character window that respects word boundaries; overlap avoids losing sentences cut between chunks.') },
     { name: l('TF-IDF + índice invertido', 'TF-IDF + inverted index'), text: l('O índice invertido encontra os candidatos que contêm termos da pergunta; o cosseno TF-IDF os ordena.', 'The inverted index finds candidates containing question terms; TF-IDF cosine ranks them.') },
     { name: l('Resposta extrativa', 'Extractive answer'), text: l('Seleção das frases dos trechos recuperados com maior cosseno em relação à pergunta.', 'Selection of the sentences from the retrieved passages with the highest cosine to the question.') },
+  ],
+  math: l(
+    'Recuperação lexical: score = cos(tfidf(pergunta), tfidf(chunk)); semântica: cos(e(pergunta), e(chunk)).\nTop-K: os K chunks de maior score acima do limiar.\nAncoragem de uma frase da resposta = |termos(frase) ∩ termos(chunks)| / |termos(frase)|.',
+    'Lexical retrieval: score = cos(tfidf(question), tfidf(chunk)); semantic: cos(e(question), e(chunk)).\nTop-K: the K highest-scoring chunks above the threshold.\nGrounding of an answer sentence = |terms(sentence) ∩ terms(chunks)| / |terms(sentence)|.',
+  ),
+  technologies: ['Chunking', 'TF-IDF / BM25', 'Embeddings (MiniLM)', 'Bancos vetoriais', 'LLM local (Transformers.js)', 'Citações e grounding'],
+  examples: [
+    l('Faça uma pergunta sem resposta na base: o sistema recusa por contexto insuficiente em vez de inventar.', 'Ask a question with no answer in the base: the system refuses for insufficient context instead of making things up.'),
+    l('Compare a resposta extrativa com a gerativa e veja quais frases da gerativa não estão ancoradas nas fontes.', 'Compare the extractive and the generative answers and see which generative sentences are not grounded in the sources.'),
   ],
   limitations: [
     l('Recuperação lexical: perguntas com sinônimos ou outras palavras podem não encontrar o trecho certo.', 'Lexical retrieval: questions using synonyms or other words may miss the right passage.'),

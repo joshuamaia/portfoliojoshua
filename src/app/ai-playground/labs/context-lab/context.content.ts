@@ -71,6 +71,8 @@ export const ROLE_NAMES: Record<Role | 'summary', L> = {
 };
 
 export const CODE: CodeRef[] = [
+  { id: 'long-history', title: l('Histórico longo por aritmética (context.engine.ts)', 'Long history by arithmetic (context.engine.ts)') },
+  { id: 'generative-summary', title: l('Resumo gerativo opcional (context-lab.component.ts)', 'Optional generative summary (context-lab.component.ts)') },
   { id: 'fit', title: l('Estratégias de encaixe na janela (context.engine.ts)', 'Window fitting strategies (context.engine.ts)') },
   { id: 'tokenize', title: l('Contagem de tokens com cl100k_base (core/tokenizer.core.ts)', 'Token counting with cl100k_base (core/tokenizer.core.ts)') },
 ];
@@ -114,6 +116,40 @@ export const TEXT = {
   fits: l('Cabe?', 'Fits?'),
   yes: l('sim', 'yes'),
   no: l('não', 'no'),
+  largeCapacity: l('Janelas grandes', 'Large windows'),
+  customCapacity: l('Capacidade personalizada (64 a 1.000.000 tokens)', 'Custom capacity (64 to 1,000,000 tokens)'),
+  simulatedCapacity: l('Capacidade simulada: só aritmética sobre contagens de tokens, nenhum modelo é executado e nenhuma memória proporcional à janela é alocada.', 'Simulated capacity: just arithmetic over token counts; no model runs and no memory proportional to the window is allocated.'),
+  modelOk: l('A capacidade simulada cabe no modelo carregado ({m}: {n} tokens).', 'The simulated capacity fits the loaded model ({m}: {n} tokens).'),
+  modelOver: l('Atenção: a capacidade simulada é maior que a do modelo carregado ({m}: {n} tokens). Um modelo real truncaria ou rejeitaria esse contexto.', 'Warning: the simulated capacity is larger than the loaded model’s ({m}: {n} tokens). A real model would truncate or reject this context.'),
+  modelNoFit: l('O contexto atual + reserva também não cabe no modelo.', 'The current context + reserve does not fit the model either.'),
+  strategyCompare: l('Comparação das estratégias', 'Strategy comparison'),
+  strategyCaption: l('Todas as estratégias na capacidade atual ({n} tokens)', 'Every strategy at the current capacity ({n} tokens)'),
+  keptCol: l('Íntegras', 'Kept'),
+  compactedCol: l('Resumidas', 'Summarized'),
+  droppedCol: l('Removidas', 'Removed'),
+  removedTitle: l('O que saiu do contexto (estratégia atual)', 'What left the context (current strategy)'),
+  nothingRemoved: l('Nada foi removido: tudo cabe na janela.', 'Nothing was removed: everything fits the window.'),
+  nothingRemovedOverflow: l('Nada foi removido, mas o contexto passa do orçamento em {n} tokens: um modelo real truncaria a entrada ou recusaria a requisição.', 'Nothing was removed, but the context exceeds the budget by {n} tokens: a real model would truncate the input or reject the request.'),
+  lostFacts: l('Fatos perdidos', 'Lost facts'),
+  noLostFacts: l('Nenhum fato verificado foi perdido (o resumo os manteve).', 'No checked fact was lost (the summary kept them).'),
+  genTitle: l('Resumo gerativo opcional (LLM local)', 'Optional generative summary (local LLM)'),
+  genText: l('Pede ao LLM local um resumo das mensagens que saíram. O resumo extrativo continua sendo o usado no encaixe; o gerativo aparece ao lado para comparar tamanho e fatos preservados.', 'Asks the local LLM for a summary of the messages that left. The extractive summary is still the one used for fitting; the generative one is shown next to it to compare size and preserved facts.'),
+  genRun: l('Resumir com o LLM local', 'Summarize with the local LLM'),
+  genBusy: l('Resumindo…', 'Summarizing…'),
+  genInstruction: l('Resuma a conversa abaixo em até 5 tópicos curtos, preservando números, datas e decisões. Não invente nada.', 'Summarize the conversation below in up to 5 short bullet points, keeping numbers, dates and decisions. Do not make anything up.'),
+  extractiveSummary: l('Resumo extrativo (usado no contexto)', 'Extractive summary (used in the context)'),
+  noExtractive: l('(a estratégia atual não gera resumo)', '(the current strategy produces no summary)'),
+  generativeSummary: l('Resumo gerativo ({m})', 'Generative summary ({m})'),
+  genNote: l('Tokens contados com o tokenizador do laboratório. “Fatos” = trechos exatos da conversa de exemplo encontrados no texto; um resumo gerativo pode parafrasear e perder a correspondência exata.', 'Tokens counted with the lab tokenizer. “Facts” = exact passages from the sample conversation found in the text; a generative summary may paraphrase and lose the exact match.'),
+  longTitle: l('Histórico longo sintético', 'Synthetic long history'),
+  longText: l('Repete a conversa de exemplo N vezes por aritmética (tokens medidos de um turno × N), sem gerar texto: dá para testar 100 mil turnos numa janela de 1M sem travar o navegador.', 'Repeats the sample conversation N times by arithmetic (measured tokens of one turn × N), without generating text: you can test 100 thousand turns in a 1M window without freezing the browser.'),
+  turns: l('Turnos', 'Turns'),
+  profile: l('Um turno = {m} mensagens = {t} tokens ({i} em mensagens importantes; resumo extrativo de {s}). Fixos (sistema + documentos): {f}.', 'One turn = {m} messages = {t} tokens ({i} in important messages; extractive summary of {s}). Fixed (system + documents): {f}.'),
+  longCaption: l('{n} turnos · capacidade {c} · reserva {r}', '{n} turns · capacity {c} · reserve {r}'),
+  fullTurns: l('Turnos íntegros', 'Full turns'),
+  summarizedTurns: l('Resumidos', 'Summarized'),
+  importantTurns: l('Só importantes', 'Important only'),
+  droppedTurns: l('Descartados', 'Dropped'),
 };
 
 export const EDUCATION: AiEducation = {
@@ -136,6 +172,15 @@ export const EDUCATION: AiEducation = {
     { name: l('Janela deslizante e priorização', 'Sliding window and prioritization'), text: l('Remoção gulosa na ordem definida pela estratégia até o total caber no orçamento.', 'Greedy removal in the order defined by the strategy until the total fits the budget.') },
     { name: l('Compactação extrativa', 'Extractive compaction'), text: l('As mensagens mais antigas viram uma linha (primeira frase, até 14 palavras) num bloco de resumo.', 'The oldest messages become one line (first sentence, up to 14 words) in a summary block.') },
     { name: l('Rastreamento de fatos', 'Fact tracking'), text: l('Verifica, por busca textual, quais fatos ainda aparecem no contexto final.', 'Checks, by text search, which facts still appear in the final context.') },
+  ],
+  math: l(
+    'Disponível = capacidade − reserva para a resposta − system prompt.\nUso = Σ tokens(mensagens mantidas) / disponível.\nJanela deslizante: mantém as n mensagens mais recentes cuja soma cabe no disponível.\nCompressão = 1 − tokens(depois) / tokens(antes).',
+    'Available = capacity − response reserve − system prompt.\nUsage = Σ tokens(kept messages) / available.\nSliding window: keeps the n most recent messages whose sum fits the available budget.\nCompression = 1 − tokens(after) / tokens(before).',
+  ),
+  technologies: ['Tokenizadores BPE', 'Sliding window', 'Sumarização extrativa', 'Memória de conversa', 'Prompt caching'],
+  examples: [
+    l('Escolha 1M de tokens e um histórico sintético longo: a contagem é aritmética, sem alocar o texto inteiro.', 'Pick 1M tokens and a long synthetic history: the count is arithmetic, without allocating the whole text.'),
+    l('Compare janela deslizante, prioridade e resumo e veja quais informações cada estratégia perdeu.', 'Compare sliding window, priority and summary and see which information each strategy lost.'),
   ],
   limitations: [
     l('A contagem usa cl100k_base; outros modelos contam diferente, e a sobrecarga por mensagem é aproximada.', 'Counting uses cl100k_base; other models count differently, and the per-message overhead is approximate.'),

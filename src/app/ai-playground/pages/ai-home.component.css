@@ -24,3 +24,8 @@
 .ah-chips{margin:0;padding:0;list-style:none}
 .ah-open{align-self:stretch;margin-top:auto}
 .ah-foot{margin-top:32px}
+.ah-cats{display:flex;flex-wrap:wrap;gap:6px}
+.ah-cats a{text-decoration:none}
+.ah-cat{margin:0 0 36px}
+.ah-cat-title{margin:0 0 4px;font-size:1.35rem;scroll-margin-top:90px}
+.ah-data{padding:18px;border:1px solid var(--border);border-radius:var(--radius)}

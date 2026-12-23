@@ -323,18 +323,25 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://joshuamr.com.br/ai-playground/tokenization/"/>
   </url>
   <url>
-    <loc>https://joshuamr.com.br/ai-playground/embeddings/</loc>
+    <loc>https://joshuamr.com.br/ai-playground/attention/</loc>
     <lastmod>2026-12-23</lastmod>
-    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://joshuamr.com.br/ai-playground/embeddings/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://joshuamr.com.br/ai-playground/embeddings/?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://joshuamr.com.br/ai-playground/embeddings/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://joshuamr.com.br/ai-playground/attention/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://joshuamr.com.br/ai-playground/attention/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://joshuamr.com.br/ai-playground/attention/"/>
   </url>
   <url>
-    <loc>https://joshuamr.com.br/ai-playground/rag/</loc>
+    <loc>https://joshuamr.com.br/ai-playground/context-window/</loc>
     <lastmod>2026-12-23</lastmod>
-    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://joshuamr.com.br/ai-playground/rag/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://joshuamr.com.br/ai-playground/rag/?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://joshuamr.com.br/ai-playground/rag/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://joshuamr.com.br/ai-playground/context-window/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://joshuamr.com.br/ai-playground/context-window/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://joshuamr.com.br/ai-playground/context-window/"/>
+  </url>
+  <url>
+    <loc>https://joshuamr.com.br/ai-playground/local-llm/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://joshuamr.com.br/ai-playground/local-llm/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://joshuamr.com.br/ai-playground/local-llm/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://joshuamr.com.br/ai-playground/local-llm/"/>
   </url>
   <url>
     <loc>https://joshuamr.com.br/ai-playground/sampling/</loc>
@@ -344,6 +351,41 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://joshuamr.com.br/ai-playground/sampling/"/>
   </url>
   <url>
+    <loc>https://joshuamr.com.br/ai-playground/prompt/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://joshuamr.com.br/ai-playground/prompt/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://joshuamr.com.br/ai-playground/prompt/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://joshuamr.com.br/ai-playground/prompt/"/>
+  </url>
+  <url>
+    <loc>https://joshuamr.com.br/ai-playground/embeddings/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://joshuamr.com.br/ai-playground/embeddings/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://joshuamr.com.br/ai-playground/embeddings/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://joshuamr.com.br/ai-playground/embeddings/"/>
+  </url>
+  <url>
+    <loc>https://joshuamr.com.br/ai-playground/vector-search/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://joshuamr.com.br/ai-playground/vector-search/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://joshuamr.com.br/ai-playground/vector-search/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://joshuamr.com.br/ai-playground/vector-search/"/>
+  </url>
+  <url>
+    <loc>https://joshuamr.com.br/ai-playground/neural-network/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://joshuamr.com.br/ai-playground/neural-network/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://joshuamr.com.br/ai-playground/neural-network/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://joshuamr.com.br/ai-playground/neural-network/"/>
+  </url>
+  <url>
+    <loc>https://joshuamr.com.br/ai-playground/rag/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://joshuamr.com.br/ai-playground/rag/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://joshuamr.com.br/ai-playground/rag/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://joshuamr.com.br/ai-playground/rag/"/>
+  </url>
+  <url>
     <loc>https://joshuamr.com.br/ai-playground/agent/</loc>
     <lastmod>2026-12-23</lastmod>
     <xhtml:link rel="alternate" hreflang="pt-BR" href="https://joshuamr.com.br/ai-playground/agent/"/>
@@ -351,10 +393,10 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://joshuamr.com.br/ai-playground/agent/"/>
   </url>
   <url>
-    <loc>https://joshuamr.com.br/ai-playground/context-window/</loc>
+    <loc>https://joshuamr.com.br/ai-playground/pipeline/</loc>
     <lastmod>2026-12-23</lastmod>
-    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://joshuamr.com.br/ai-playground/context-window/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://joshuamr.com.br/ai-playground/context-window/?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://joshuamr.com.br/ai-playground/context-window/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://joshuamr.com.br/ai-playground/pipeline/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://joshuamr.com.br/ai-playground/pipeline/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://joshuamr.com.br/ai-playground/pipeline/"/>
   </url>
 </urlset>

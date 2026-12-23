@@ -2,10 +2,6 @@
 // "#region snippet:<id>" do código-fonte. Não editar manualmente.
 
 export const SNIPPETS: Record<string, { file: string; code: string }> = {
-  "chunking": {
-    "file": "src/app/ai-playground/core/chunking.ts",
-    "code": "/**\n * Janela de `size` caracteres que termina no último espaço da janela (não corta palavras quando possível);\n * o próximo chunk começa `overlap` caracteres antes do fim do anterior, ajustado para o início de uma palavra.\n */\nexport function chunkText(text: string, size: number, overlap: number): TextChunk[] {\n  const s = Math.round(Math.min(CHUNK_LIMITS.maxSize, Math.max(CHUNK_LIMITS.minSize, size)));\n  const o = Math.round(Math.min(s * CHUNK_LIMITS.maxOverlapRatio, Math.max(0, overlap)));\n  const chunks: TextChunk[] = [];\n  let start = skipSpace(text, 0);\n  let prevEnd = 0;\n  while (start < text.length) {\n    let end = Math.min(text.length, start + s);\n    if (end < text.length) {\n      const cut = text.lastIndexOf(' ', end);\n      if (cut > start + s * 0.6) end = cut;\n    }\n    const piece = text.slice(start, end).trimEnd();\n    chunks.push({ text: piece, start, end: start + piece.length, overlap: Math.max(0, prevEnd - start) });\n    if (end >= text.length) break;\n    prevEnd = start + piece.length;\n    let next = end - o;\n    if (o > 0) {\n      const wordStart = text.indexOf(' ', next);\n      next = wordStart === -1 || wordStart >= end ? next : wordStart + 1;\n    }\n    start = skipSpace(text, Math.max(next, start + 1));\n  }\n  return chunks;\n}"
-  },
   "softmax": {
     "file": "src/app/ai-playground/core/sampling.ts",
     "code": "/** softmax(zᵢ / T) com subtração do máximo (estabilidade numérica); T ≤ 0 vira argmax */\nexport function softmax(logits: readonly number[], temperature = 1): number[] {\n  if (!logits.length) return [];\n  if (temperature <= 0) {\n    const best = logits.indexOf(Math.max(...logits));\n    return logits.map((_, i) => (i === best ? 1 : 0));\n  }\n  const max = Math.max(...logits);\n  const exps = logits.map((z) => Math.exp((z - max) / temperature));\n  const sum = exps.reduce((s, x) => s + x, 0);\n  return exps.map((x) => x / sum);\n}"
@@ -17,29 +13,5 @@ export const SNIPPETS: Record<string, { file: string; code: string }> = {
   "sample": {
     "file": "src/app/ai-playground/core/sampling.ts",
     "code": "/** Amostragem por transformada inversa: sorteia u ∈ [0, 1) e acumula até ultrapassar u */\nexport function sample(probs: readonly number[], random: () => number): number {\n  const u = random();\n  let acc = 0;\n  let last = -1;\n  for (let i = 0; i < probs.length; i++) {\n    if (probs[i] <= 0) continue;\n    acc += probs[i];\n    last = i;\n    if (u < acc) return i;\n  }\n  return last;\n}"
-  },
-  "terms": {
-    "file": "src/app/ai-playground/core/text.ts",
-    "code": "/** Termos normalizados: minúsculas, sem acentos, sem stopwords e sem letras isoladas */\nexport function terms(text: string, options: TermOptions = {}): string[] {\n  const removeStop = options.stopwords ?? true;\n  return words(text)\n    .map((w) => stripAccents(w.toLowerCase()))\n    .filter((w) => (w.length > 1 || /\\d/.test(w)) && !(removeStop && STOPWORDS.has(w)));\n}"
-  },
-  "pieces": {
-    "file": "src/app/ai-playground/core/token-pieces.ts",
-    "code": "/**\n * Tokens BPE byte-level nem sempre caem em fronteiras de caractere: \"🤖\" (4 bytes UTF-8) pode ser\n * dividido em 3 tokens, e decodificar cada um sozinho daria \"�\". Quando o texto decodificado tem\n * caracteres de substituição, junta os próximos tokens (até 3) até que o caractere fique completo.\n */\nexport function groupPieces(ids: readonly number[], decode: (ids: number[]) => string): TokenPiece[] {\n  const pieces: TokenPiece[] = [];\n  let offset = 0;\n  for (let i = 0; i < ids.length; ) {\n    let group = [ids[i]];\n    let text = decode(group);\n    const bad = badCount(text);\n    if (bad) {\n      for (let extra = 1; extra <= 3 && i + extra < ids.length; extra++) {\n        const candidate = ids.slice(i, i + extra + 1);\n        const decoded = decode(candidate);\n        if (badCount(decoded) < bad) {\n          group = candidate;\n          text = decoded;\n          break;\n        }\n      }\n    }\n    pieces.push({ ids: group, text, start: offset, end: offset + text.length, bytes: encoder.encode(text).length });\n    offset += text.length;\n    i += group.length;\n  }\n  return pieces;\n}"
-  },
-  "tokenize": {
-    "file": "src/app/ai-playground/core/tokenizer.core.ts",
-    "code": "/** Tokens especiais (<|endoftext|> etc.) digitados pelo usuário são tratados como texto comum */\nconst options = { disallowedSpecial: new Set<string>() };\n\nexport function tokenize(text: string): TokenizeResult {\n  const ids = encode(text, options);\n  return { ids, pieces: groupPieces(ids, (group) => decode(group)) };\n}\n\nexport const countTokens = (texts: readonly string[]): number[] => texts.map((t) => encode(t, options).length);"
-  },
-  "tfidf": {
-    "file": "src/app/ai-playground/core/vector.ts",
-    "code": "/**\n * Ajusta o IDF ao corpus: idf(t) = ln((1 + N) / (1 + df(t))) + 1 (suavizado, como no scikit-learn).\n * Termos presentes em todos os documentos ainda pesam 1; termos raros pesam mais.\n */\nexport function fitTfIdf(documents: readonly (readonly string[])[]): TfIdfModel {\n  const df = new Map<string, number>();\n  for (const doc of documents) for (const t of new Set(doc)) df.set(t, (df.get(t) ?? 0) + 1);\n  const n = documents.length;\n  const idf = new Map<string, number>();\n  for (const [t, f] of df) idf.set(t, Math.log((1 + n) / (1 + f)) + 1);\n  return { vocabulary: [...df.keys()].sort(), idf, df, documents: n };\n}\n\n/** Vetor de um texto: tf(t) × idf(t); termos fora do vocabulário são ignorados */\nexport function vectorize(model: TfIdfModel, termList: readonly string[], useIdf = true): Map<string, number> {\n  const v = new Map<string, number>();\n  for (const t of termList) {\n    const idf = model.idf.get(t);\n    if (idf === undefined) continue;\n    v.set(t, (v.get(t) ?? 0) + (useIdf ? idf : 1));\n  }\n  return v;\n}"
-  },
-  "cosine": {
-    "file": "src/app/ai-playground/core/vector.ts",
-    "code": "/** cos(θ) = (A · B) / (‖A‖ ‖B‖); 0 quando algum vetor é nulo */\nexport function cosine(a: SparseVector, b: SparseVector): number {\n  const d = norm(a) * norm(b);\n  return d === 0 ? 0 : dot(a, b) / d;\n}"
-  },
-  "pca": {
-    "file": "src/app/ai-playground/core/vector.ts",
-    "code": "/**\n * PCA em 2 dimensões pela matriz de Gram dos vetores centrados (n × n, com n pequeno):\n * autovetores por Jacobi; coordenada do ponto i no eixo k = √λk · uk[i].\n */\nexport function pca2d(vectors: readonly SparseVector[]): Projection {\n  const n = vectors.length;\n  if (n === 0) return { points: [], explained: [0, 0] };\n  const terms = [...new Set(vectors.flatMap((v) => [...v.keys()]))];\n  const mean = new Map(terms.map((t) => [t, vectors.reduce((s, v) => s + (v.get(t) ?? 0), 0) / n]));\n  const centered = vectors.map((v) => terms.map((t) => (v.get(t) ?? 0) - (mean.get(t) ?? 0)));\n  const gram = centered.map((a) => centered.map((b) => a.reduce((s, x, k) => s + x * b[k], 0)));\n  const { values, vectors: eig } = jacobi(gram);\n  const order = values.map((_, i) => i).sort((i, j) => values[j] - values[i]);\n  const total = values.reduce((s, v) => s + Math.max(0, v), 0);\n  const axis = (k: number) => {\n    const idx = order[k];\n    if (idx === undefined || values[idx] <= 1e-12) return { coords: new Array<number>(n).fill(0), share: 0 };\n    let col = eig.map((row) => row[idx]);\n    // Sinal determinístico: o maior componente em módulo fica positivo\n    const big = col.reduce((m, x) => (Math.abs(x) > Math.abs(m) ? x : m), 0);\n    if (big < 0) col = col.map((x) => -x);\n    const s = Math.sqrt(values[idx]);\n    return { coords: col.map((x) => x * s), share: total ? values[idx] / total : 0 };\n  };\n  const a = axis(0);\n  const b = axis(1);\n  return { points: a.coords.map((x, i) => ({ x, y: b.coords[i] })), explained: [a.share, b.share] };\n}"
   }
 };

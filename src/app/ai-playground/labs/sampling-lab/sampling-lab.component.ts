@@ -6,6 +6,20 @@ import { labPairs } from '../../shared/ai-text';
 import { SNIPPETS } from './sampling-lab.snippets';
 import { CODE, EDUCATION, PRESETS, SCENARIOS, TEXT } from './sampling.content';
 
+export interface Candidate {
+  token: string;
+  logit: number;
+}
+
+export const CANDIDATE_LIMITS = { min: 2, max: 12, logit: 1000, token: 24 } as const;
+
+/** Formas de distribuição prontas (logits) para n candidatos */
+export function shapeLogits(shape: 'uniform' | 'peaked' | 'tail' | 'bimodal', n: number): number[] {
+  return Array.from({ length: n }, (_, i) =>
+    shape === 'uniform' ? 0 : shape === 'peaked' ? (i === 0 ? 6 : -i * 0.5) : shape === 'tail' ? +(2 * Math.log(1 / (i + 1)) + 3).toFixed(2) : i < 2 ? 3 : -1 - i * 0.3,
+  );
+}
+
 interface Samples {
   key: string;
   counts: number[];
@@ -36,17 +50,26 @@ export class SamplingLabComponent {
   readonly seed = signal(42);
   private random = rng(42);
   private readonly samples = signal<Samples>({ key: '', counts: [], total: 0, history: [] });
+  /** Candidatos editados (valem só para o cenário em que foram feitos) */
+  readonly edits = signal<{ scenarioId: string; candidates: Candidate[] } | null>(null);
+  readonly limits = CANDIDATE_LIMITS;
 
   readonly scenario = computed(() => SCENARIOS.find((s) => s.id === this.scenarioId()) ?? SCENARIOS[0]);
   readonly config = computed<SamplingConfig>(() => ({ temperature: this.temperature(), topK: this.topK(), topP: this.topP() }));
-  readonly logits = computed(() => this.scenario().candidates.map((c) => c.logit));
+  readonly candidates = computed<Candidate[]>(() => {
+    const e = this.edits();
+    if (e && e.scenarioId === this.scenarioId()) return e.candidates;
+    return this.scenario().candidates.map((c) => ({ token: this.i18n.t(c.token), logit: c.logit }));
+  });
+  readonly isEdited = computed(() => this.edits()?.scenarioId === this.scenarioId());
+  readonly logits = computed(() => this.candidates().map((c) => c.logit));
   readonly dist = computed(() => distribution(this.logits(), this.config()));
   readonly topProb = computed(() => Math.max(...this.dist().probs));
-  private readonly key = computed(() => JSON.stringify([this.scenarioId(), this.config()]));
+  private readonly key = computed(() => JSON.stringify([this.scenarioId(), this.config(), this.candidates()]));
   readonly rows = computed(() => {
     const d = this.dist();
     const original = softmax(this.logits(), 1);
-    return this.scenario().candidates.map((c, i) => ({ token: this.i18n.t(c.token), logit: c.logit, original: original[i], base: d.base[i], prob: d.probs[i], removedBy: d.removedBy[i] }));
+    return this.candidates().map((c, i) => ({ token: c.token, logit: c.logit, original: original[i], base: d.base[i], prob: d.probs[i], removedBy: d.removedBy[i] }));
   });
   readonly current = computed(() => {
     const s = this.samples();
@@ -62,9 +85,45 @@ export class SamplingLabComponent {
     [...PRESETS.map((p) => ({ id: p.id, name: this.i18n.t(p.name), config: p.config })), { id: 'current', name: this.t().current, config: this.config() }].map((p) => {
       const d = distribution(this.logits(), p.config);
       const best = d.probs.indexOf(Math.max(...d.probs));
-      return { ...p, top: this.i18n.t(this.scenario().candidates[best].token), topProb: d.probs[best], kept: d.kept, entropy: d.entropy };
+      return { ...p, top: this.candidates()[best]?.token ?? '', topProb: d.probs[best], kept: d.kept, entropy: d.entropy };
     }),
   );
+
+  private editCandidates(fn: (list: Candidate[]) => Candidate[]): void {
+    const next = fn(this.candidates().map((c) => ({ ...c })));
+    if (next.length < CANDIDATE_LIMITS.min || next.length > CANDIDATE_LIMITS.max) return;
+    this.edits.set({ scenarioId: this.scenarioId(), candidates: next });
+    if (this.topK() > next.length) this.topK.set(next.length);
+  }
+
+  setLogit(i: number, raw: string): void {
+    const v = Number(raw);
+    if (!Number.isFinite(v)) return;
+    this.editCandidates((list) => list.map((c, k) => (k === i ? { ...c, logit: Math.max(-CANDIDATE_LIMITS.logit, Math.min(CANDIDATE_LIMITS.logit, v)) } : c)));
+  }
+
+  setToken(i: number, raw: string): void {
+    this.editCandidates((list) => list.map((c, k) => (k === i ? { ...c, token: raw.slice(0, CANDIDATE_LIMITS.token) } : c)));
+  }
+
+  addCandidate(): void {
+    this.editCandidates((list) => [...list, { token: `${this.t().newToken}${list.length + 1}`, logit: Math.min(...list.map((c) => c.logit)) - 0.5 }]);
+  }
+
+  removeCandidate(i: number): void {
+    this.editCandidates((list) => list.filter((_, k) => k !== i));
+  }
+
+  applyShape(shape: 'uniform' | 'peaked' | 'tail' | 'bimodal' | 'huge'): void {
+    this.editCandidates((list) => {
+      const logits = shape === 'huge' ? list.map((c) => c.logit * 100) : shapeLogits(shape, list.length);
+      return list.map((c, i) => ({ ...c, logit: Math.max(-CANDIDATE_LIMITS.logit, Math.min(CANDIDATE_LIMITS.logit, logits[i])) }));
+    });
+  }
+
+  restoreScenario(): void {
+    this.edits.set(null);
+  }
 
   pct(x: number): string {
     return `${(x * 100).toFixed(1)}%`;

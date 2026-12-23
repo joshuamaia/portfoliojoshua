@@ -16,6 +16,11 @@ export const STATE_NAMES: Record<AgentState, L> = {
 };
 
 export const CODE: CodeRef[] = [
+  { id: 'validate-plan', title: l('Validação do plano antes da execução (agent.custom.ts)', 'Plan validation before execution (agent.custom.ts)') },
+  { id: 'custom-scenario', title: l('Cenário personalizado sobre a mesma máquina de estados (agent.custom.ts)', 'Custom scenario on the same state machine (agent.custom.ts)') },
+  { id: 'llm-plan', title: l('Plano do LLM: JSON.parse + validação (agent.custom.ts)', 'LLM plan: JSON.parse + validation (agent.custom.ts)') },
+  { id: 'llm-planning', title: l('Chamada opcional ao LLM local (agent-lab.component.ts)', 'Optional local LLM call (agent-lab.component.ts)') },
+  { id: 'guardrails', title: l('Guardrails compartilhados com o Pipeline (core/guardrails.ts)', 'Guardrails shared with the Pipeline (core/guardrails.ts)') },
   { id: 'state-machine', title: l('Máquina de estados do agente (agent.engine.ts)', 'Agent state machine (agent.engine.ts)') },
   { id: 'planner', title: l('Planejador por regras (agent.engine.ts)', 'Rule-based planner (agent.engine.ts)') },
   { id: 'tool-search', title: l('Ferramenta de busca (agent.tools.ts)', 'Search tool (agent.tools.ts)') },
@@ -67,6 +72,31 @@ export const TEXT = {
   conclusionNote: l('Texto montado por modelo de frase a partir das observações (não gerado por IA).', 'Text assembled from a sentence template using the observations (not AI-generated).'),
   failed: l('Execução interrompida', 'Execution stopped'),
   tools: l('Ferramentas disponíveis', 'Available tools'),
+  skippedStatus: l('não executado', 'skipped'),
+  custom: l('Cenário personalizado', 'Custom scenario'),
+  customText: l('Monte a sequência de ferramentas, a condição de conclusão e execute com a mesma máquina de estados (falhas, retentativas e limite de iterações valem igual). O plano é validado antes de rodar.', 'Build the tool sequence and the completion condition, then run it with the same state machine (failures, retries and the iteration limit apply the same way). The plan is validated before running.'),
+  stepTool: l('Ferramenta do passo {n}', 'Tool of step {n}'),
+  stepInput: l('Entrada do passo {n}', 'Input of step {n}'),
+  addStep: l('Adicionar passo', 'Add step'),
+  removeStep: l('Remover passo {n}', 'Remove step {n}'),
+  up: l('Subir passo {n}', 'Move step {n} up'),
+  down: l('Descer passo {n}', 'Move step {n} down'),
+  completion: l('Condição de conclusão', 'Completion condition'),
+  completion_all: l('Todos os passos precisam dar certo', 'Every step must succeed'),
+  'completion_first': l('Para no primeiro sucesso', 'Stop at the first success'),
+  'completion_best-effort': l('Melhor esforço (falhas não interrompem)', 'Best effort (failures do not stop the run)'),
+  calcHint: l('Na calculadora, {1} usa o primeiro número do resultado do passo 1.', 'In the calculator, {1} uses the first number of step 1’s result.'),
+  runCustom: l('Usar o cenário personalizado', 'Use the custom scenario'),
+  usingCustom: l('Executando o cenário personalizado.', 'Running the custom scenario.'),
+  backToRules: l('Voltar ao planejador por regras', 'Back to the rule-based planner'),
+  invalidPlan: l('Plano inválido', 'Invalid plan'),
+  llmTitle: l('Planejamento por LLM local (opcional)', 'Local LLM planning (optional)'),
+  llmText: l('O modelo recebe o objetivo e a lista de ferramentas e devolve um plano em JSON. Nada é executado direto: o JSON é lido com JSON.parse e passa pela mesma validação do plano manual (lista de ferramentas permitidas, ids conhecidos, expressões só com números e operadores). O pedido ao modelo é em inglês, porque os modelos pequenos seguem melhor instruções nesse idioma.', 'The model gets the goal and the tool list and returns a JSON plan. Nothing runs directly: the JSON is read with JSON.parse and goes through the same validation as the manual plan (tool allowlist, known ids, expressions with numbers and operators only). The request to the model is in English, because small models follow instructions better in that language.'),
+  llmPlan: l('Pedir um plano ao LLM', 'Ask the LLM for a plan'),
+  llmBusy: l('Gerando plano…', 'Generating plan…'),
+  llmRaw: l('Resposta bruta do modelo', 'Raw model reply'),
+  llmValid: l('Plano válido: {n} passo(s).', 'Valid plan: {n} step(s).'),
+  llmAccept: l('Usar este plano', 'Use this plan'),
 };
 
 export const EDUCATION: AiEducation = {
@@ -89,6 +119,15 @@ export const EDUCATION: AiEducation = {
     { name: l('Planejamento por regras', 'Rule-based planning'), text: l('Correspondência de termos-chave normalizados no objetivo com planos predefinidos.', 'Matching normalized keywords in the goal against predefined plans.') },
     { name: l('Retentativa com limite', 'Bounded retry'), text: l('Falhas e resultados insuficientes são repetidos até N vezes; um limite global de iterações impede laços infinitos.', 'Failures and insufficient results are retried up to N times; a global iteration limit prevents infinite loops.') },
     { name: l('Ferramentas', 'Tools'), text: l('Busca TF-IDF, avaliador de expressões sem eval, extração por expressões regulares e consulta com filtro/agrupamento.', 'TF-IDF search, an eval-free expression evaluator, regex extraction and a filter/group query.') },
+  ],
+  math: l(
+    'Laço do agente: enquanto não(objetivo atingido) e iteração < limite: ação ← política(estado); observação ← ferramenta(ação); estado ← estado ∪ observação.\nCom retries: tentativas ≤ 1 + maxRetries; espera exponencial = base · 2^tentativa.',
+    'Agent loop: while not(goal reached) and iteration < limit: action ← policy(state); observation ← tool(action); state ← state ∪ observation.\nWith retries: attempts ≤ 1 + maxRetries; exponential backoff = base · 2^attempt.',
+  ),
+  technologies: ['ReAct', 'Function calling / tool use', 'JSON Schema', 'Model Context Protocol (MCP)', 'Guardrails'],
+  examples: [
+    l('Monte um objetivo personalizado com três ferramentas e a condição “primeiro sucesso”: o agente para na primeira que funcionar.', 'Build a custom goal with three tools and the “first success” condition: the agent stops at the first one that works.'),
+    l('Force a falha de uma ferramenta e veja as novas tentativas, o limite de iterações e o resultado parcial.', 'Force a tool failure and watch the retries, the iteration limit and the partial result.'),
   ],
   limitations: [
     l('Não há raciocínio: objetivos fora das regras não são atendidos, e o plano não se adapta às observações.', 'There is no reasoning: goals outside the rules are not handled, and the plan does not adapt to observations.'),

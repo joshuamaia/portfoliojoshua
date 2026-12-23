@@ -28,3 +28,12 @@
 .ag-log .ag-error{border-color:var(--danger)}
 .ag-n{color:var(--text-soft)}
 @media (prefers-reduced-motion:reduce){.ag-state{transition:none}.ag-on{transform:none}}
+.ag-skipped .ag-status{color:var(--text-soft)}
+.ag-steps{display:grid;gap:8px;margin:10px 0;padding:0;list-style:none}
+.ag-steps li{display:grid;grid-template-columns:auto minmax(0,160px) minmax(0,1fr) auto;gap:6px;align-items:center}
+.ag-steps select,.ag-steps input{min-width:0;padding:5px 8px;border:1px solid var(--border-strong);border-radius:var(--radius-sm);background:var(--surface);color:var(--text);font:inherit;font-size:.86rem}
+.ag-step-actions{display:flex;gap:4px}
+.ag-inline{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0;max-width:100%}
+.ag-inline select{min-width:0;max-width:100%}
+.ag-raw{max-height:200px;overflow:auto;white-space:pre-wrap}
+@media (max-width:560px){.ag-steps li{grid-template-columns:auto minmax(0,1fr)}.ag-steps li>input,.ag-steps li>select:nth-of-type(2),.ag-step-actions{grid-column:2}}

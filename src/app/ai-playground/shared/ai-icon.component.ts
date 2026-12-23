@@ -47,6 +47,50 @@ import { AiLabId } from '../ai-lab.model';
           <rect x="24" y="22" width="18" height="20" rx="2" class="ai-soft" />
           <rect x="44" y="22" width="12" height="20" rx="2" class="ai-b" />
         }
+        @case ('local-llm') {
+          <rect x="6" y="8" width="44" height="30" rx="6" class="ai-frame" />
+          <path d="M14 38l-4 12 14 -12" class="ai-soft" />
+          <path d="M14 20h28M14 28h18" class="ai-line" />
+          <rect x="40" y="40" width="20" height="16" rx="3" class="ai-a" />
+          <path d="M44 48h12" class="ai-line" />
+        }
+        @case ('attention') {
+          <circle cx="10" cy="48" r="5" class="ai-soft" />
+          <circle cx="26" cy="48" r="5" class="ai-a" />
+          <circle cx="42" cy="48" r="5" class="ai-soft" />
+          <circle cx="56" cy="48" r="5" class="ai-b" />
+          <path d="M26 42C26 18 56 18 56 42M26 42C26 26 42 26 42 42M26 42C26 30 10 30 10 42" class="ai-line" />
+        }
+        @case ('prompt') {
+          <rect x="6" y="8" width="52" height="48" rx="5" class="ai-soft" />
+          <path d="M14 20l8 6 -8 6" class="ai-line" />
+          <rect x="26" y="24" width="24" height="5" rx="2" class="ai-a" />
+          <rect x="14" y="38" width="36" height="5" rx="2" class="ai-b" />
+        }
+        @case ('vector-search') {
+          <circle cx="16" cy="40" r="4" class="ai-soft" />
+          <circle cx="30" cy="16" r="4" class="ai-soft" />
+          <circle cx="48" cy="44" r="4" class="ai-b" />
+          <circle cx="40" cy="30" r="5" class="ai-a" />
+          <circle cx="40" cy="30" r="14" class="ai-line" />
+          <path d="M50 40l10 10" class="ai-line" />
+        }
+        @case ('neural-network') {
+          <circle cx="10" cy="20" r="5" class="ai-a" />
+          <circle cx="10" cy="44" r="5" class="ai-a" />
+          <circle cx="32" cy="12" r="5" class="ai-soft" />
+          <circle cx="32" cy="32" r="5" class="ai-soft" />
+          <circle cx="32" cy="52" r="5" class="ai-soft" />
+          <circle cx="54" cy="32" r="6" class="ai-b" />
+          <path d="M15 20l12 -8M15 20l12 12M15 44l12 -12M15 44l12 8M37 12l12 18M37 32h11M37 52l12 -18" class="ai-line" />
+        }
+        @case ('pipeline') {
+          <rect x="2" y="24" width="14" height="16" rx="3" class="ai-a" />
+          <rect x="25" y="8" width="14" height="16" rx="3" class="ai-soft" />
+          <rect x="25" y="40" width="14" height="16" rx="3" class="ai-soft" />
+          <rect x="48" y="24" width="14" height="16" rx="3" class="ai-b" />
+          <path d="M16 30l9 -12M16 34l9 12M39 16l9 12M39 48l9 -12" class="ai-line" />
+        }
       }
     </svg>
   `,

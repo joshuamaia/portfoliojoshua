@@ -37,7 +37,8 @@
               "src/llms.txt",
               "src/assets",
               { "glob": "pdf.worker.min.mjs", "input": "node_modules/pdfjs-dist/legacy/build", "output": "assets/pdfjs" },
-              { "glob": "sql-wasm-browser.wasm", "input": "node_modules/sql.js/dist", "output": "assets/sqljs" }
+              { "glob": "sql-wasm-browser.wasm", "input": "node_modules/sql.js/dist", "output": "assets/sqljs" },
+              { "glob": "ort-wasm-simd-threaded.asyncify.{mjs,wasm}", "input": "node_modules/onnxruntime-web/dist", "output": "assets/ort" }
             ],
             "styles": ["src/bootstrap-subset.scss", "src/styles.css", { "input": "src/styles/bpmn.css", "bundleName": "bpmn", "inject": false }],
             "stylePreprocessorOptions": {

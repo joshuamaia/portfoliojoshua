@@ -2,7 +2,7 @@
 /*
  * Executa o Lighthouse (via npx, sem dependência no projeto) sobre o build em docs/,
  * servido com gzip como no GitHub Pages, nos perfis mobile e desktop.
- * Uso: npm run build && npm run lighthouse
+ * Uso: npm run build && npm run lighthouse [-- /pagina/ /outra/]
  * Relatórios JSON em e2e/results/lighthouse/.
  */
 import { execFile } from 'node:child_process';
@@ -17,7 +17,9 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const out = join(root, 'e2e', 'results', 'lighthouse');
 mkdirSync(out, { recursive: true });
 
-const pages = ['/', '/trabalhos/', '/projetos/', '/acessibilidade/', '/explore/architecture/'];
+const DEFAULT_PAGES = ['/', '/trabalhos/', '/projetos/', '/acessibilidade/', '/explore/architecture/'];
+const pages = process.argv.slice(2).filter((a) => a.startsWith('/'));
+if (!pages.length) pages.push(...DEFAULT_PAGES);
 const chrome = findChrome();
 const { server, url } = await serveStatic(join(root, 'docs'));
 const npx = process.platform === 'win32' ? 'npx.cmd' : 'npx';
@@ -48,7 +50,7 @@ try {
       const a = report.audits;
       rows.push(
         `${preset.padEnd(8)} ${page.padEnd(24)} perf ${score('performance')} · a11y ${score('accessibility')} · bp ${score('best-practices')} · seo ${score('seo')}` +
-          ` | LCP ${a['largest-contentful-paint'].displayValue} · CLS ${a['cumulative-layout-shift'].displayValue} · TBT ${a['total-blocking-time'].displayValue}`,
+          ` | FCP ${a['first-contentful-paint'].displayValue} · LCP ${a['largest-contentful-paint'].displayValue} · SI ${a['speed-index'].displayValue} · CLS ${a['cumulative-layout-shift'].displayValue} · TBT ${a['total-blocking-time'].displayValue}`,
       );
     }
   }

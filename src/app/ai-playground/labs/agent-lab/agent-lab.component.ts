@@ -7,13 +7,27 @@ import { SNIPPETS } from './agent-lab.snippets';
 import { CODE, EDUCATION, STATE_NAMES, TEXT } from './agent.content';
 import { AgentConfig, AgentRun, CYCLE, LIMITS, StepStatus, createRun, isFinished, runToEnd, step } from './agent.engine';
 import { SCENARIOS, Scenario, display } from './agent.scenarios';
-import { TOOLS, ToolId } from './agent.tools';
+import { TOOLS, ToolId, DOCUMENTS } from './agent.tools';
+import { COMPLETIONS, CUSTOM_LIMITS, Completion, CustomStep, DATA_PRESETS, buildCustomScenario, parseLlmPlan, planPrompt, validatePlan } from './agent.custom';
+import { ModelManagerService } from '../../core/runtime/model-manager.service';
+import { ModelPanelComponent, runtimeErrorText } from '../../shared/model-panel.component';
+import { AiStorageService } from '../../shared/ai-storage.service';
+import { L } from '../../../i18n/i18n';
+
+const isStep = (v: unknown): v is CustomStep => typeof v === 'object' && v !== null && typeof (v as CustomStep).tool === 'string' && typeof (v as CustomStep).input === 'string';
+const isStepList = (v: unknown): v is CustomStep[] => Array.isArray(v) && v.length <= CUSTOM_LIMITS.steps && v.every(isStep) && !validatePlan(v).errors.length;
+
+const DEFAULT_STEPS: CustomStep[] = [
+  { tool: 'data', input: 'pending-points' },
+  { tool: 'data', input: 'team-capacity' },
+  { tool: 'calculator', input: '{2} * 0.9 - {1}' },
+];
 
 const AUTO_MS = 650;
 
 @Component({
   selector: 'app-agent-lab',
-  imports: [AiLabPageComponent],
+  imports: [AiLabPageComponent, ModelPanelComponent],
   templateUrl: './agent-lab.component.html',
   styleUrl: './agent-lab.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -30,6 +44,23 @@ export class AgentLabComponent {
   readonly cycle = CYCLE;
   readonly limits = LIMITS;
   readonly display = display;
+  readonly manager = inject(ModelManagerService);
+  private readonly storage = inject(AiStorageService);
+  readonly completions = COMPLETIONS;
+  readonly customLimits = CUSTOM_LIMITS;
+  readonly dataPresets = DATA_PRESETS;
+  readonly documentIds = Object.keys(DOCUMENTS);
+  readonly llm = this.manager.activeLlm;
+
+  /** Plano personalizado (persistido só se for válido) */
+  readonly customSteps = signal<CustomStep[]>(this.storage.read('agent', 'custom', isStepList, DEFAULT_STEPS));
+  readonly completion = signal<Completion>('all');
+  readonly usingCustom = signal(false);
+  readonly customCheck = computed(() => validatePlan(this.customSteps()));
+  readonly llmRaw = signal('');
+  readonly llmBusy = signal(false);
+  readonly llmError = signal('');
+  readonly llmPlan = signal<{ steps: CustomStep[]; errors: L[] } | null>(null);
 
   readonly goal = signal(this.i18n.t(SCENARIOS[0].goal));
   readonly failureRate = signal(0);
@@ -50,7 +81,7 @@ export class AgentLabComponent {
   });
   readonly statusText = computed<Record<StepStatus, string>>(() => {
     const t = this.t();
-    return { pending: t.pending, running: t.running, done: t.doneStatus, failed: t.failedStatus };
+    return { pending: t.pending, running: t.running, done: t.doneStatus, failed: t.failedStatus, skipped: t.skippedStatus };
   });
 
   constructor() {
@@ -58,10 +89,100 @@ export class AgentLabComponent {
   }
 
   private fresh(): AgentRun {
-    return createRun(this.goal(), this.i18n.lang() === 'en' ? 'en' : 'pt');
+    const lang = this.i18n.lang() === 'en' ? 'en' : 'pt';
+    const check = validatePlan(this.customSteps());
+    const preset = this.usingCustom() && !check.errors.length ? buildCustomScenario(this.goal(), check.steps, this.completion()) : null;
+    return createRun(this.goal(), lang, preset);
+  }
+
+  // ---------- cenário personalizado ----------
+  private setSteps(steps: CustomStep[]): void {
+    this.customSteps.set(steps);
+    const valid = !validatePlan(steps).errors.length;
+    if (valid) this.storage.write('agent', 'custom', steps);
+    // Plano inválido nunca roda: volta ao planejador por regras até ser corrigido
+    if (!valid) this.usingCustom.set(false);
+    if (this.usingCustom() || !valid) this.reset();
+  }
+
+  defaultInput(tool: ToolId): string {
+    return tool === 'search' ? (this.i18n.lang() === 'en' ? 'connection pool' : 'pool de conexões') : tool === 'calculator' ? '1 + 1' : tool === 'document' ? this.documentIds[0] : DATA_PRESETS[0].id;
+  }
+
+  setStepTool(i: number, tool: string): void {
+    if (!TOOLS.some((t) => t.id === tool)) return;
+    this.setSteps(this.customSteps().map((s, k) => (k === i ? { tool: tool as ToolId, input: this.defaultInput(tool as ToolId) } : s)));
+  }
+
+  setStepInput(i: number, input: string): void {
+    this.setSteps(this.customSteps().map((s, k) => (k === i ? { ...s, input: input.slice(0, CUSTOM_LIMITS.input) } : s)));
+  }
+
+  addStep(): void {
+    if (this.customSteps().length < CUSTOM_LIMITS.steps) this.setSteps([...this.customSteps(), { tool: 'search', input: this.defaultInput('search') }]);
+  }
+
+  removeStep(i: number): void {
+    this.setSteps(this.customSteps().filter((_, k) => k !== i));
+  }
+
+  moveStep(i: number, delta: number): void {
+    const list = [...this.customSteps()];
+    const j = i + delta;
+    if (j < 0 || j >= list.length) return;
+    [list[i], list[j]] = [list[j], list[i]];
+    this.setSteps(list);
+  }
+
+  setCompletion(value: string): void {
+    if (COMPLETIONS.includes(value as Completion)) this.completion.set(value as Completion);
+    if (this.usingCustom()) this.reset();
+  }
+
+  useCustom(on: boolean): void {
+    this.usingCustom.set(on);
+    this.reset();
+  }
+
+  // #region snippet:llm-planning
+  /** Planejamento opcional por LLM local: a resposta só vira plano depois de passar por validatePlan */
+  async planWithLlm(): Promise<void> {
+    const model = this.llm();
+    if (!model || this.llmBusy()) return;
+    this.llmBusy.set(true);
+    this.llmError.set('');
+    this.llmPlan.set(null);
+    try {
+      const res = await this.manager.generate(model.id, [{ role: 'user', content: planPrompt(this.goal()) }], { temperature: 0, topP: 1, maxNewTokens: 160, repetitionPenalty: 1.1 });
+      this.llmRaw.set(res.text);
+      this.llmPlan.set(parseLlmPlan(res.text));
+    } catch (e) {
+      this.llmError.set(runtimeErrorText(e instanceof Error ? e.message : String(e), (x) => this.i18n.t(x)));
+    } finally {
+      this.llmBusy.set(false);
+    }
+  }
+  // #endregion
+
+  completionName(c: Completion): string {
+    const t = this.t();
+    return c === 'all' ? t.completion_all : c === 'first' ? t.completion_first : t['completion_best-effort'];
+  }
+
+  fmtN(text: string, n: number): string {
+    return text.replace('{n}', String(n));
+  }
+
+  acceptLlmPlan(): void {
+    const p = this.llmPlan();
+    if (!p || p.errors.length || !p.steps.length) return;
+    this.customSteps.set(p.steps);
+    this.storage.write('agent', 'custom', p.steps);
+    this.useCustom(true);
   }
 
   choose(s: Scenario): void {
+    this.usingCustom.set(false);
     this.goal.set(this.i18n.t(s.goal));
     this.reset();
   }

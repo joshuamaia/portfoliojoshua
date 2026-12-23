@@ -13,6 +13,12 @@ const AI_LAB_LOADERS: Record<AiLabId, Loader> = {
   sampling: () => import('./labs/sampling-lab/sampling-lab.component').then((m) => m.SamplingLabComponent),
   agent: () => import('./labs/agent-lab/agent-lab.component').then((m) => m.AgentLabComponent),
   'context-window': () => import('./labs/context-lab/context-lab.component').then((m) => m.ContextLabComponent),
+  'local-llm': () => import('./labs/llm-lab/llm-lab.component').then((m) => m.LlmLabComponent),
+  attention: () => import('./labs/attention-lab/attention-lab.component').then((m) => m.AttentionLabComponent),
+  prompt: () => import('./labs/prompt-lab/prompt-lab.component').then((m) => m.PromptLabComponent),
+  'vector-search': () => import('./labs/vector-lab/vector-lab.component').then((m) => m.VectorLabComponent),
+  'neural-network': () => import('./labs/neural-lab/neural-lab.component').then((m) => m.NeuralLabComponent),
+  pipeline: () => import('./labs/pipeline-lab/pipeline-lab.component').then((m) => m.PipelineLabComponent),
 };
 
 /** Título da aba: "<laboratório> · AI Playground" (o SeoService acrescenta o nome do autor) */

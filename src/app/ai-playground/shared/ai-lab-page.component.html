@@ -11,8 +11,8 @@
     <span class="eyebrow">{{ ai.eyebrow }} · {{ ai.complexityLabel }}: {{ ai.complexity[lab.complexity] }}</span>
     <h1 class="page-title">{{ i18n.t(lab.name) }}</h1>
     <p class="page-subtitle">{{ i18n.t(lab.description) }}</p>
+    <app-ai-badges [badges]="lab.badges" [label]="ai.badgesLabel"></app-ai-badges>
     <ul class="ai-tags">
-      <li class="ai-tag ai-local"><fa-icon [icon]="faMicrochip"></fa-icon> {{ ai.local }}</li>
       <li class="ai-tag ai-real"><strong>{{ ai.realLabel }}:</strong> {{ i18n.t(lab.real) }}</li>
       @if (lab.simulated) {
         <li class="ai-tag ai-sim"><strong>{{ ai.simulatedLabel }}:</strong> {{ i18n.t(lab.simulated) }}</li>
@@ -41,6 +41,12 @@
         <div><dt>{{ ai.corporate }}</dt><dd>{{ i18n.t(e.corporate) }}</dd></div>
       </dl>
     </details>
+    @if (e.math) {
+      <details class="lab-details">
+        <summary>{{ ai.math }}</summary>
+        <p class="lab-steps ai-math">{{ i18n.t(e.math) }}</p>
+      </details>
+    }
     <details class="lab-details">
       <summary>{{ ai.algorithms }}</summary>
       <dl class="lab-concepts">
@@ -48,6 +54,15 @@
           <div><dt>{{ i18n.t(a.name) }}</dt><dd>{{ i18n.t(a.text) }}</dd></div>
         }
       </dl>
+    </details>
+    <details class="lab-details">
+      <summary>{{ ai.examples }}</summary>
+      <ul class="lab-steps">
+        @for (x of e.examples; track $index) {
+          <li>{{ i18n.t(x) }}</li>
+        }
+      </ul>
+      <p class="lab-steps"><strong>{{ ai.technologies }}:</strong> {{ e.technologies.join(' · ') }}</p>
     </details>
     <details class="lab-details">
       <summary>{{ ai.limitations }}</summary>

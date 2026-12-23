@@ -3,11 +3,17 @@ import { ready, withPrefs } from './helpers';
 
 const LABS: [id: string, name: string][] = [
   ['tokenization', 'Tokenization Lab'],
-  ['embeddings', 'Embedding & Similarity Lab'],
-  ['rag', 'RAG Lab'],
-  ['sampling', 'Temperature & Sampling Lab'],
-  ['agent', 'AI Agent Lab'],
+  ['attention', 'Attention & Transformer Lab'],
   ['context-window', 'Context Window Lab'],
+  ['local-llm', 'Local LLM Lab'],
+  ['sampling', 'Temperature & Sampling Lab'],
+  ['prompt', 'Prompt Engineering Lab'],
+  ['embeddings', 'Embedding & Similarity Lab'],
+  ['vector-search', 'Vector Search Lab'],
+  ['neural-network', 'Neural Network Lab'],
+  ['rag', 'RAG Lab'],
+  ['agent', 'AI Agent Lab'],
+  ['pipeline', 'AI Pipeline Lab'],
 ];
 
 /** Falha se a página pedir algo fora do próprio site (nenhuma API de IA) ou registrar violação de CSP/erros */
@@ -29,7 +35,7 @@ test.beforeEach(async ({ page }) => {
   await withPrefs(page, { lang: 'pt-BR', theme: 'light' });
 });
 
-test('hub do AI Playground mostra as garantias e os 6 laboratórios, e cada card abre o seu', async ({ page }) => {
+test('hub do AI Playground mostra as garantias e os 12 laboratórios, e cada card abre o seu', async ({ page }) => {
   const problems = guard(page);
   await page.goto('/ai-playground/');
   await ready(page);
@@ -115,4 +121,77 @@ test('Context Window Lab mostra estouro e aplica compactação', async ({ page }
   await expect(page.locator('.cw-sumtext')).toBeVisible();
   await expect(page.locator('.cw-compacted').first()).toBeVisible();
   await expect(page.getByText(/Estouro: o contexto excede/)).toHaveCount(0);
+});
+
+test('Local LLM Lab responde no modo demonstrativo sem baixar nada nem sair do site', async ({ page }) => {
+  const problems = guard(page);
+  await page.goto('/ai-playground/local-llm/');
+  await ready(page);
+  await page.getByRole('radio', { name: /Demonstrativo/ }).check();
+  await page.locator('.ll-form textarea').fill('O que é tokenização?');
+  await page.getByRole('button', { name: 'Enviar', exact: true }).click();
+  await expect(page.locator('.ll-log')).toContainText(/demonstrativ/i, { timeout: 15000 });
+  // O download só começa depois de "Verificar compatibilidade" + confirmação explícita
+  await expect(page.getByText('Confirmar e baixar')).toHaveCount(0);
+  expect(problems).toEqual([]);
+});
+
+test('Attention Lab avança as etapas e aplica a máscara causal', async ({ page }) => {
+  const problems = guard(page);
+  await page.goto('/ai-playground/attention/');
+  await ready(page);
+  await page.getByRole('checkbox', { name: /Máscara causal/ }).check();
+  await page.getByRole('button', { name: '1. Texto' }).click();
+  for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Próxima etapa' }).click();
+  await expect(page.locator('li[aria-current=step]')).toContainText('Q, K e V');
+  await expect(page.locator('table').first()).toBeVisible();
+  await page.getByRole('button', { name: '6. ÷ √dₖ e máscara' }).click();
+  await expect(page.locator('td.hm-masked').first()).toBeVisible();
+  expect(problems).toEqual([]);
+});
+
+test('Prompt Engineering Lab carrega um modelo e analisa o prompt', async ({ page }) => {
+  const problems = guard(page);
+  await page.goto('/ai-playground/prompt/');
+  await ready(page);
+  await expect(page.locator('.pl-scores')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Prompt final' })).toBeVisible();
+  expect(problems).toEqual([]);
+});
+
+test('Vector Search Lab compara os métodos de busca', async ({ page }) => {
+  const problems = guard(page);
+  await page.goto('/ai-playground/vector-search/');
+  await ready(page);
+  await expect(page.locator('.vs-hits li').first()).toBeVisible();
+  expect(problems).toEqual([]);
+});
+
+test('Neural Network Lab treina uma época de forma determinística', async ({ page }) => {
+  const problems = guard(page);
+  await page.goto('/ai-playground/neural-network/');
+  await ready(page);
+  await page.getByRole('button', { name: '1 época', exact: true }).click();
+  await expect(page.locator('.nn-status')).toContainText('1');
+  expect(problems).toEqual([]);
+});
+
+test('AI Pipeline Lab executa o pipeline padrão até a saída final', async ({ page }) => {
+  const problems = guard(page);
+  await page.goto('/ai-playground/pipeline/');
+  await ready(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.getByRole('button', { name: 'Executar tudo' }).click();
+  await expect(page.locator('.pp-log li').first()).toBeVisible();
+  expect(problems).toEqual([]);
+});
+
+test('Agent Lab roda um cenário personalizado com melhor esforço', async ({ page }) => {
+  await page.goto('/ai-playground/agent/');
+  await ready(page);
+  await page.getByLabel('Ferramenta indisponível').selectOption('calculator');
+  await page.getByLabel('Condição de conclusão').selectOption('best-effort');
+  await page.getByRole('button', { name: 'Usar o cenário personalizado' }).click();
+  await page.getByRole('button', { name: 'Executar até o fim' }).click();
+  await expect(page.locator('.ag-conclusion')).toContainText('2/3');
 });

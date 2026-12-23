@@ -1,6 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { I18nService } from '../../../i18n/i18n.service';
-import { cosineDetail } from '../../core/vector';
+import { cosineDense } from '../../core/linalg';
+import { ModelManagerService } from '../../core/runtime/model-manager.service';
+import { cosineDetail, pca2dDense } from '../../core/vector';
+import { asyncValue } from '../../shared/async-value';
+import { ModelPanelComponent } from '../../shared/model-panel.component';
 import { AiLabPageComponent } from '../../shared/ai-lab-page.component';
 import { labPairs } from '../../shared/ai-text';
 import { SNIPPETS } from './embedding-lab.snippets';
@@ -11,13 +15,14 @@ export const CHART = { width: 360, height: 240, margin: 28 } as const;
 
 @Component({
   selector: 'app-embedding-lab',
-  imports: [AiLabPageComponent],
+  imports: [AiLabPageComponent, ModelPanelComponent],
   templateUrl: './embedding-lab.component.html',
   styleUrl: './embedding-lab.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EmbeddingLabComponent {
   readonly i18n = inject(I18nService);
+  private readonly manager = inject(ModelManagerService);
   readonly t = labPairs(TEXT);
   readonly education = EDUCATION;
   readonly code = CODE;
@@ -49,6 +54,35 @@ export class EmbeddingLabComponent {
   });
   readonly points = computed(() => fitPoints(this.space().projection.points, CHART.width, CHART.height, CHART.margin));
 
+  // #region snippet:semantic-space
+  /** Espaço semântico opcional: vetores do modelo local, com matriz e projeção próprias (nunca misturados com o TF-IDF) */
+  readonly embedder = this.manager.activeEmbedder;
+  readonly semantic = asyncValue({
+    params: () => {
+      const m = this.embedder();
+      const texts = this.sentences().map((s) => s.trim());
+      return m && texts.every(Boolean) ? { id: m.id, name: m.name, texts } : undefined;
+    },
+    loader: async (p: { id: string; name: string; texts: string[] }) => {
+      const vectors = await this.manager.embed(p.id, p.texts);
+      const matrix = vectors.map((a) => vectors.map((b) => cosineDense(a, b)));
+      return { model: p.name, dims: vectors[0]?.length ?? 0, matrix, projection: pca2dDense(vectors) };
+    },
+  });
+  // #endregion
+  readonly semanticPoints = computed(() => {
+    const s = this.semantic.value();
+    return s && s.matrix.length === this.sentences().length ? fitPoints(s.projection.points, CHART.width, CHART.height, CHART.margin) : [];
+  });
+  readonly comparison = computed(() => {
+    const s = this.semantic.value();
+    const lex = this.space().matrix;
+    if (!s || s.matrix.length !== lex.length) return [];
+    const rows: { a: number; b: number; lexical: number; semantic: number }[] = [];
+    for (let a = 0; a < lex.length; a++) for (let b = a + 1; b < lex.length; b++) rows.push({ a, b, lexical: lex[a][b], semantic: s.matrix[a][b] });
+    return rows.sort((x, y) => y.semantic - x.semantic);
+  });
+
   setText(set: SentenceSet): string[] {
     return [...(this.i18n.lang() === 'en' ? set.en : set.pt)];
   }
@@ -78,6 +112,10 @@ export class EmbeddingLabComponent {
   selectPair(a: number, b: number): void {
     this.pairA.set(a);
     this.pairB.set(b);
+  }
+
+  fmt(template: string, values: Record<string, string | number>): string {
+    return Object.entries(values).reduce((s, [key, v]) => s.replace(`{${key}}`, String(v)), template);
   }
 
   percent(x: number): string {

@@ -581,3 +581,77 @@ Nova seção em `/ai-playground` com seis laboratórios de IA. Funciona só no f
 - **Outros tokenizadores** (o200k_base, Llama, Claude): só o cl100k_base, informado na tela.
 - **Firefox, Safari, aparelhos físicos e leitores de tela reais:** não foram testados.
 - **Lighthouse:** não foi medido de novo.
+
+---
+
+# AI Playground: seis novos laboratórios e evolução dos existentes
+
+Mais seis laboratórios (Local LLM, Attention & Transformer, Prompt Engineering, Vector Search, Neural Network, AI Pipeline), modelos de IA reais **opcionais** rodando no navegador e evolução dos seis laboratórios existentes. Continua só no frontend: sem API de inferência, chave ou custo; modelos públicos e gratuitos, baixados apenas após verificação de compatibilidade e confirmação.
+
+## Etapas
+
+| Etapa | Situação |
+|---|---|
+| Hub com 12 laboratórios, 4 categorias, selos e indicadores | concluída |
+| Serviços compartilhados: catálogo de modelos com revisão fixada, compatibilidade, cache, worker de inferência, `ModelManagerService` com ciclo de vida, painel de modelo | concluída |
+| Local LLM Lab (real + modo demonstrativo) | concluída |
+| Attention & Transformer Lab | concluída |
+| Prompt Engineering Lab | concluída |
+| Vector Search Lab | concluída |
+| Neural Network Lab | concluída |
+| AI Pipeline Lab | concluída |
+| 6.1 Tokenization: 4 vocabulários locais, tokenizadores dos modelos sob confirmação, comparação | concluída |
+| 6.2 Embeddings: embeddings semânticos opcionais em espaço separado, comparação lexical × semântico | concluída |
+| 6.3 RAG: recuperação semântica, relevância mínima por modo, recusa por contexto insuficiente, resposta gerativa opcional lado a lado, verificação de ancoragem, métricas | concluída |
+| 6.4 Sampling: logits e candidatos editáveis, distribuições prontas, teste do softmax estável | concluída (comparação, semente, T = 0, observado × teórico já existiam) |
+| 6.5 Agent: cenário personalizado, condições de conclusão, planejamento opcional por LLM validado | concluída |
+| 6.6 Context Window: capacidade até 1M, comparação de estratégias, removidos, histórico longo aritmético, validação contra o modelo, resumo gerativo opcional | concluída |
+| Testes unitários e e2e, build, Lighthouse, README | concluída |
+
+## Decisões
+
+- **Transformers.js 4.3.2 + ONNX Runtime Web** num Web Worker dedicado. O `fetch` da biblioteca é substituído: só origem própria, `huggingface.co` (repositórios do catálogo, revisão fixada; pedidos para `main` reescritos) e o CDN `*.hf.co`, sem cookies e sem referer.
+- **Runtime WebAssembly self-hosted** (`assets/ort/`, 26,8 MB) em vez de CDN, para não haver requisição a terceiros fora do download do modelo.
+- **`ModelManagerService` único**: um modelo de texto carregado por vez; carregar outro descarrega o anterior.
+- **Sem `FormsModule`** nos laboratórios: ele levava 51,7 KB do `@angular/forms` para o chunk inicial (via ng-bootstrap). Campos com `[value]`/`(input)`.
+- **Entradas opcionais (`uses`) nos componentes do pipeline**, para a validação de tipos não acusar dados lidos opcionalmente.
+- **Planos do LLM no agente** passam pela mesma `validatePlan` do plano manual (lista de permissões, ids próprios via `Object.hasOwn`, expressões só com números e operadores, `{n}` só para passos anteriores).
+
+## Dependências
+
+| Pacote | Tipo | Motivo |
+|---|---|---|
+| `@huggingface/transformers` ^4.3.2 (Apache-2.0) | produção, só no worker de inferência | Execução local de LLMs, embeddings e tokenizadores (traz `onnxruntime-web`) |
+
+## Verificação (23/12/2026)
+
+| Verificação | Resultado |
+|---|---|
+| Suíte unitária completa | **955 SUCCESS** (778 anteriores + 177) |
+| e2e Playwright completo | **649 passed** sobre o build final (uma execução anterior teve 1 falha num teste novo do Attention Lab com expectativa errada, já que a página abre na última etapa; o teste foi corrigido) |
+| axe | 0 violações em 52 páginas × 4 combinações × 2 dispositivos |
+| Build de produção | sem erros; 1 aviso de orçamento (CSS do Pipeline Lab 4,96 KB, aviso em 4 KB, erro em 8 KB); 12 rotas de laboratório pré-renderizadas |
+| Carregamento inicial | 605,91 / 158,14 KB → **613,12 / 160,89 KB** (gzip) |
+| Inferência real (Chromium headless, WebAssembly) | SmolLM2 135M: download na revisão fixada em 12,1 s, 23–42 tokens/s; MiniLM-L6: embeddings em 6,9 s; tokenizador SmolLM2 (49.152 tokens) |
+| Lighthouse | ver README (RAG mobile 89 → 84) |
+
+## Problemas encontrados e corrigidos
+
+- `FormsModule` no chunk inicial (+13 KB gzip): removido.
+- Biblioteca pedia `resolve/main` ignorando a revisão: URLs reescritas para o commit fixado.
+- RAG semântico aceitava a pergunta fora do tema (cosseno de embeddings nunca é baixo): limiar separado por modo (45% no semântico).
+- Verificação de ancoragem contava frases que só repetiam a pergunta: termos da pergunta não contam, frases repetidas não contam.
+- Context Window dizia "tudo cabe" com estouro na estratégia "nenhuma": mensagem corrigida.
+- `validatePlan` aceitava `constructor`/`toString` como id de documento (operador `in`): `Object.hasOwn`.
+- Pipeline gravava no cache a resposta de fallback: respostas degradadas não entram no cache.
+- Prompt Lab marcava "some" (verbo somar) e "legal" como termos vagos: removidos das listas.
+- Histórico longo: priorização sem mensagens importantes agora equivale a remover as antigas; compactação mantém o turno mais recente íntegro.
+- Estouros em 320 px (Agent, Tokenization, Attention, Vector, Pipeline) e problemas de axe (alvo pequeno, região rolável sem foco, nome acessível) corrigidos.
+
+## Requisitos não atendidos ou parciais
+
+- **Qwen2.5 0.5B e WebGPU:** não testados (ambiente sem WebGPU).
+- **Planejamento por LLM no agente:** os modelos testados (135M e 360M) não geraram JSON válido; a validação os recusou. Funciona como demonstração de validação, não como planejador confiável.
+- **RAG gerativo em português com SmolLM2 135M:** texto sem sentido (corretamente marcado como sem apoio). Melhor com Qwen, não testado.
+- **Lighthouse mobile do RAG Lab** caiu de 89 para 84 (página maior); tentativa com `@defer` não ajudou.
+- **Navegadores:** só Chromium; Firefox, Safari, aparelhos físicos e leitores de tela reais não foram testados.

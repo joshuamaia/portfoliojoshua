@@ -16,6 +16,16 @@
         <button type="button" class="btn-x btn-ghost-x" (click)="reset()">{{ t.reset }}</button>
       </div>
 
+      <label class="ai-range tz-enc">
+        <span>{{ t.encoding }}</span>
+        <select [value]="encoding()" (change)="encoding.set($any($event.target).value); selected.set(0)">
+          @for (e of encodings; track e.id) {
+            <option [value]="e.id" [selected]="e.id === encoding()">{{ e.id }} — {{ i18n.t(e.models) }}</option>
+          }
+        </select>
+      </label>
+      <p class="lab-note">{{ t.encodingHint }}</p>
+
       <div class="lab-row tz-tools">
         <h2 class="lab-h tz-grow">{{ t.tokens }}</h2>
         <div class="lab-row" role="group" [attr.aria-label]="t.view">
@@ -103,6 +113,84 @@
       <p class="lab-error" role="alert">{{ t.error }}</p>
     } @else {
       <p class="lab-note" role="status">{{ t.loading }}</p>
+    }
+  </section>
+
+  <section class="lab-panel tz-compare" aria-labelledby="tz-cross">
+    <h2 id="tz-cross" class="lab-h">{{ t.cross }}</h2>
+    <p class="lab-note">{{ t.crossText }}</p>
+    @if (!crossOn()) {
+      <button type="button" class="btn-x" (click)="crossOn.set(true)">{{ t.crossLoad }}</button>
+    }
+    <h3 class="lab-sub">{{ t.modelTokenizers }}</h3>
+    <p class="lab-note">{{ t.modelTokenizersText }}</p>
+    <ul class="tz-hub">
+      @for (m of hfModels; track m.id) {
+        @let st = hfState()[m.id];
+        <li>
+          <span><strong>{{ m.name }}</strong> · {{ m.family }} · {{ m.license }}</span>
+          @switch (st) {
+            @case ('confirm') {
+              <button type="button" class="btn-x btn-primary-x" (click)="loadTokenizer(m.id)">{{ fmt(t.confirmTokenizer, { mb: m.extraMb }) }}</button>
+              <button type="button" class="btn-x" (click)="cancelTokenizer(m.id)">{{ t.cancel }}</button>
+            }
+            @case ('loading') {
+              <span role="status">{{ fmt(t.loadingTokenizer, { p: ((hfProgress()[m.id] ?? 0) * 100).toFixed(0) + '%' }) }}</span>
+            }
+            @case ('ready') {
+              <span class="ai-badge">✓ {{ t.tokenizerReady }}</span>
+            }
+            @case ('error') {
+              <span class="lab-error" role="alert">{{ t.tokenizerError }}</span>
+              <button type="button" class="btn-x" (click)="loadTokenizer(m.id)">{{ t.retry }}</button>
+            }
+            @default {
+              <button type="button" class="btn-x" (click)="askTokenizer(m.id)">{{ fmt(t.loadTokenizer, { mb: m.extraMb }) }}</button>
+            }
+          }
+        </li>
+      }
+    </ul>
+    @if (cross.value(); as rows) {
+      @if (rows.length) {
+        <div class="lab-scroll" tabindex="0" role="region" [attr.aria-label]="t.crossCaption">
+          <table class="lab-table">
+            <caption>{{ t.crossCaption }}</caption>
+            <thead>
+              <tr>
+                <th scope="col">{{ t.colTokenizer }}</th>
+                <th scope="col">{{ t.colFamily }}</th>
+                <th scope="col">{{ t.colAlgo }}</th>
+                <th scope="col">{{ t.colVocab }}</th>
+                <th scope="col">{{ t.colTokens }}</th>
+                <th scope="col">{{ t.colPieces }}</th>
+                <th scope="col">{{ t.colSource }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (r of rows; track r.name) {
+                <tr>
+                  <th scope="row">{{ r.name }}</th>
+                  <td>{{ r.family }}</td>
+                  <td>{{ r.algo }}</td>
+                  <td class="lab-mono">{{ r.vocab.toLocaleString() }}</td>
+                  <td class="lab-mono"><strong>{{ r.tokens }}</strong></td>
+                  <td class="tz-pieces">
+                    @for (p of r.pieces; track $index) {
+                      <span class="tz-piece">{{ display(p) }}</span>
+                    }
+                  </td>
+                  <td>{{ r.hub ? t.sourceHub : t.sourceSite }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    } @else if (cross.loading()) {
+      <p class="lab-note" role="status">{{ t.loading }}</p>
+    } @else if (cross.error()) {
+      <p class="lab-error" role="alert">{{ t.error }}</p>
     }
   </section>
 </app-ai-lab-page>
