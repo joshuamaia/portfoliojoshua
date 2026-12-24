@@ -1,0 +1,287 @@
+@let t = this.t();
+<app-tool-page tool="test-data-factory" [doc]="doc">
+  <p class="pt-warn">{{ t.disclaimer }}</p>
+
+  <section class="lab-panel tf-top" [attr.aria-label]="t.generate">
+    <div class="pt-toolbar tf-bar">
+      <label class="lab-field">
+        {{ t.template }}
+        <select (change)="loadTemplate(val($event))">
+          <option value="">{{ t.loadTemplate }}…</option>
+          @for (tp of templates; track tp.id) {
+            <option [value]="tp.id">{{ i18n.t(tp.name) }}</option>
+          }
+        </select>
+      </label>
+      <label class="lab-field">
+        {{ t.locale }}
+        <select [ptValue]="schema().locale" (change)="setLocale(val($event))">
+          <option value="pt-BR">Português (Brasil)</option>
+          <option value="en">English</option>
+        </select>
+      </label>
+      <label class="lab-field">
+        {{ t.seed }}
+        <input type="text" maxlength="64" spellcheck="false" [value]="seed()" (input)="seed.set(val($event))" aria-describedby="tf-seed-help" />
+      </label>
+      <button type="button" class="btn-x" (click)="newSeed()">{{ t.newSeed }}</button>
+      <span class="pt-grow"></span>
+      @if (busy()) {
+        <button type="button" class="btn-x" (click)="cancel()">{{ t.cancel }}</button>
+      }
+      <button type="button" class="btn-x btn-primary-x" (click)="generateNow()" [disabled]="busy() || issues().length > 0">{{ t.generate }}</button>
+    </div>
+    <p class="lab-note" id="tf-seed-help">{{ t.seedHelp }}</p>
+    @if (busy()) {
+      <label class="tf-progress">
+        {{ t.generating.replace('{p}', '' + pct(progress())) }}
+        <progress max="1" [value]="progress()" [attr.aria-label]="t.progress"></progress>
+      </label>
+    }
+    <div role="status">
+      @if (message(); as m) {
+        <p [class]="m.kind === 'ok' ? 'lab-ok' : 'lab-error'">{{ m.text }}</p>
+      }
+      @if (issues().length) {
+        <div class="lab-error">
+          <strong>{{ t.issues }}</strong>
+          <ul class="lab-list">
+            @for (i of issues(); track $index) {
+              <li>{{ i }}</li>
+            }
+          </ul>
+        </div>
+      }
+    </div>
+  </section>
+
+  <section class="lab-panel" aria-labelledby="tf-ent-title">
+    <div class="pt-toolbar">
+      <h2 class="lab-h pt-grow" id="tf-ent-title">{{ t.entities }}</h2>
+      <button type="button" class="btn-x" (click)="addEntity()">{{ t.addEntity }}</button>
+    </div>
+    <ul class="pt-chips tf-ents">
+      @for (e of schema().entities; track $index; let i = $index) {
+        <li>
+          <button type="button" [attr.aria-pressed]="selected() === i" (click)="selected.set(i)">{{ e.name }} · {{ e.count }}</button>
+        </li>
+      }
+    </ul>
+
+    @if (schema().entities[selected()]; as ent) {
+      @let ei = selected();
+      <div class="pt-toolbar tf-bar">
+        <label class="lab-field">{{ t.entityName }}<input type="text" maxlength="63" spellcheck="false" [value]="ent.name" (change)="renameEntity(ei, val($event))" /></label>
+        <label class="lab-field">{{ t.count }}<input type="number" min="0" max="100000" [value]="ent.count" (change)="setCount(ei, val($event))" /></label>
+        <span class="pt-grow"></span>
+        <button type="button" class="btn-x" (click)="removeEntity(ei)" [disabled]="schema().entities.length < 2">{{ t.removeEntity.replace('{name}', ent.name) }}</button>
+      </div>
+      <h3 class="tf-h3">{{ t.fields.replace('{name}', ent.name) }}</h3>
+      <ol class="tf-fields">
+        @for (f of ent.fields; track $index; let fi = $index; let first = $first; let last = $last) {
+          <li class="tf-field">
+            <div class="tf-row">
+              <label class="lab-field">{{ t.field }}<input type="text" maxlength="63" spellcheck="false" [value]="f.name" (change)="renameField(ei, fi, val($event))" /></label>
+              <label class="lab-field">
+                {{ t.type }}
+                <select [ptValue]="f.type" (change)="setType(ei, fi, val($event))">
+                  @for (ty of types; track ty) {
+                    <option [value]="ty">{{ i18n.t(typeNames[ty]) }}</option>
+                  }
+                </select>
+              </label>
+              <div class="tf-acts">
+                <button type="button" class="btn-x" (click)="moveField(ei, fi, -1)" [disabled]="first" [attr.aria-label]="t.moveUp.replace('{name}', f.name)">↑</button>
+                <button type="button" class="btn-x" (click)="moveField(ei, fi, 1)" [disabled]="last" [attr.aria-label]="t.moveDown.replace('{name}', f.name)">↓</button>
+                <button type="button" class="btn-x" (click)="removeField(ei, fi)" [attr.aria-label]="t.removeField.replace('{name}', f.name)">✕</button>
+              </div>
+            </div>
+            <details class="tf-opts">
+              <summary>{{ t.configure.replace('{name}', f.name) }}</summary>
+              <div class="tf-grid">
+                @switch (f.type) {
+                  @case ('int') {
+                    <label class="lab-field">{{ t.min }}<input type="number" [value]="f.min ?? '0'" (change)="updateField(ei, fi, { min: val($event) })" /></label>
+                    <label class="lab-field">{{ t.max }}<input type="number" [value]="f.max ?? '1000'" (change)="updateField(ei, fi, { max: val($event) })" /></label>
+                  }
+                  @case ('decimal') {
+                    <label class="lab-field">{{ t.min }}<input type="number" [value]="f.min ?? '0'" (change)="updateField(ei, fi, { min: val($event) })" /></label>
+                    <label class="lab-field">{{ t.max }}<input type="number" [value]="f.max ?? '100'" (change)="updateField(ei, fi, { max: val($event) })" /></label>
+                    <label class="lab-field">{{ t.decimals }}<input type="number" min="0" max="10" [value]="f.decimals ?? 2" (change)="updateField(ei, fi, { decimals: +val($event) })" /></label>
+                  }
+                  @case ('money') {
+                    <label class="lab-field">{{ t.min }}<input type="number" [value]="f.min ?? '0'" (change)="updateField(ei, fi, { min: val($event) })" /></label>
+                    <label class="lab-field">{{ t.max }}<input type="number" [value]="f.max ?? '1000'" (change)="updateField(ei, fi, { max: val($event) })" /></label>
+                  }
+                  @case ('sequence') {
+                    <label class="lab-field">{{ t.start }}<input type="number" [value]="f.min ?? '1'" (change)="updateField(ei, fi, { min: val($event) })" /></label>
+                  }
+                  @case ('text') {
+                    <label class="lab-field">{{ t.minWords }}<input type="number" min="1" max="200" [value]="f.min ?? '4'" (change)="updateField(ei, fi, { min: val($event) })" /></label>
+                    <label class="lab-field">{{ t.maxWords }}<input type="number" min="1" max="200" [value]="f.max ?? '12'" (change)="updateField(ei, fi, { max: val($event) })" /></label>
+                  }
+                  @case ('date') {
+                    <label class="lab-field">{{ t.minDate }}<input type="text" maxlength="10" [value]="f.min ?? '2020-01-01'" (change)="updateField(ei, fi, { min: val($event) })" /></label>
+                    <label class="lab-field">{{ t.maxDate }}<input type="text" maxlength="10" [value]="f.max ?? '2026-12-31'" (change)="updateField(ei, fi, { max: val($event) })" /></label>
+                  }
+                  @case ('datetime') {
+                    <label class="lab-field">{{ t.minDate }}<input type="text" maxlength="10" [value]="f.min ?? '2020-01-01'" (change)="updateField(ei, fi, { min: val($event) })" /></label>
+                    <label class="lab-field">{{ t.maxDate }}<input type="text" maxlength="10" [value]="f.max ?? '2026-12-31'" (change)="updateField(ei, fi, { max: val($event) })" /></label>
+                  }
+                  @case ('code') {
+                    <label class="lab-field">{{ t.pattern }}<input type="text" maxlength="60" spellcheck="false" [value]="f.value ?? ''" (change)="updateField(ei, fi, { value: val($event) })" /></label>
+                  }
+                  @case ('fixed') {
+                    <label class="lab-field">{{ t.fixedValue }}<input type="text" maxlength="200" [value]="f.value ?? ''" (change)="updateField(ei, fi, { value: val($event) })" /></label>
+                  }
+                  @case ('ref') {
+                    <label class="lab-field">
+                      {{ t.ref }}
+                      <select [ptValue]="f.ref ?? ''" (change)="updateField(ei, fi, { ref: val($event) })">
+                        <option value="">—</option>
+                        @for (r of refTargets(); track r) {
+                          <option [value]="r">{{ r }}</option>
+                        }
+                      </select>
+                    </label>
+                  }
+                  @case ('cnpj') {
+                    <label class="pt-check"><input type="checkbox" [checked]="!!f.alphanumeric" (change)="updateField(ei, fi, { alphanumeric: checked($event) })" /> {{ t.alphanumeric }}</label>
+                  }
+                  @case ('email') {
+                    <label class="pt-check"><input type="checkbox" [checked]="!!f.linked" (change)="updateField(ei, fi, { linked: checked($event) })" /> {{ t.linked }}</label>
+                  }
+                }
+                @if (f.type === 'cpf' || f.type === 'cnpj' || f.type === 'cep' || f.type === 'phone') {
+                  <label class="pt-check"><input type="checkbox" [checked]="f.formatted !== false" (change)="updateField(ei, fi, { formatted: checked($event) })" /> {{ t.formatted }}</label>
+                }
+                @if (f.type !== 'ref' && f.type !== 'fixed' && f.type !== 'sequence') {
+                  <label class="lab-field tf-wide">{{ t.values }}<input type="text" maxlength="2000" [value]="(f.values ?? []).join(', ')" (change)="setValues(ei, fi, val($event))" /></label>
+                }
+                <label class="lab-field">{{ t.nullProb }}<input type="number" min="0" max="100" [value]="pct(f.nullProb ?? 0)" (change)="setPercent(ei, fi, 'nullProb', val($event))" /></label>
+                <label class="lab-field">{{ t.optionalProb }}<input type="number" min="0" max="100" [value]="pct(f.optionalProb ?? 0)" (change)="setPercent(ei, fi, 'optionalProb', val($event))" /></label>
+                <label class="pt-check"><input type="checkbox" [checked]="!!f.unique" (change)="updateField(ei, fi, { unique: checked($event) })" /> {{ t.unique }}</label>
+              </div>
+            </details>
+          </li>
+        }
+      </ol>
+      <button type="button" class="btn-x" (click)="addField(ei)">{{ t.addField }}</button>
+    }
+  </section>
+
+  @if (result(); as r) {
+    <section class="lab-panel" aria-labelledby="tf-prev-title">
+      <div class="pt-toolbar">
+        <h2 class="lab-h pt-grow" id="tf-prev-title">{{ t.preview }}</h2>
+        <label class="lab-field tf-inline">
+          {{ t.entity }}
+          <select [ptValue]="'' + previewEntity()" (change)="previewEntity.set(+val($event))">
+            @for (e of r.entities; track e.name; let i = $index) {
+              <option [value]="'' + i">{{ e.name }} ({{ e.records.length }})</option>
+            }
+          </select>
+        </label>
+      </div>
+      @if (previewData(); as p) {
+        <p class="lab-note">{{ t.previewOf.replace('{n}', '' + p.rows.length).replace('{total}', '' + p.entity.records.length).replace('{name}', p.entity.name) }}</p>
+        <div class="lab-scroll" tabindex="0" role="region" [attr.aria-label]="t.preview">
+          <table class="lab-table tf-table">
+            <thead>
+              <tr>
+                @for (col of p.columns; track col) {
+                  <th scope="col">{{ col }}</th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of p.rows; track $index) {
+                <tr>
+                  @for (col of p.columns; track col) {
+                    <td>{{ cell(row, col) }}</td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <h3 class="tf-h3">{{ t.stats }}</h3>
+        <div class="lab-scroll" tabindex="0" role="region" [attr.aria-label]="t.stats">
+          <table class="lab-table">
+            <thead>
+              <tr><th scope="col">{{ t.field }}</th><th scope="col">{{ t.type }}</th><th scope="col">{{ t.distinct }}</th><th scope="col">{{ t.nulls }}</th><th scope="col">{{ t.missing }}</th><th scope="col">{{ t.min }}</th><th scope="col">{{ t.max }}</th></tr>
+            </thead>
+            <tbody>
+              @for (s of p.entity.stats; track s.name) {
+                <tr>
+                  <td><code>{{ s.name }}</code></td>
+                  <td>{{ i18n.t(typeNames[s.type]) }}</td>
+                  <td>{{ s.distinct }}</td>
+                  <td>{{ s.nulls }}</td>
+                  <td>{{ s.missing }}</td>
+                  <td>{{ s.min ?? '—' }}</td>
+                  <td>{{ s.max ?? '—' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+      @if (integrity().length) {
+        <h3 class="tf-h3">{{ t.integrity }}</h3>
+        <ul class="lab-list">
+          @for (it of integrity(); track it.field) {
+            <li>
+              <span class="pt-badge" [class.ok]="!it.broken" [class.bad]="it.broken > 0">{{ it.broken ? '✕' : '✓' }}</span>
+              {{ (it.broken ? t.integrityBad : t.integrityOk).replace('{field}', it.field).replace('{n}', '' + it.broken) }}
+            </li>
+          }
+        </ul>
+      }
+    </section>
+
+    <section class="lab-panel" aria-labelledby="tf-exp-title">
+      <h2 class="lab-h" id="tf-exp-title">{{ t.export }}</h2>
+      <div class="pt-toolbar tf-bar">
+        <label class="lab-field">
+          {{ t.format }}
+          <select [ptValue]="exportFormat()" (change)="setExport(val($event))">
+            <option value="json">JSON</option>
+            <option value="csv">CSV</option>
+            <option value="sql">SQL INSERT</option>
+            <option value="yaml">YAML</option>
+            <option value="xml">XML</option>
+          </select>
+        </label>
+        @if (exportFormat() === 'csv') {
+          <label class="lab-field">
+            {{ t.csvEntity }}
+            <select [ptValue]="'' + exportEntity()" (change)="exportEntity.set(+val($event)); refreshExportPreview()">
+              @for (e of r.entities; track e.name; let i = $index) {
+                <option [value]="'' + i">{{ e.name }}</option>
+              }
+            </select>
+          </label>
+        }
+        @if (exportFormat() === 'sql') {
+          <label class="lab-field">
+            {{ t.dialect }}
+            <select [ptValue]="dialect()" (change)="dialect.set($any(val($event))); refreshExportPreview()">
+              @for (d of dialects; track d) {
+                <option [value]="d">{{ dialectNames[d] }}</option>
+              }
+            </select>
+          </label>
+          <label class="pt-check"><input type="checkbox" [checked]="createTable()" (change)="createTable.set(checked($event)); refreshExportPreview()" /> {{ t.createTable }}</label>
+        }
+        <span class="pt-grow"></span>
+        <button type="button" class="btn-x" (click)="copy()">{{ t.copy }}</button>
+        <button type="button" class="btn-x btn-primary-x" (click)="download()">{{ t.download }}</button>
+      </div>
+      <h3 class="tf-h3">{{ t.exportPreview }}</h3>
+      <pre class="pt-out" tabindex="0" [attr.aria-label]="t.exportPreview">{{ exportPreview() }}</pre>
+    </section>
+  } @else if (!busy()) {
+    <p class="pt-empty">{{ t.noData }}</p>
+  }
+</app-tool-page>

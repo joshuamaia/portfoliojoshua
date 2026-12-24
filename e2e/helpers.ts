@@ -1,5 +1,8 @@
 import { Page } from '@playwright/test';
 
+/** Ferramentas publicadas em /professional-tools (atualizar a cada bloco) */
+export const TOOL_IDS = ['json-studio', 'regex-studio', 'cron-studio', 'data-converter', 'diff-merge', 'test-data-factory', 'sql-studio', 'jwt-security', 'api-contract', 'data-privacy', 'document-studio', 'career-salary'];
+
 export const ROUTES = [
   '/',
   '/trabalhos/',
@@ -20,6 +23,8 @@ export const ROUTES = [
   ...['algorithms', 'architecture', 'sql', 'data-structures', 'terminal', 'challenges', 'concurrency', 'design-patterns', 'debugging', 'workflow', 'security', 'performance'].map((id) => `/engineering-playground/${id}/`),
   '/ai-playground/',
   ...['tokenization', 'attention', 'context-window', 'local-llm', 'sampling', 'prompt', 'embeddings', 'vector-search', 'neural-network', 'rag', 'agent', 'pipeline'].map((id) => `/ai-playground/${id}/`),
+  '/professional-tools/',
+  ...TOOL_IDS.map((id) => `/professional-tools/${id}/`),
 ];
 
 export interface Prefs {

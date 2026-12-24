@@ -118,7 +118,7 @@ test('Cubo: movimento e inverso restauram; resolver após embaralhar grava o rec
   }
   // O diálogo abre quando a fila de animações (um giro por vez) termina
   await expect(page.getByRole('dialog')).toContainText('Cubo resolvido!', { timeout: 20_000 });
-  await page.getByRole('button', { name: 'Fechar' }).click();
+  await page.getByRole('button', { name: 'Fechar', exact: true }).click();
 
   await page.goto('/playground/');
   await ready(page);
@@ -175,7 +175,7 @@ test('Voo Neural: modo clássico, treino com gráficos, exportação e importaç
   await expect(page.locator('.pg-status')).toHaveText('Em voo');
   // Sem novos impulsos, o planador cai
   await expect(page.getByRole('dialog')).toBeVisible({ timeout: 15000 });
-  await page.getByRole('button', { name: 'Fechar' }).click();
+  await page.getByRole('button', { name: 'Fechar', exact: true }).click();
 
   await page.getByRole('radio', { name: 'Treinar IA' }).check();
   const dev = page.locator('#nf-dev');

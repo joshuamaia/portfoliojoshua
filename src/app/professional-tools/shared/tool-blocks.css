@@ -1,0 +1,24 @@
+/* Blocos reaproveitados pelas ferramentas (carregados com app-tool-page) */
+.pt-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.pt-toolbar .btn-x,.pt-btn{min-height:38px;padding:6px 12px;font-size:.86rem}
+.pt-toolbar .lab-field{flex-direction:row}
+.pt-split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+@media (max-width:900px){.pt-split{grid-template-columns:100%}}
+.pt-tabs{display:flex;flex-wrap:wrap;gap:4px;margin:0;padding:0 0 6px;border-bottom:1px solid var(--border);list-style:none}
+.pt-tabs button{min-height:38px;padding:6px 12px;border:1px solid transparent;border-radius:8px 8px 0 0;background:none;color:var(--text-soft);font-weight:600;font-size:.88rem;cursor:pointer}
+.pt-tabs button[aria-selected='true']{border-color:var(--border);border-bottom-color:var(--surface);background:var(--surface);color:var(--accent)}
+.pt-tabs button:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+.pt-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.pt-chips button{min-height:34px;padding:4px 10px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--text);font-size:.8rem;cursor:pointer}
+.pt-chips button[aria-pressed='true']{border-color:var(--accent);background:var(--accent-soft);color:var(--accent);font-weight:600}
+.pt-check{display:inline-flex;align-items:center;gap:6px;min-height:32px;font-size:.85rem;color:var(--text)}
+.pt-check input{width:18px;height:18px;accent-color:var(--accent)}
+.pt-warn{margin:0;padding:8px 12px;border-left:3px solid var(--warning);background:var(--warning-soft);color:var(--heading);font-size:.88rem}
+.pt-out{margin:0;padding:10px 12px;max-height:24rem;overflow:auto;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-2);font:.82rem/1.5 var(--font-mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.pt-empty{margin:0;padding:18px;border:1px dashed var(--border-strong);border-radius:var(--radius);text-align:center;color:var(--text-soft);font-size:.9rem}
+.pt-badge{display:inline-block;padding:1px 8px;border-radius:999px;font:600 .74rem var(--font-mono);background:var(--surface-2);border:1px solid var(--border)}
+.pt-badge.ok{border-color:var(--success);background:var(--success-soft);color:var(--heading)}
+.pt-badge.bad{border-color:var(--danger);background:var(--danger-soft);color:var(--heading)}
+.pt-badge.warn{border-color:var(--warning);background:var(--warning-soft);color:var(--heading)}
+.pt-grow{flex:1}
+.lab-panel .lab-field>input[type='checkbox']{min-height:auto}

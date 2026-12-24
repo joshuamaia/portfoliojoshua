@@ -1,0 +1,577 @@
+@let t = this.t();
+<app-tool-page tool="api-contract" [doc]="doc_">
+  <p class="lab-note">{{ t.supported }}</p>
+
+  <div class="pt-tabs" role="tablist" [attr.aria-label]="t.tabsLabel" (keydown)="onTabKey($event)">
+    @for (x of tabs; track x) {
+      <button type="button" role="tab" [id]="'ac-tab-' + x" [attr.aria-selected]="tab() === x" aria-controls="ac-panel" [tabIndex]="tab() === x ? 0 : -1" (click)="selectTab(x)">{{ t.tabs[x] }}</button>
+    }
+  </div>
+
+  <div id="ac-panel" role="tabpanel" [attr.aria-labelledby]="'ac-tab-' + tab()" class="ac-panel">
+    @if (parseError() && tab() !== 'contract') {
+      <p class="pt-warn">{{ parseError()!.text }} {{ t.staleNote }}</p>
+    }
+    @switch (tab()) {
+      <!-- ============ Contrato ============ -->
+      @case ('contract') {
+        <div class="ac-contract">
+          <section class="lab-panel" aria-labelledby="ac-ed-title">
+            <div class="pt-toolbar ac-bar">
+              <h2 class="lab-h pt-grow" id="ac-ed-title">{{ t.editorLabel }}</h2>
+              <label class="lab-field">
+                {{ t.format }}
+                <select [ptValue]="format()" (change)="setFormat(val($event))">
+                  <option value="yaml">YAML</option>
+                  <option value="json">JSON</option>
+                </select>
+              </label>
+              <button type="button" class="btn-x" (click)="undo()" [disabled]="!canUndo()">{{ t.undo }}</button>
+            </div>
+            <div class="pt-toolbar ac-ex">
+              <span class="ac-lbl">{{ t.examples }}:</span>
+              <ul class="pt-chips">
+                <li><button type="button" (click)="example('orders')">{{ t.exOrders }}</button></li>
+                <li><button type="button" (click)="example('31')">{{ t.ex31 }}</button></li>
+                <li><button type="button" (click)="example('broken')">{{ t.exBroken }}</button></li>
+                <li><button type="button" (click)="example('new')">{{ t.newContract }}</button></li>
+              </ul>
+            </div>
+            <app-code-editor inputId="ac-editor" [language]="format()" [value]="text()" (valueChange)="onText($event)" [label]="t.editorLabel" [errorLine]="parseError()?.line ?? null" maxHeight="36rem"></app-code-editor>
+            <div role="status" aria-live="polite">
+              @if (parseError(); as pe) {
+                <p class="lab-error">{{ pe.text }}</p>
+              }
+            </div>
+            <div class="pt-toolbar ac-io">
+              <app-file-drop accept=".json,.yaml,.yml" [compact]="true" [label]="t.import" (files)="importFile($event)"></app-file-drop>
+              <button type="button" class="btn-x" (click)="download('json')">{{ t.exportJson }}</button>
+              <button type="button" class="btn-x" (click)="download('yaml')">{{ t.exportYaml }}</button>
+              <button type="button" class="btn-x" (click)="copy(text())">{{ c().copy }}</button>
+            </div>
+          </section>
+
+          <section class="lab-panel" aria-labelledby="ac-val-title">
+            <h2 class="lab-h" id="ac-val-title">{{ t.validation }}</h2>
+            @let v = validation();
+            @let n = counts();
+            <p>
+              @if (v.version) {
+                <span class="pt-badge">{{ t.version.replace('{v}', v.version) }}</span>
+              }
+              <span [class]="'pt-badge ' + (n.e ? 'bad' : n.w ? 'warn' : 'ok')">{{ t.counts.replace('{e}', '' + n.e).replace('{w}', '' + n.w).replace('{i}', '' + n.i) }}</span>
+            </p>
+            @if (!n.e && !n.w) {
+              <p class="lab-ok">{{ t.valid }}</p>
+            }
+            <ul class="ac-issues">
+              @for (i of v.issues; track $index) {
+                <li [class]="'ac-issue ac-' + i.severity">
+                  <strong>{{ t.severity[i.severity] }}</strong> {{ issueText(i) }}
+                  @if (i.path) {
+                    <code>#{{ i.path }}</code>
+                  }
+                </li>
+              }
+            </ul>
+            <p class="lab-note">{{ t.validationNote }}</p>
+          </section>
+        </div>
+      }
+
+      <!-- ============ Endpoints ============ -->
+      @case ('endpoints') {
+        <div class="ac-two">
+          <section class="lab-panel" aria-labelledby="ac-eps-title">
+            <h2 class="lab-h" id="ac-eps-title">{{ t.tabs.endpoints }} ({{ endpoints().length }})</h2>
+            <label class="lab-field">{{ t.search }}<input type="search" maxlength="100" [value]="search()" (input)="search.set(val($event))" /></label>
+            <ul class="pt-chips ac-tags">
+              <li><button type="button" [attr.aria-pressed]="tagFilter() === null" (click)="tagFilter.set(null)">{{ t.allTags }}</button></li>
+              @for (tg of allTags(); track tg) {
+                <li><button type="button" [attr.aria-pressed]="tagFilter() === tg" (click)="tagFilter.set(tg)">{{ tg || t.noTag }}</button></li>
+              }
+            </ul>
+            @if (!filteredEndpoints().length) {
+              <p class="pt-empty">{{ t.noEndpoints }}</p>
+            }
+            @for (g of groups(); track g.tag) {
+              <h3 class="ac-h3">{{ g.tag || t.noTag }}</h3>
+              <ul class="ac-eps">
+                @for (e of g.items; track key(e)) {
+                  <li>
+                    <button type="button" class="ac-ep" [attr.aria-pressed]="isSelected(e)" (click)="selectEndpoint(e)">
+                      <span [class]="'ac-m ac-m-' + e.method">{{ e.method.toUpperCase() }}</span>
+                      <code [class.ac-dep]="e.deprecated">{{ e.path }}</code>
+                      <span class="ac-sum">{{ e.summary }}</span>
+                    </button>
+                  </li>
+                }
+              </ul>
+            }
+            <h3 class="ac-h3">{{ t.newEndpoint }}</h3>
+            <div class="pt-toolbar ac-bar">
+              <label class="lab-field">
+                {{ t.method }}
+                <select [ptValue]="newMethod()" (change)="newMethod.set($any(val($event)))">
+                  @for (m of methods; track m) {
+                    <option [value]="m">{{ m.toUpperCase() }}</option>
+                  }
+                </select>
+              </label>
+              <label class="lab-field pt-grow">{{ t.path }}<input type="text" spellcheck="false" [value]="newPath()" (input)="newPath.set(val($event))" /></label>
+              <button type="button" class="btn-x" (click)="startNewEndpoint()">{{ t.create }}</button>
+            </div>
+          </section>
+
+          @if (opDraft(); as d) {
+            <section class="lab-panel" aria-labelledby="ac-op-title">
+              <h2 class="lab-h" id="ac-op-title">{{ t.edit.replace('{ep}', epLabel(d)) }}</h2>
+              <div class="ac-grid">
+                <label class="lab-field">
+                  {{ t.method }}
+                  <select [ptValue]="d.method" (change)="patchOp({ method: $any(val($event)) })">
+                    @for (m of methods; track m) {
+                      <option [value]="m">{{ m.toUpperCase() }}</option>
+                    }
+                  </select>
+                </label>
+                <label class="lab-field ac-wide">{{ t.path }}<input type="text" spellcheck="false" [value]="d.path" (change)="patchOp({ path: val($event) })" /></label>
+                <label class="lab-field ac-wide">{{ t.summary }}<input type="text" [value]="d.summary" (change)="patchOp({ summary: val($event) })" /></label>
+                <label class="lab-field">{{ t.operationId }}<input type="text" spellcheck="false" [value]="d.operationId" (change)="patchOp({ operationId: val($event) })" /></label>
+                <label class="lab-field">{{ t.tags }}<input type="text" [value]="d.tags" (change)="patchOp({ tags: val($event) })" /></label>
+                <label class="lab-field ac-full">{{ t.description }}<textarea rows="2" [value]="d.description" (change)="patchOp({ description: val($event) })"></textarea></label>
+                <label class="pt-check"><input type="checkbox" [checked]="d.deprecated" (change)="patchOp({ deprecated: checked($event) })" /> {{ t.deprecated }}</label>
+                <label class="lab-field">
+                  {{ t.security }}
+                  <select [ptValue]="opSecurityValue(d)" (change)="setOpSecurity(val($event))">
+                    <option value="__inherit">{{ t.inherit }}</option>
+                    <option value="__none">{{ t.noAuth }}</option>
+                    @for (s of schemeNames(); track s) {
+                      <option [value]="s">{{ s }}</option>
+                    }
+                  </select>
+                </label>
+              </div>
+
+              <h3 class="ac-h3">{{ t.parameters }}</h3>
+              <ol class="ac-list">
+                @for (p of d.params; track $index; let i = $index) {
+                  <li class="ac-item">
+                    <div class="ac-row">
+                      <label class="lab-field">{{ t.name }}<input type="text" spellcheck="false" [value]="p.name" (change)="patchParam(i, { name: val($event) })" /></label>
+                      <label class="lab-field">
+                        {{ t.location }}
+                        <select [ptValue]="p.in" (change)="patchParam(i, { in: $any(val($event)) })">
+                          @for (loc of locations; track loc) {
+                            <option [value]="loc">{{ loc }}</option>
+                          }
+                        </select>
+                      </label>
+                      <label class="lab-field">
+                        {{ t.type }}
+                        <select [ptValue]="p.type" (change)="patchParam(i, { type: $any(val($event)) })">
+                          @for (ty of paramTypes; track ty) {
+                            <option [value]="ty">{{ ty }}</option>
+                          }
+                        </select>
+                      </label>
+                      <label class="pt-check"><input type="checkbox" [checked]="p.required || p.in === 'path'" [disabled]="p.in === 'path'" (change)="patchParam(i, { required: checked($event) })" /> {{ t.required }}</label>
+                      <button type="button" class="btn-x ac-x" (click)="removeParam(i)" [attr.aria-label]="t.removeItem.replace('{name}', p.name || '?')">✕</button>
+                    </div>
+                    <details>
+                      <summary>{{ t.constraints.replace('{name}', p.name || '?') }}</summary>
+                      <div class="ac-grid">
+                        <label class="lab-field">{{ t.formatLbl }}<input type="text" spellcheck="false" [value]="p.format" (change)="patchParam(i, { format: val($event) })" placeholder="uuid, date-time, int64…" /></label>
+                        <label class="lab-field">{{ t.enumValues }}<input type="text" [value]="p.enumValues" (change)="patchParam(i, { enumValues: val($event) })" /></label>
+                        <label class="lab-field">{{ t.example }}<input type="text" [value]="p.example" (change)="patchParam(i, { example: val($event) })" /></label>
+                        <label class="lab-field">{{ t.description }}<input type="text" [value]="p.description" (change)="patchParam(i, { description: val($event) })" /></label>
+                      </div>
+                    </details>
+                  </li>
+                }
+              </ol>
+              <button type="button" class="btn-x" (click)="addParam()">{{ t.addParam }}</button>
+
+              <h3 class="ac-h3">{{ t.requestBody }}</h3>
+              <div class="pt-toolbar ac-bar">
+                <label class="lab-field">
+                  {{ t.type }}
+                  <select [ptValue]="d.requestBody.kind" (change)="patchOp({ requestBody: setBodyKind(val($event), d.requestBody) })">
+                    <option value="none">{{ t.bodyKind.none }}</option>
+                    <option value="ref">{{ t.bodyKind.ref }}</option>
+                    <option value="raw">{{ t.bodyKind.raw }}</option>
+                  </select>
+                </label>
+                @if (d.requestBody.kind === 'ref') {
+                  @let rb = d.requestBody;
+                  <label class="lab-field">
+                    {{ t.schema }}
+                    <select [ptValue]="rb.ref" (change)="patchOp({ requestBody: { kind: 'ref', ref: val($event), array: rb.array } })">
+                      @for (s of schemaNames(); track s) {
+                        <option [value]="s">{{ s }}</option>
+                      }
+                    </select>
+                  </label>
+                  <label class="pt-check"><input type="checkbox" [checked]="rb.array" (change)="patchOp({ requestBody: { kind: 'ref', ref: rb.ref, array: checked($event) } })" /> {{ t.arrayOf }}</label>
+                }
+                @if (d.requestBody.kind !== 'none') {
+                  <label class="pt-check"><input type="checkbox" [checked]="d.requestRequired" (change)="patchOp({ requestRequired: checked($event) })" /> {{ t.required }}</label>
+                }
+              </div>
+              @if (d.requestBody.kind === 'raw') {
+                <label class="lab-field">{{ t.contentJson }}<textarea class="ac-code" rows="6" spellcheck="false" [value]="$any(d.requestBody).raw" (change)="patchOp({ requestBody: { kind: 'raw', raw: val($event) } })"></textarea></label>
+              }
+
+              <h3 class="ac-h3">{{ t.responses }}</h3>
+              <ol class="ac-list">
+                @for (r of d.responses; track $index; let i = $index) {
+                  <li class="ac-item">
+                    @if (r.ref) {
+                      <div class="ac-row">
+                        <code>{{ r.status }}</code>
+                        <span class="pt-grow">{{ t.sharedResponse.replace('{ref}', r.ref) }} — {{ r.description }}</span>
+                        <button type="button" class="btn-x ac-x" (click)="removeResponse(i)" [attr.aria-label]="t.removeItem.replace('{name}', r.status)">✕</button>
+                      </div>
+                    } @else {
+                      <div class="ac-row">
+                        <label class="lab-field ac-status">{{ t.status }}<input type="text" maxlength="7" [value]="r.status" (change)="patchResponse(i, { status: val($event).trim() })" /></label>
+                        <label class="lab-field pt-grow">{{ t.description }}<input type="text" [value]="r.description" (change)="patchResponse(i, { description: val($event) })" /></label>
+                        <label class="lab-field">
+                          {{ t.type }}
+                          <select [ptValue]="r.body.kind" (change)="patchResponse(i, { body: setBodyKind(val($event), r.body) })">
+                            <option value="none">{{ t.bodyKind.none }}</option>
+                            <option value="ref">{{ t.bodyKind.ref }}</option>
+                            <option value="raw">{{ t.bodyKind.raw }}</option>
+                          </select>
+                        </label>
+                        <button type="button" class="btn-x ac-x" (click)="removeResponse(i)" [attr.aria-label]="t.removeItem.replace('{name}', r.status)">✕</button>
+                      </div>
+                      @if (r.body.kind === 'ref') {
+                        @let rb = r.body;
+                        <div class="pt-toolbar ac-bar">
+                          <label class="lab-field">
+                            {{ t.schema }}
+                            <select [ptValue]="rb.ref" (change)="patchResponse(i, { body: { kind: 'ref', ref: val($event), array: rb.array } })">
+                              @for (s of schemaNames(); track s) {
+                                <option [value]="s">{{ s }}</option>
+                              }
+                            </select>
+                          </label>
+                          <label class="pt-check"><input type="checkbox" [checked]="rb.array" (change)="patchResponse(i, { body: { kind: 'ref', ref: rb.ref, array: checked($event) } })" /> {{ t.arrayOf }}</label>
+                        </div>
+                      } @else if (r.body.kind === 'raw') {
+                        <label class="lab-field">{{ t.contentJson }}<textarea class="ac-code" rows="5" spellcheck="false" [value]="$any(r.body).raw" (change)="patchResponse(i, { body: { kind: 'raw', raw: val($event) } })"></textarea></label>
+                      }
+                    }
+                  </li>
+                }
+              </ol>
+              <button type="button" class="btn-x" (click)="addResponse()">{{ t.addResponse }}</button>
+
+              @if (draftError()) {
+                <p class="lab-error" role="alert">{{ draftError() }}</p>
+              }
+              <div class="pt-toolbar ac-actions">
+                <button type="button" class="btn-x" (click)="removeEndpoint()">{{ t.removeEndpoint }}</button>
+                <span class="pt-grow"></span>
+                <button type="button" class="btn-x btn-primary-x" (click)="saveOperation()">{{ t.save }}</button>
+              </div>
+            </section>
+          }
+        </div>
+      }
+
+      <!-- ============ Schemas ============ -->
+      @case ('schemas') {
+        <div class="ac-two">
+          <section class="lab-panel" aria-labelledby="ac-sch-title">
+            <h2 class="lab-h" id="ac-sch-title">{{ t.schemas }}</h2>
+            <ul class="pt-chips">
+              @for (s of schemaNames(); track s) {
+                <li><button type="button" [attr.aria-pressed]="schemaDraft()?.name === s" (click)="selectSchema(s)">{{ s }}</button></li>
+              }
+            </ul>
+            <button type="button" class="btn-x ac-mt" (click)="newSchema()">{{ t.newSchema }}</button>
+
+            <h2 class="lab-h ac-mt">{{ t.securitySchemes }}</h2>
+            @if (!schemeNames().length) {
+              <p class="lab-note">{{ t.noSchemes }}</p>
+            }
+            <ul class="ac-list">
+              @for (s of schemeNames(); track s) {
+                <li class="ac-row ac-scheme">
+                  <code>{{ s }}</code>
+                  <span class="pt-grow ac-sum">{{ schemeSummary(s) }}</span>
+                  <button type="button" class="btn-x ac-x" (click)="removeScheme(s)" [attr.aria-label]="t.removeItem.replace('{name}', s)">✕</button>
+                </li>
+              }
+            </ul>
+            <label class="pt-check"><input type="checkbox" [checked]="globalScheme()" (change)="globalScheme.set(checked($event))" /> {{ t.applyGlobal }}</label>
+            <ul class="pt-chips">
+              @for (p of presets; track p) {
+                <li><button type="button" (click)="addScheme(p)">{{ t.addScheme }}: {{ t.presets[p] }}</button></li>
+              }
+            </ul>
+          </section>
+
+          @if (schemaDraft(); as d) {
+            <section class="lab-panel" aria-labelledby="ac-sd-title">
+              <h2 class="lab-h" id="ac-sd-title">{{ t.schema }}: {{ d.name }}</h2>
+              <div class="ac-grid">
+                <label class="lab-field">{{ t.schemaName }}<input type="text" spellcheck="false" [value]="d.name" (change)="patchSchema({ name: val($event).trim() })" /></label>
+                <label class="lab-field">{{ t.description }}<input type="text" [value]="d.description" (change)="patchSchema({ description: val($event) })" [disabled]="schemaAsJson()" /></label>
+              </div>
+              @if (!d.objectLike) {
+                <p class="pt-warn">{{ t.jsonOnly }}</p>
+              } @else {
+                <label class="pt-check"><input type="checkbox" [checked]="schemaAsJson()" (change)="toggleSchemaJson(checked($event))" /> {{ t.editAsJson }}</label>
+              }
+              @if (schemaAsJson()) {
+                <label class="lab-field">JSON<textarea class="ac-code" rows="16" spellcheck="false" [value]="d.raw" (change)="patchSchema({ raw: val($event) })"></textarea></label>
+              } @else {
+                <h3 class="ac-h3">{{ t.properties }}</h3>
+                <ol class="ac-list">
+                  @for (p of d.props; track $index; let i = $index) {
+                    <li class="ac-item">
+                      <div class="ac-row">
+                        <label class="lab-field">{{ t.name }}<input type="text" spellcheck="false" [value]="p.name" (change)="patchProp(i, { name: val($event) })" /></label>
+                        <label class="lab-field">
+                          {{ t.type }}
+                          <select [ptValue]="p.type" (change)="setPropType(i, val($event))">
+                            @for (ty of propTypes; track ty) {
+                              <option [value]="ty">{{ t.propTypes[ty] }}</option>
+                            }
+                          </select>
+                        </label>
+                        @if (p.type === 'ref') {
+                          <label class="lab-field">
+                            {{ t.ref }}
+                            <select [ptValue]="p.ref" (change)="patchProp(i, { ref: val($event) })">
+                              @for (s of schemaNames(); track s) {
+                                <option [value]="s">{{ s }}</option>
+                              }
+                            </select>
+                          </label>
+                        }
+                        @if (p.type === 'array') {
+                          <label class="lab-field">
+                            {{ t.items }}
+                            <select [ptValue]="p.itemsType === 'ref' ? 'ref:' + p.itemsRef : p.itemsType" (change)="val($event).startsWith('ref:') ? patchProp(i, { itemsType: 'ref', itemsRef: val($event).slice(4) }) : patchProp(i, { itemsType: $any(val($event)) })">
+                              @for (ty of ['string', 'integer', 'number', 'boolean', 'object']; track ty) {
+                                <option [value]="ty">{{ ty }}</option>
+                              }
+                              @for (s of schemaNames(); track s) {
+                                <option [value]="'ref:' + s">$ref {{ s }}</option>
+                              }
+                            </select>
+                          </label>
+                        }
+                        <label class="pt-check"><input type="checkbox" [checked]="p.required" (change)="patchProp(i, { required: checked($event) })" /> {{ t.required }}</label>
+                        @if (p.type !== 'raw' && p.type !== 'object') {
+                          <label class="pt-check"><input type="checkbox" [checked]="p.nullable" (change)="patchProp(i, { nullable: checked($event) })" /> {{ t.nullable }}</label>
+                        }
+                        <button type="button" class="btn-x ac-x" (click)="removeProp(i)" [attr.aria-label]="t.removeItem.replace('{name}', p.name)">✕</button>
+                      </div>
+                      @if (p.type === 'raw' || p.type === 'object') {
+                        <label class="lab-field">{{ t.rawHelp }}<textarea class="ac-code" rows="6" spellcheck="false" [value]="p.raw" (change)="patchProp(i, { raw: val($event) })"></textarea></label>
+                      } @else if (p.type !== 'ref') {
+                        <details>
+                          <summary>{{ t.constraints.replace('{name}', p.name) }}</summary>
+                          <div class="ac-grid">
+                            <label class="lab-field">{{ t.description }}<input type="text" [value]="p.description" (change)="patchProp(i, { description: val($event) })" /></label>
+                            @if (p.type !== 'array' && p.type !== 'boolean') {
+                              <label class="lab-field">{{ t.formatLbl }}<input type="text" spellcheck="false" [value]="p.format" (change)="patchProp(i, { format: val($event) })" placeholder="email, uuid, date-time…" /></label>
+                              <label class="lab-field">{{ t.enumValues }}<input type="text" [value]="p.enumValues" (change)="patchProp(i, { enumValues: val($event) })" /></label>
+                            }
+                            @if (p.type === 'string') {
+                              <label class="lab-field">{{ t.minLength }}<input type="number" min="0" [value]="p.minLength" (change)="patchProp(i, { minLength: val($event) })" /></label>
+                              <label class="lab-field">{{ t.maxLength }}<input type="number" min="0" [value]="p.maxLength" (change)="patchProp(i, { maxLength: val($event) })" /></label>
+                              <label class="lab-field">{{ t.pattern }}<input type="text" spellcheck="false" [value]="p.pattern" (change)="patchProp(i, { pattern: val($event) })" /></label>
+                            }
+                            @if (p.type === 'integer' || p.type === 'number') {
+                              <label class="lab-field">{{ t.minimum }}<input type="number" [value]="p.minimum" (change)="patchProp(i, { minimum: val($event) })" /></label>
+                              <label class="lab-field">{{ t.maximum }}<input type="number" [value]="p.maximum" (change)="patchProp(i, { maximum: val($event) })" /></label>
+                            }
+                            @if (p.type === 'array') {
+                              <label class="lab-field">{{ t.minItems }}<input type="number" min="0" [value]="p.minItems" (change)="patchProp(i, { minItems: val($event) })" /></label>
+                              <label class="lab-field">{{ t.maxItems }}<input type="number" min="0" [value]="p.maxItems" (change)="patchProp(i, { maxItems: val($event) })" /></label>
+                            }
+                            <label class="lab-field">{{ t.example }}<input type="text" [value]="p.example" (change)="patchProp(i, { example: val($event) })" /></label>
+                          </div>
+                        </details>
+                      }
+                    </li>
+                  }
+                </ol>
+                <button type="button" class="btn-x" (click)="addProp()">{{ t.addProp }}</button>
+              }
+              @if (schemaError()) {
+                <p class="lab-error" role="alert">{{ schemaError() }}</p>
+              }
+              @if (schemaRefCount() > 0) {
+                <p class="lab-note">{{ t.refsWarning.replace('{n}', '' + schemaRefCount()) }}</p>
+              }
+              <div class="pt-toolbar ac-actions">
+                <button type="button" class="btn-x" (click)="deleteSchema()">{{ t.removeSchema }}</button>
+                <span class="pt-grow"></span>
+                <button type="button" class="btn-x btn-primary-x" (click)="saveSchema()">{{ t.save }}</button>
+              </div>
+            </section>
+          }
+        </div>
+      }
+
+      <!-- ============ Payloads ============ -->
+      @case ('payloads') {
+        <section class="lab-panel" aria-labelledby="ac-pl-title">
+          <h2 class="lab-h" id="ac-pl-title">{{ t.tabs.payloads }}</h2>
+          @if (!targets().length) {
+            <p class="pt-empty">{{ t.noTargets }}</p>
+          } @else {
+            <div class="pt-toolbar ac-bar">
+              <label class="lab-field pt-grow">
+                {{ t.target }}
+                <select [ptValue]="currentTarget()?.id ?? ''" (change)="targetId.set(val($event)); payloadResult.set(null)">
+                  @for (x of targets(); track x.id) {
+                    <option [value]="x.id">{{ x.label }}</option>
+                  }
+                </select>
+              </label>
+              <label class="lab-field">{{ t.seed }}<input type="text" maxlength="40" [value]="payloadSeed()" (input)="payloadSeed.set(val($event))" /></label>
+              <label class="pt-check"><input type="checkbox" [checked]="payloadOptional()" (change)="payloadOptional.set(checked($event))" /> {{ t.optionalProps }}</label>
+              <button type="button" class="btn-x" (click)="generatePayload()">{{ t.generate }}</button>
+            </div>
+            <app-code-editor inputId="ac-payload" language="json" [value]="payload()" (valueChange)="payload.set($event); payloadResult.set(null)" [label]="t.payload" maxHeight="26rem"></app-code-editor>
+            <div class="pt-toolbar ac-actions">
+              <button type="button" class="btn-x btn-primary-x" (click)="validateCurrentPayload()" [disabled]="!payload().trim()">{{ t.validate }}</button>
+              <button type="button" class="btn-x" (click)="copy(payload())" [disabled]="!payload().trim()">{{ c().copy }}</button>
+            </div>
+            <div role="status" aria-live="polite">
+              @if (payloadResult(); as r) {
+                <p [class]="r.ok ? 'lab-ok' : 'lab-error'">{{ r.title }}</p>
+                @if (r.problems.length) {
+                  <ul class="ac-issues">
+                    @for (p of r.problems; track $index) {
+                      <li class="ac-issue ac-error"><strong>{{ p.kind }}</strong> <code>{{ p.path }}</code> {{ p.text }}</li>
+                    }
+                  </ul>
+                }
+              }
+            </div>
+            <p class="lab-note">{{ t.generatorNote }}</p>
+          }
+        </section>
+      }
+
+      <!-- ============ Mock ============ -->
+      @case ('mock') {
+        <p class="pt-warn">{{ t.mockNote }}</p>
+        <div class="ac-two ac-gap">
+          <section class="lab-panel" aria-labelledby="ac-mk-title">
+            <h2 class="lab-h" id="ac-mk-title">{{ t.endpoint }}</h2>
+            <label class="lab-field">
+              {{ t.endpoint }}
+              <select [ptValue]="mockEp()" (change)="selectMockEp(val($event))">
+                @for (e of endpoints(); track key(e)) {
+                  <option [value]="key(e)">{{ epLabel(e) }}{{ e.summary ? ' — ' + e.summary : '' }}</option>
+                }
+              </select>
+            </label>
+            @if (mockParamList().length) {
+              <h3 class="ac-h3">{{ t.parameters }}</h3>
+              <div class="ac-grid">
+                @for (p of mockParamList(); track p.key) {
+                  <label class="lab-field">
+                    {{ p.in }} · {{ p.name }}{{ p.required ? ' *' : '' }}
+                    <input type="text" spellcheck="false" [value]="mockParams()[p.key] ?? ''" (input)="setMockParam(p.key, val($event))" />
+                  </label>
+                }
+              </div>
+            }
+            <label class="lab-field">{{ t.headersLbl }}<textarea class="ac-code" rows="3" spellcheck="false" [value]="mockHeaders()" (input)="mockHeaders.set(val($event))"></textarea></label>
+            <label class="lab-field">{{ t.body }}<textarea class="ac-code" rows="8" spellcheck="false" [value]="mockBody()" (input)="mockBody.set(val($event))"></textarea></label>
+            <div class="ac-grid">
+              <label class="lab-field">
+                {{ t.responseStatus }}
+                <select [ptValue]="mockStatus()" (change)="mockStatus.set(val($event))">
+                  <option value="auto">{{ t.auto }}</option>
+                  @for (s of mockStatuses(); track s) {
+                    <option [value]="s">{{ s }}</option>
+                  }
+                </select>
+              </label>
+              <label class="lab-field">{{ t.latency }}<input type="number" min="0" max="10000" step="100" [value]="mockLatency()" (input)="mockLatency.set(num($event))" /></label>
+              <label class="lab-field">{{ t.failRate }}<input type="number" min="0" max="100" [value]="mockFail()" (input)="mockFail.set(num($event))" /></label>
+            </div>
+            <label class="pt-check"><input type="checkbox" [checked]="mockValidate()" (change)="mockValidate.set(checked($event))" /> {{ t.validateReq }}</label>
+            <div class="pt-toolbar ac-actions">
+              <button type="button" class="btn-x" (click)="prepareMock()">{{ c().reset }}</button>
+              <span class="pt-grow"></span>
+              @if (mockBusy()) {
+                <button type="button" class="btn-x" (click)="cancelSend()">{{ t.cancel }}</button>
+              }
+              <button type="button" class="btn-x btn-primary-x" (click)="send()" [disabled]="mockBusy() || !mockTarget()">{{ t.send }}</button>
+            </div>
+          </section>
+
+          <section class="lab-panel" aria-labelledby="ac-mr-title">
+            <h2 class="lab-h" id="ac-mr-title">{{ t.response }}</h2>
+            <div role="status" aria-live="polite">
+              @if (mockBusy()) {
+                <p class="lab-note">{{ t.sending }}</p>
+              } @else if (mockResponse(); as r) {
+                @if (r.networkError) {
+                  <p class="lab-error">{{ t.networkError }}</p>
+                } @else {
+                  <p><span [class]="'pt-badge ' + (r.status < 300 ? 'ok' : r.status < 500 ? 'warn' : 'bad')">{{ r.status }} {{ r.statusLabel }}</span></p>
+                }
+              }
+            </div>
+            @if (mockResponse(); as r) {
+              @if (!r.networkError) {
+                <pre class="pt-out ac-hdrs">{{ headersList(r.headers) }}</pre>
+                @if (r.body !== null) {
+                  <pre class="pt-out ac-body">{{ bodyText(r.body) }}</pre>
+                }
+              }
+            }
+            <div class="pt-toolbar">
+              <h3 class="ac-h3 pt-grow">{{ t.logs }}</h3>
+              <button type="button" class="btn-x" (click)="logs.set([])" [disabled]="!logs().length">{{ t.clearLogs }}</button>
+            </div>
+            <ol class="ac-logs">
+              @for (l of logs(); track l.seq) {
+                <li [class]="'ac-log ac-log-' + l.level"><span class="ac-time">{{ l.at }}</span> {{ logText(l) }}</li>
+              }
+            </ol>
+          </section>
+        </div>
+      }
+
+      <!-- ============ Código ============ -->
+      @case ('code') {
+        <section class="lab-panel" aria-labelledby="ac-code-title">
+          <div class="pt-toolbar ac-bar">
+            <h2 class="lab-h pt-grow" id="ac-code-title">{{ t.tabs.code }}</h2>
+            <label class="lab-field">
+              {{ t.output }}
+              <select [ptValue]="codeOutput()" (change)="setCodeOutput(val($event))">
+                <option value="ts">{{ t.outputs.ts }}</option>
+                <option value="java">{{ t.outputs.java }}</option>
+                <option value="curl">{{ t.outputs.curl }}</option>
+                <option value="fetch">{{ t.outputs.fetch }}</option>
+              </select>
+            </label>
+            <button type="button" class="btn-x" (click)="copy(code())">{{ c().copy }}</button>
+            <button type="button" class="btn-x" (click)="downloadCode()">{{ c().download }}</button>
+          </div>
+          <p class="pt-warn">{{ t.codeLimits[codeOutput()] }}</p>
+          @if ((codeOutput() === 'curl' || codeOutput() === 'fetch') && mockTarget()) {
+            <p class="lab-note">{{ t.endpoint }}: <code>{{ epLabel(mockTarget()!) }}</code></p>
+          }
+          <app-code-editor inputId="ac-code" [language]="codeOutput() === 'java' ? 'java' : codeOutput() === 'curl' ? 'text' : 'typescript'" [value]="code()" [readonly]="true" [label]="t.outputs[codeOutput()]" maxHeight="34rem"></app-code-editor>
+        </section>
+      }
+    }
+  </div>
+</app-tool-page>

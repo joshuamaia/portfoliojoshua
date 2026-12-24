@@ -30,6 +30,7 @@ const pt = {
     playground: 'Dev Playground',
     engineering: 'Engineering Playground',
     ai: 'AI Playground',
+    tools: 'Professional Tools',
     toggleMenu: 'Abrir ou fechar o menu',
     language: 'Idioma',
     switchLanguage: 'Switch to English',
@@ -304,6 +305,11 @@ const pt = {
       description:
         'Laboratórios de IA executados localmente no navegador, sem APIs nem custos: tokenização BPE real, similaridade TF-IDF, RAG com recuperação real, temperatura e amostragem, agente por máquina de estados e janela de contexto.',
     },
+    tools: {
+      title: 'Professional Tools · Joshua Maia Rodrigues',
+      description:
+        'Ferramentas profissionais gratuitas que rodam no navegador, sem cadastro nem backend: JSON, conversão de dados, SQLite, JWT e criptografia, regex, cron, diff, massa de testes, OpenAPI, privacidade de dados, PDF e salário CLT × PJ.',
+    },
   },
 };
 
@@ -334,6 +340,7 @@ const en: UiStrings = {
     playground: 'Dev Playground',
     engineering: 'Engineering Playground',
     ai: 'AI Playground',
+    tools: 'Professional Tools',
     toggleMenu: 'Open or close the menu',
     language: 'Language',
     switchLanguage: 'Mudar para português',
@@ -604,6 +611,11 @@ const en: UiStrings = {
       title: 'AI Playground · Joshua Maia Rodrigues',
       description:
         'AI labs that run locally in the browser, with no APIs or costs: real BPE tokenization, TF-IDF similarity, RAG with real retrieval, temperature and sampling, a state-machine agent and the context window.',
+    },
+    tools: {
+      title: 'Professional Tools · Joshua Maia Rodrigues',
+      description:
+        'Free professional tools that run in the browser, with no sign-up or backend: JSON, data conversion, SQLite, JWT and cryptography, regex, cron, diff, test data, OpenAPI, data privacy, PDF and CLT × PJ salary.',
     },
   },
 };

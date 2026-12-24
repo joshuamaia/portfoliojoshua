@@ -1,0 +1,342 @@
+@let t = this.t();
+@let r = rules();
+@let c = cltRes();
+@let p = pjRes();
+<app-tool-page tool="career-salary" [doc]="doc">
+  <p class="pt-warn cs-disclaimer" role="note">{{ t.disclaimer }}</p>
+
+  <div class="pt-toolbar cs-top">
+    <label class="lab-field">
+      {{ t.rules }}
+      <select [ptValue]="rulesId()" (change)="setRules($any($event.target).value)">
+        @for (x of rulesList; track x.id) {
+          <option [value]="x.id">{{ x.label }}</option>
+        }
+      </select>
+    </label>
+    <p class="lab-note pt-grow">{{ fill(t.rulesChecked, { date: r.checkedAt }) }}</p>
+    <button type="button" class="btn-x" (click)="exportMd()">{{ t.exportMd }}</button>
+    <button type="button" class="btn-x" (click)="exportJson()">{{ t.exportJson }}</button>
+    <button type="button" class="btn-x" (click)="reset()">{{ t.reset }}</button>
+  </div>
+  <p class="lab-note">{{ t.exportNote }}</p>
+
+  <div class="pt-tabs" role="tablist" [attr.aria-label]="t.tabsLabel" (keydown)="onTabKey($event)">
+    @for (x of tabs; track x) {
+      <button type="button" role="tab" [id]="'cs-tab-' + x" [attr.aria-selected]="tab() === x" aria-controls="cs-panel" [tabIndex]="tab() === x ? 0 : -1" (click)="selectTab(x)">
+        {{ t.tabs[x] }}
+      </button>
+    }
+  </div>
+
+  <div id="cs-panel" role="tabpanel" [attr.aria-labelledby]="'cs-tab-' + tab()" class="cs-panel">
+    @switch (tab()) {
+      @case ('clt') {
+        <div class="pt-split">
+          <section class="lab-panel" aria-labelledby="cs-clt-in">
+            <h2 class="lab-h" id="cs-clt-in">{{ t.cltInputs }}</h2>
+            <div class="cs-form">
+              @for (f of cltFields; track f.key) {
+                <label class="lab-field">
+                  {{ t[f.label] }}
+                  <input type="number" inputmode="decimal" min="0" [max]="f.max ?? null" [step]="f.step ?? 1" [value]="value(clt(), f.key)" (input)="setClt(f, $event)" (change)="setClt(f, $event)" [attr.aria-describedby]="f.help ? 'cs-h-' + f.key : null" />
+                  @if (f.help) {
+                    <small class="cs-help" [id]="'cs-h-' + f.key">{{ t[f.help] }}</small>
+                  }
+                </label>
+              }
+            </div>
+          </section>
+
+          <section class="lab-panel" aria-labelledby="cs-clt-out" aria-live="polite">
+            <h2 class="lab-h" id="cs-clt-out">{{ t.monthlyResult }}</h2>
+            <dl class="cs-dl">
+              <div><dt>{{ t.grossLbl }}</dt><dd>{{ money(c.month.gross) }}</dd></div>
+              <div><dt>{{ t.inss }}</dt><dd>− {{ money(c.month.inss) }}</dd></div>
+              <div><dt>{{ t.irrfBase }} ({{ c.month.irrf.deductionKind === 'legal' ? t.deductionLegal : t.deductionSimplified }})</dt><dd>{{ money(c.month.irrf.base) }}</dd></div>
+              <div><dt>{{ t.irrfTable }}</dt><dd>{{ money(c.month.irrf.tableTax) }}</dd></div>
+              @if (r.reduction) {
+                <div><dt>{{ t.irrfReduction }}</dt><dd>− {{ money(c.month.irrf.reduction) }}</dd></div>
+              }
+              <div><dt>{{ t.irrf }}</dt><dd>− {{ money(c.month.irrf.tax) }}</dd></div>
+              <div><dt>{{ t.discounts }}</dt><dd>− {{ money(c.month.discounts) }}</dd></div>
+              <div class="cs-strong"><dt>{{ t.netLbl }}</dt><dd>{{ money(c.month.net) }}</dd></div>
+            </dl>
+
+            <div class="lab-scroll" tabindex="0" role="region" [attr.aria-label]="t.annual">
+              <table class="lab-table cs-table">
+                <caption>{{ t.annual }}</caption>
+                <thead>
+                  <tr><th scope="col">{{ t.item }}</th><th scope="col">{{ t.grossLbl }}</th><th scope="col">{{ t.inss }}</th><th scope="col">{{ t.irrf }}</th><th scope="col">{{ t.netLbl }}</th></tr>
+                </thead>
+                <tbody>
+                  <tr><th scope="row">{{ t.salary }} × 11</th><td>{{ money(c.month.gross * 11) }}</td><td>{{ money(c.month.inss * 11) }}</td><td>{{ money(c.month.irrf.tax * 11) }}</td><td>{{ money(c.month.net * 11) }}</td></tr>
+                  <tr><th scope="row">{{ t.vacation }}</th><td>{{ money(c.vacation.gross) }}</td><td>{{ money(c.vacation.inss) }}</td><td>{{ money(c.vacation.irrf.tax) }}</td><td>{{ money(c.vacation.net) }}</td></tr>
+                  <tr><th scope="row">{{ t.thirteenth }}</th><td>{{ money(c.thirteenth.gross) }}</td><td>{{ money(c.thirteenth.inss) }}</td><td>{{ money(c.thirteenth.irrf.tax) }}</td><td>{{ money(c.thirteenth.net) }}</td></tr>
+                  @if (c.bonus.gross > 0) {
+                    <tr><th scope="row">{{ t.bonus }}</th><td>{{ money(c.bonus.gross) }}</td><td>{{ money(c.bonus.inss) }}</td><td>{{ money(c.bonus.irrf) }}</td><td>{{ money(c.bonus.net) }}</td></tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+            <p class="lab-note">{{ t.directHelp }} {{ t.third }}: {{ money(c.vacation.third) }}.</p>
+
+            <dl class="cs-dl">
+              <div><dt>{{ t.annualGross }}</dt><dd>{{ money(c.annualGross) }}</dd></div>
+              <div><dt>{{ t.direct }}</dt><dd>{{ money(c.annualNet) }}</dd></div>
+              <div><dt>{{ t.fgts }}</dt><dd>{{ money(c.fgtsAnnual) }}</dd></div>
+              <div><dt>{{ t.benefits }}</dt><dd>{{ money(c.benefitsAnnual) }}</dd></div>
+              @if (clt().plrNet > 0) {
+                <div><dt>{{ t.plr }}</dt><dd>{{ money(clt().plrNet) }}</dd></div>
+              }
+              <div class="cs-strong"><dt>{{ t.total }}</dt><dd id="cs-clt-total">{{ money(c.annualTotal) }}</dd></div>
+              <div><dt>{{ t.monthlyEquivalent }}</dt><dd>{{ money(c.monthlyEquivalent) }}</dd></div>
+              <div><dt>{{ t.hourlyContract }}</dt><dd>{{ money(c.hourlyContract) }}</dd></div>
+              <div><dt>{{ t.hourlyEffective }}</dt><dd>{{ money(c.hourlyEffective) }}</dd></div>
+            </dl>
+          </section>
+        </div>
+      }
+
+      @case ('pj') {
+        <div class="pt-split">
+          <section class="lab-panel" aria-labelledby="cs-pj-in">
+            <h2 class="lab-h" id="cs-pj-in">{{ t.pjInputs }}</h2>
+            <div class="cs-form">
+              <label class="lab-field">
+                {{ t.regime }}
+                <select [ptValue]="pj().regime" (change)="setRegime($event)">
+                  @for (x of regimes; track x) {
+                    <option [value]="x">{{ t.regimes[x] }}</option>
+                  }
+                </select>
+              </label>
+              @for (f of pjFields; track f.key) {
+                <label class="lab-field">
+                  {{ t[f.label] }}
+                  <input type="number" inputmode="decimal" min="0" [max]="f.pct ? 100 : (f.max ?? null)" [step]="f.step ?? 1" [value]="value(pj(), f.key)" (input)="setPj(f, $event)" (change)="setPj(f, $event)" [attr.aria-describedby]="f.help ? 'cs-h-' + f.key : null" />
+                  @if (f.help) {
+                    <small class="cs-help" [id]="'cs-h-' + f.key">{{ t[f.help] }}</small>
+                  }
+                </label>
+              }
+            </div>
+          </section>
+
+          <section class="lab-panel" aria-labelledby="cs-pj-out" aria-live="polite">
+            <h2 class="lab-h" id="cs-pj-out">{{ t.annual }}</h2>
+            @if (pj().effectiveRate === 0) {
+              <p class="pt-warn" role="note">{{ t.regimeNote }}</p>
+            }
+            <dl class="cs-dl">
+              <div><dt>{{ t.revenue }}</dt><dd>{{ money(p.revenue) }}</dd></div>
+              <div><dt>{{ t.taxes }}</dt><dd>− {{ money(p.taxes) }}</dd></div>
+              <div><dt>{{ t.proLaboreInss }}</dt><dd>− {{ money(p.proLaboreInss) }}</dd></div>
+              <div><dt>{{ t.proLaboreIrrf }}</dt><dd>− {{ money(p.proLaboreIrrf) }}</dd></div>
+              <div><dt>{{ t.employerContribution }}</dt><dd>− {{ money(p.employerContribution) }}</dd></div>
+              <div><dt>{{ t.costs }}</dt><dd>− {{ money(p.expenses) }}</dd></div>
+              <div class="cs-strong"><dt>{{ t.pjNet }}</dt><dd id="cs-pj-net">{{ money(p.net) }}</dd></div>
+              <div><dt>{{ t.reserves }}</dt><dd>− {{ money(p.vacationReserve + p.savingsReserve) }}</dd></div>
+              <div><dt>{{ t.available }}</dt><dd>{{ money(p.available) }}</dd></div>
+              <div><dt>{{ t.monthlyAvailable }}</dt><dd>{{ money(p.monthlyAvailable) }}</dd></div>
+              <div><dt>{{ t.pjHourly }}</dt><dd>{{ money(p.hourly) }}</dd></div>
+              <div><dt>{{ t.pjHourlyNet }}</dt><dd>{{ money(p.hourlyNet) }}</dd></div>
+            </dl>
+          </section>
+        </div>
+      }
+
+      @case ('compare') {
+        @let tot = totals();
+        @let eq = equivalence();
+        <section class="lab-panel" aria-labelledby="cs-cmp-title">
+          <h2 class="lab-h" id="cs-cmp-title">{{ t.compareTitle }}</h2>
+          <p class="lab-note">{{ t.compareHelp }}</p>
+          <div class="cs-kpis" aria-live="polite">
+            <div class="cs-kpi"><span>{{ t.difference }}</span><strong id="cs-diff">{{ signedMoney(tot.diff) }}</strong></div>
+            <div class="cs-kpi"><span>{{ t.diffPct }}</span><strong>{{ pctText(tot.pct) }}</strong></div>
+            <div class="cs-kpi"><span>{{ t.rowMonthly }} ({{ t.difference }})</span><strong>{{ signedMoney(tot.diff / 12) }}</strong></div>
+            <div class="cs-kpi">
+              <span>&nbsp;</span>
+              <strong>
+                @switch (tot.verdict) {
+                  @case ('pj') { <span class="pt-badge">{{ t.pjBetter }}</span> }
+                  @case ('clt') { <span class="pt-badge">{{ t.cltBetter }}</span> }
+                  @default { <span class="pt-badge">{{ t.tie }}</span> }
+                }
+              </strong>
+            </div>
+          </div>
+
+          <div class="lab-scroll" tabindex="0" role="region" [attr.aria-label]="t.compareTitle">
+            <table class="lab-table cs-table" id="cs-compare">
+              <thead>
+                <tr><th scope="col">{{ t.item }}</th><th scope="col">{{ t.clt }}</th><th scope="col">{{ t.pj }}</th><th scope="col">{{ t.difference }}</th></tr>
+              </thead>
+              <tbody>
+                @for (row of rows(); track row.key) {
+                  <tr><th scope="row">{{ t[row.label] }}</th><td>{{ money(row.clt) }}</td><td>{{ money(row.pj) }}</td><td>{{ signedMoney(row.pj - row.clt) }}</td></tr>
+                }
+                <tr class="cs-strong"><th scope="row">{{ t.rowTotal }}</th><td>{{ money(tot.clt) }}</td><td>{{ money(tot.pj) }}</td><td>{{ signedMoney(tot.diff) }}</td></tr>
+                <tr><th scope="row">{{ t.rowMonthly }}</th><td>{{ money(tot.clt / 12) }}</td><td>{{ money(tot.pj / 12) }}</td><td>{{ signedMoney(tot.diff / 12) }}</td></tr>
+                <tr><th scope="row">{{ t.rowHourly }}</th><td>{{ money(c.hourlyEffective) }}</td><td>{{ money(p.hourlyNet) }}</td><td>{{ signedMoney(p.hourlyNet - c.hourlyEffective) }}</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          @let g = chart();
+          <figure class="cs-chart">
+            <figcaption>
+              <h3 class="cs-h3" id="cs-chart-title">{{ t.chartTitle }}</h3>
+              <ul class="cs-legend">
+                <li><span class="cs-sw cs-s1" aria-hidden="true"></span>{{ t.clt }}</li>
+                <li><span class="cs-sw cs-s2" aria-hidden="true"></span>{{ t.pj }}</li>
+              </ul>
+            </figcaption>
+            <svg [attr.viewBox]="'0 0 ' + ch.w + ' ' + (g.height + 18)" role="img" aria-labelledby="cs-chart-title cs-chart-desc" class="cs-svg">
+              <desc id="cs-chart-desc">{{ t.chartDesc }}</desc>
+              @for (tk of g.ticks; track $index) {
+                <line class="cs-grid" [attr.x1]="tk.x" [attr.x2]="tk.x" y1="0" [attr.y2]="g.height"></line>
+                <text class="cs-tick" [attr.x]="tk.x" [attr.y]="g.height + 13" [attr.text-anchor]="$first ? 'start' : $last ? 'end' : 'middle'">{{ compact(tk.v) }}</text>
+              }
+              @for (b of g.bars; track b.row.key) {
+                <text class="cs-cat" [attr.x]="ch.label - 8" [attr.y]="b.y + ch.bar + 1" text-anchor="end" dominant-baseline="middle">{{ t[b.row.label] }}</text>
+                <g class="cs-bar cs-s1">
+                  <title>{{ t.clt }} · {{ t[b.row.label] }}: {{ money(b.clt.v) }}</title>
+                  <rect class="cs-hit" [attr.x]="ch.label" [attr.y]="b.clt.y - 1" [attr.width]="ch.w - ch.label" [attr.height]="ch.bar + 2"></rect>
+                  <path [attr.d]="b.clt.path"></path>
+                  <text class="cs-val" [attr.x]="ch.label + b.clt.w + 6" [attr.y]="b.clt.y + ch.bar / 2" dominant-baseline="middle">{{ compact(b.clt.v) }}</text>
+                </g>
+                <g class="cs-bar cs-s2">
+                  <title>{{ t.pj }} · {{ t[b.row.label] }}: {{ money(b.pj.v) }}</title>
+                  <rect class="cs-hit" [attr.x]="ch.label" [attr.y]="b.pj.y - 1" [attr.width]="ch.w - ch.label" [attr.height]="ch.bar + 2"></rect>
+                  <path [attr.d]="b.pj.path"></path>
+                  <text class="cs-val" [attr.x]="ch.label + b.pj.w + 6" [attr.y]="b.pj.y + ch.bar / 2" dominant-baseline="middle">{{ compact(b.pj.v) }}</text>
+                </g>
+              }
+              <line class="cs-base" [attr.x1]="ch.label" [attr.x2]="ch.label" y1="0" [attr.y2]="g.height"></line>
+            </svg>
+          </figure>
+        </section>
+
+        <div class="pt-split cs-gap">
+          <section class="lab-panel" aria-labelledby="cs-eq-title">
+            <h2 class="lab-h" id="cs-eq-title">{{ t.equivalence }}</h2>
+            <dl class="cs-dl">
+              <div class="cs-strong"><dt>{{ t.pjForClt }}</dt><dd id="cs-eq-pj">{{ money(eq.pjForClt) }}</dd></div>
+              <div class="cs-strong"><dt>{{ t.cltForPj }}</dt><dd id="cs-eq-clt">{{ money(eq.cltForPj) }}</dd></div>
+            </dl>
+            <p class="lab-note">{{ t.equivalenceNote }}</p>
+            <button type="button" class="btn-x" (click)="applyPjEquivalent()">{{ t.monthlyRevenue }} = {{ money(eq.pjForClt) }}</button>
+          </section>
+
+          <section class="lab-panel" aria-labelledby="cs-sc-title">
+            <h2 class="lab-h" id="cs-sc-title">{{ t.scenarios }}</h2>
+            <div class="lab-scroll" tabindex="0" role="region" [attr.aria-label]="t.scenarios">
+              <table class="lab-table cs-table">
+                <thead>
+                  <tr><th scope="col">{{ t.variation }}</th><th scope="col">{{ t.scenario }}</th><th scope="col">{{ t.pjNet }}</th><th scope="col">{{ t.difference }}</th></tr>
+                </thead>
+                <tbody>
+                  @for (s of scenarios(); track s.step) {
+                    <tr [class.cs-strong]="s.step === 0"><th scope="row">{{ pctText(s.step * 100, 0) }}</th><td>{{ money(s.revenue) }}</td><td>{{ money(s.net) }}</td><td>{{ signedMoney(s.diff) }}</td></tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      }
+
+      @case ('hourly') {
+        @let h = hourlyRes();
+        <div class="pt-split">
+          <section class="lab-panel" aria-labelledby="cs-h-in">
+            <h2 class="lab-h" id="cs-h-in">{{ t.hourlyTitle }}</h2>
+            <div class="cs-form">
+              @for (f of hourlyFields; track f.key) {
+                <label class="lab-field">
+                  {{ t[f.label] }}
+                  <input type="number" inputmode="decimal" min="0" [max]="f.pct ? 100 : (f.max ?? null)" [step]="f.step ?? 1" [value]="value(hourly(), f.key)" (input)="setHourly(f, $event)" (change)="setHourly(f, $event)" />
+                </label>
+              }
+            </div>
+          </section>
+          <section class="lab-panel" aria-labelledby="cs-h-out" aria-live="polite">
+            <h2 class="lab-h" id="cs-h-out">{{ t.hourlyNeeded }}</h2>
+            @if (!finite(h.hourly)) {
+              <p class="lab-error" role="alert">{{ t.impossible }}</p>
+            } @else {
+              <p class="cs-hero" id="cs-hourly">{{ money(h.hourly) }}</p>
+              <dl class="cs-dl">
+                <div><dt>{{ t.billableYear }}</dt><dd>{{ h.billableHours }}</dd></div>
+                <div><dt>{{ t.grossNeeded }}</dt><dd>{{ money(h.grossNeeded) }}</dd></div>
+                <div><dt>{{ t.dailyRate }}</dt><dd>{{ money(h.dailyRate) }}</dd></div>
+                <div><dt>{{ t.monthlyWhenBilling }}</dt><dd>{{ money(h.monthlyRevenueWhenBilling) }}</dd></div>
+              </dl>
+            }
+          </section>
+        </div>
+      }
+
+      @case ('rules') {
+        <section class="lab-panel" aria-labelledby="cs-r-title">
+          <h2 class="lab-h" id="cs-r-title">{{ t.rulesTitle }} — {{ r.label }}</h2>
+          <dl class="cs-dl">
+            <div><dt>{{ t.validity }}</dt><dd>{{ r.validFrom }} → {{ r.validTo }}</dd></div>
+            <div><dt>{{ t.checked }}</dt><dd>{{ r.checkedAt }}</dd></div>
+          </dl>
+          <div class="pt-split cs-gap">
+            <div class="lab-scroll" tabindex="0" role="region" [attr.aria-label]="t.inssTable">
+              <table class="lab-table cs-table" id="cs-inss-table">
+                <caption>{{ t.inssTable }}</caption>
+                <thead><tr><th scope="col">{{ t.range }}</th><th scope="col">{{ t.rate }}</th></tr></thead>
+                <tbody>
+                  @for (b of r.inss.brackets; track $index) {
+                    <tr><th scope="row">{{ bracketRange(r.inss.brackets, $index) }}</th><td>{{ rate(b.rate) }}</td></tr>
+                  }
+                </tbody>
+              </table>
+              <p class="lab-note">{{ t.ceiling }}: {{ money(r.inss.ceiling) }}</p>
+            </div>
+            <div class="lab-scroll" tabindex="0" role="region" [attr.aria-label]="t.irrfTableTitle">
+              <table class="lab-table cs-table">
+                <caption>{{ t.irrfTableTitle }}</caption>
+                <thead><tr><th scope="col">{{ t.range }}</th><th scope="col">{{ t.rate }}</th><th scope="col">{{ t.deduct }}</th></tr></thead>
+                <tbody>
+                  @for (b of r.irrf.brackets; track $index) {
+                    <tr><th scope="row">{{ bracketRange(r.irrf.brackets, $index) }}</th><td>{{ rate(b.rate) }}</td><td>{{ money(b.deduction ?? 0) }}</td></tr>
+                  }
+                </tbody>
+              </table>
+              <p class="lab-note">{{ t.dependentDeduction }}: {{ money(r.irrf.dependent) }} · {{ t.simplified }}: {{ money(r.irrf.simplified) }}</p>
+            </div>
+          </div>
+          <h3 class="cs-h3">{{ t.reductionTitle }}</h3>
+          <p>{{ reductionText() ?? t.noReduction }}</p>
+
+          <h3 class="cs-h3">{{ t.sources }}</h3>
+          <ul class="cs-sources">
+            @for (s of r.sources; track s.url) {
+              <li><a [href]="s.url" target="_blank" rel="noopener noreferrer">{{ s.title }}</a></li>
+            }
+          </ul>
+          @if (r.notes.length) {
+            <h3 class="cs-h3">{{ t.notes }}</h3>
+            <ul class="cs-notes" lang="pt-BR">
+              @for (n of r.notes; track $index) {
+                <li>{{ n }}</li>
+              }
+            </ul>
+          }
+          <h3 class="cs-h3">{{ t.assumptions }}</h3>
+          <ul class="cs-notes">
+            @for (a of t.assumptionList; track $index) {
+              <li>{{ a }}</li>
+            }
+          </ul>
+        </section>
+      }
+    }
+  </div>
+</app-tool-page>

@@ -26,6 +26,7 @@ export class MenuComponent {
     { key: 'playground', icon: ['fas', 'gamepad'], routerLink: '/playground', exact: false },
     { key: 'engineering', icon: ['fas', 'flask'], routerLink: '/engineering-playground', exact: false },
     { key: 'ai', icon: ['fas', 'brain'], routerLink: '/ai-playground', exact: false },
+    { key: 'tools', icon: ['fas', 'toolbox'], routerLink: '/professional-tools', exact: false },
   ];
 
   toggleTheme(): void {

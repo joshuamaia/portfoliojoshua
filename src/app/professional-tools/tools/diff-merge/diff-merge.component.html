@@ -1,0 +1,450 @@
+@let t = this.t();
+@let c = this.c();
+<app-tool-page tool="diff-merge" [doc]="doc">
+  <div class="pt-tabs" role="tablist" [attr.aria-label]="t.tabsLabel" (keydown)="onTabKey($event)">
+    @for (x of tabs; track x) {
+      <button
+        type="button"
+        role="tab"
+        [id]="'df-tab-' + x"
+        [attr.aria-selected]="tab() === x"
+        [attr.aria-controls]="'df-panel'"
+        [tabIndex]="tab() === x ? 0 : -1"
+        (click)="tab.set(x)"
+      >
+        {{ tabLabel(x) }}
+      </button>
+    }
+  </div>
+
+  <div id="df-panel" role="tabpanel" [attr.aria-labelledby]="'df-tab-' + tab()" class="df-panel" (keydown)="onKey($event)">
+    @if (tab() !== 'structural') {
+      <section class="lab-panel" [attr.aria-label]="t.options">
+        <div class="pt-toolbar">
+          <label class="lab-field df-inline">
+            {{ t.example }}
+            <select (change)="loadExample(val($event))">
+              <option value="">{{ t.loadExample }}…</option>
+              @for (ex of examples; track ex.id) {
+                <option [value]="ex.id">{{ i18n.t(ex.name) }}</option>
+              }
+            </select>
+          </label>
+          @if (tab() === 'compare') {
+            <label class="lab-field df-inline">
+              {{ t.mode }}
+              <select [ptValue]="mode()" (change)="mode.set($any(val($event)))">
+                <option value="line">{{ t.modeLine }}</option>
+                <option value="word">{{ t.modeWord }}</option>
+                <option value="char">{{ t.modeChar }}</option>
+              </select>
+            </label>
+            <label class="lab-field df-inline">
+              {{ t.view }}
+              <select [ptValue]="view()" (change)="view.set($any(val($event)))">
+                <option value="split">{{ t.viewSplit }}</option>
+                <option value="unified">{{ t.viewUnified }}</option>
+              </select>
+            </label>
+          }
+          <span class="pt-grow"></span>
+          <label class="pt-check"><input type="checkbox" [checked]="live()" (change)="live.set(checked($event)); live() && run()" /> {{ t.live }}</label>
+          @if (busy()) {
+            <button type="button" class="btn-x" (click)="cancel()">{{ t.cancel }}</button>
+          }
+          <button type="button" class="btn-x btn-primary-x" (click)="run()">{{ tab() === 'merge3' ? t.merge3Run : t.compare }}</button>
+        </div>
+        <fieldset class="df-opts">
+          <legend class="visually-hidden">{{ t.options }}</legend>
+          <label class="pt-check"><input type="checkbox" [checked]="opts().ignoreWhitespace" (change)="setOpt('ignoreWhitespace', checked($event))" /> {{ t.ignoreWhitespace }}</label>
+          <label class="pt-check"><input type="checkbox" [checked]="opts().ignoreIndent" (change)="setOpt('ignoreIndent', checked($event))" /> {{ t.ignoreIndent }}</label>
+          <label class="pt-check"><input type="checkbox" [checked]="opts().ignoreCase" (change)="setOpt('ignoreCase', checked($event))" /> {{ t.ignoreCase }}</label>
+          <label class="pt-check"><input type="checkbox" [checked]="opts().ignoreBlankLines" (change)="setOpt('ignoreBlankLines', checked($event))" /> {{ t.ignoreBlank }}</label>
+          <label class="pt-check"><input type="checkbox" [checked]="opts().normalizeNewlines" (change)="setOpt('normalizeNewlines', checked($event))" /> {{ t.normalizeEol }}</label>
+          @if (tab() !== 'merge3') {
+            <label class="pt-check"><input type="checkbox" [checked]="syncScroll()" (change)="syncScroll.set(checked($event))" /> {{ t.syncScroll }}</label>
+          }
+        </fieldset>
+      </section>
+    }
+
+    @if (tab() === 'compare' || tab() === 'merge2') {
+      <div class="pt-split df-inputs">
+        <section class="lab-panel" aria-labelledby="df-l-title">
+          <div class="pt-toolbar">
+            <h2 class="lab-h pt-grow" id="df-l-title">{{ t.left }}</h2>
+            <button type="button" class="btn-x" (click)="swap()" [attr.aria-label]="t.swap" [title]="t.swap">⇄</button>
+          </div>
+          <app-file-drop [compact]="true" (files)="importFile('left', $event)"></app-file-drop>
+          <app-code-editor inputId="df-left" [label]="t.left" [(value)]="left" (run)="run()" maxHeight="22rem"></app-code-editor>
+        </section>
+        <section class="lab-panel" aria-labelledby="df-r-title">
+          <h2 class="lab-h" id="df-r-title">{{ t.right }}</h2>
+          <app-file-drop [compact]="true" (files)="importFile('right', $event)"></app-file-drop>
+          <app-code-editor inputId="df-right" [label]="t.right" [(value)]="right" (run)="run()" maxHeight="22rem"></app-code-editor>
+        </section>
+      </div>
+    }
+
+    @if (tab() !== 'structural') {
+      <div role="status" class="df-status">
+        @if (limitError(); as le) {
+          <p class="lab-error">{{ le }}</p>
+        } @else if (error(); as e) {
+          <p class="lab-error">{{ e }}</p>
+        } @else if (busy()) {
+          <p class="lab-note">{{ t.running }}</p>
+        }
+      </div>
+    }
+
+    @if (tab() === 'compare') {
+      <section class="lab-panel df-result" aria-labelledby="df-res-title">
+        <div class="pt-toolbar">
+          <h2 class="lab-h" id="df-res-title">{{ t.result }}</h2>
+          <span class="pt-badge" [class.ok]="!changeCount()" [class.warn]="changeCount() > 0">{{ t.differences.replace('{n}', '' + changeCount()) }}</span>
+          <span class="pt-grow"></span>
+          <button type="button" class="btn-x" (click)="go(-1)" [disabled]="!changeCount()" [attr.aria-label]="t.prev" [title]="t.prev + ' (Alt+↑)'">↑</button>
+          <span class="df-pos" aria-live="polite">{{ changeCount() && current() >= 0 ? t.position.replace('{i}', '' + (current() + 1)).replace('{n}', '' + changeCount()) : '' }}</span>
+          <button type="button" class="btn-x" (click)="go(1)" [disabled]="!changeCount()" [attr.aria-label]="t.next" [title]="t.next + ' (Alt+↓)'">↓</button>
+          @if (!showTokens()) {
+            <label class="pt-check"><input type="checkbox" [checked]="collapse()" (change)="collapse.set(checked($event))" /> {{ t.collapse }}</label>
+          }
+          <button type="button" class="btn-x" (click)="copyResult()" [disabled]="!changeCount()">{{ showTokens() ? c.copy : t.copyDiff }}</button>
+          <button type="button" class="btn-x" (click)="downloadResult()" [disabled]="!changeCount()">{{ showTokens() ? t.exportWords : t.exportDiff }}</button>
+        </div>
+
+        @if (showTokens()) {
+          @let tp = tokenPieces();
+          <dl class="lab-stats">
+            <div><dt>{{ t.tokensAdded }}</dt><dd>{{ tp.added }}</dd></div>
+            <div><dt>{{ t.tokensRemoved }}</dt><dd>{{ tp.removed }}</dd></div>
+            @if (ms() !== null) {
+              <div><dt>{{ t.time }}</dt><dd>{{ fmtMs(ms()!) }}</dd></div>
+            }
+          </dl>
+          @if (!tp.changes) {
+            <p class="pt-badge ok df-same">{{ t.identical }}</p>
+          }
+          @if (view() === 'split') {
+            <div class="pt-split">
+              <div class="df-flow" tabindex="0" role="region" [attr.aria-label]="t.left">
+                @for (p of tp.pieces; track $index) {
+                  @if (p.kind === 'equal') {
+                    <span>{{ p.text }}</span>
+                  } @else if (p.kind === 'delete') {
+                    <del [attr.data-change]="p.anchor ? p.change : null" [attr.tabindex]="p.anchor ? -1 : null" [class.df-cur]="p.change === current()"><span class="visually-hidden">[{{ t.removedMark }}] </span>{{ p.text }}</del>
+                  }
+                }
+              </div>
+              <div class="df-flow" tabindex="0" role="region" [attr.aria-label]="t.right">
+                @for (p of tp.pieces; track $index) {
+                  @if (p.kind === 'equal') {
+                    <span>{{ p.text }}</span>
+                  } @else if (p.kind === 'insert') {
+                    <ins [class.df-cur]="p.change === current()"><span class="visually-hidden">[{{ t.addedMark }}] </span>{{ p.text }}</ins>
+                  }
+                }
+              </div>
+            </div>
+          } @else {
+            <div class="df-flow" tabindex="0" role="region" [attr.aria-label]="t.resultLabel">
+              @for (p of tp.pieces; track $index) {
+                @if (p.kind === 'equal') {
+                  <span>{{ p.text }}</span>
+                } @else if (p.kind === 'delete') {
+                  <del [attr.data-change]="p.anchor ? p.change : null" [attr.tabindex]="p.anchor ? -1 : null" [class.df-cur]="p.change === current()"><span class="visually-hidden">[{{ t.removedMark }}] </span>{{ p.text }}</del>
+                } @else {
+                  <ins [attr.data-change]="p.anchor ? p.change : null" [attr.tabindex]="p.anchor ? -1 : null" [class.df-cur]="p.change === current()"><span class="visually-hidden">[{{ t.addedMark }}] </span>{{ p.text }}</ins>
+                }
+              }
+            </div>
+          }
+        } @else if (lineResult(); as r) {
+          <dl class="lab-stats">
+            <div><dt>{{ t.added }}</dt><dd>{{ r.stats.added }}</dd></div>
+            <div><dt>{{ t.removed }}</dt><dd>{{ r.stats.removed }}</dd></div>
+            <div><dt>{{ t.modified }}</dt><dd>{{ r.stats.modified }}</dd></div>
+            <div><dt>{{ t.unchanged }}</dt><dd>{{ r.stats.unchanged }}</dd></div>
+            <div><dt>{{ t.similarity }}</dt><dd>{{ pct(r.stats.similarity) }}</dd></div>
+            @if (ms() !== null) {
+              <div><dt>{{ t.time }}</dt><dd>{{ fmtMs(ms()!) }}</dd></div>
+            }
+          </dl>
+          @if (!r.stats.blocks) {
+            <p class="pt-badge ok df-same">{{ t.identical }}</p>
+          }
+          @if (view() === 'split') {
+            @let li = lineItems();
+            <div class="lab-scroll df-scroll" tabindex="0" role="region" [attr.aria-label]="t.resultLabel">
+              <table class="df-table">
+                <caption class="visually-hidden">{{ t.resultLabel }}</caption>
+                <colgroup><col class="df-cn" /><col /><col class="df-cn" /><col /></colgroup>
+                <thead class="visually-hidden">
+                  <tr><th scope="col">{{ t.lineNo }}</th><th scope="col">{{ t.left }}</th><th scope="col">{{ t.lineNo }}</th><th scope="col">{{ t.right }}</th></tr>
+                </thead>
+                <tbody>
+                  @for (it of li.items; track $index) {
+                    @if (it.type === 'gap') {
+                      <tr class="df-gap"><td colspan="4">⋯ {{ t.hidden.replace('{n}', '' + it.count) }}</td></tr>
+                    } @else {
+                      @let row = it.row;
+                      <tr [class]="'df-' + row.kind" [class.df-cur]="row.block === current() && row.block >= 0" [attr.data-change]="it.anchor" [attr.tabindex]="it.anchor !== null ? -1 : null">
+                        <td class="df-n">{{ row.left?.n }}</td>
+                        <td class="df-l">
+                          @if (row.left) {
+                            @if (row.kind !== 'equal') {
+                              <span class="visually-hidden">[{{ t.removedMark }}] </span>
+                            }
+                            @if (row.leftSegs) {
+                              @for (s of row.leftSegs; track $index) {
+                                @if (s.changed) {
+                                  <del>{{ s.text }}</del>
+                                } @else {
+                                  {{ s.text }}
+                                }
+                              }
+                            } @else {
+                              {{ row.left.text }}
+                            }
+                          }
+                        </td>
+                        <td class="df-n">{{ row.right?.n }}</td>
+                        <td class="df-r">
+                          @if (row.right) {
+                            @if (row.kind !== 'equal') {
+                              <span class="visually-hidden">[{{ t.addedMark }}] </span>
+                            }
+                            @if (row.rightSegs) {
+                              @for (s of row.rightSegs; track $index) {
+                                @if (s.changed) {
+                                  <ins>{{ s.text }}</ins>
+                                } @else {
+                                  {{ s.text }}
+                                }
+                              }
+                            } @else {
+                              {{ row.right.text }}
+                            }
+                          }
+                        </td>
+                      </tr>
+                    }
+                  }
+                </tbody>
+              </table>
+            </div>
+            @if (li.truncated) {
+              <p class="lab-note">{{ t.truncated.replace('{n}', '' + li.items.length) }}</p>
+            }
+          } @else {
+            @let ui = unifiedItems();
+            <div class="lab-scroll df-scroll" tabindex="0" role="region" [attr.aria-label]="t.resultLabel">
+              <table class="df-table df-unified">
+                <caption class="visually-hidden">{{ t.resultLabel }}</caption>
+                <colgroup><col class="df-cn" /><col class="df-cn" /><col class="df-cs" /><col /></colgroup>
+                <tbody>
+                  @for (it of ui.items; track $index) {
+                    @if (it.type === 'gap') {
+                      <tr class="df-gap"><td colspan="4">⋯ {{ t.hidden.replace('{n}', '' + it.count) }}</td></tr>
+                    } @else {
+                      <tr [class.df-del]="it.sign === '-'" [class.df-add]="it.sign === '+'" [attr.data-change]="it.anchor" [attr.tabindex]="it.anchor !== null ? -1 : null">
+                        <td class="df-n">{{ it.n }}</td>
+                        <td class="df-n">{{ it.m }}</td>
+                        <td class="df-sign" aria-hidden="true">{{ it.sign }}</td>
+                        <td>
+                          @if (it.sign !== ' ') {
+                            <span class="visually-hidden">[{{ it.sign === '-' ? t.removedMark : t.addedMark }}] </span>
+                          }
+                          @if (it.segs) {
+                            @for (s of it.segs; track $index) {
+                              @if (s.changed) {
+                                <mark>{{ s.text }}</mark>
+                              } @else {
+                                {{ s.text }}
+                              }
+                            }
+                          } @else {
+                            {{ it.text }}
+                          }
+                        </td>
+                      </tr>
+                    }
+                  }
+                </tbody>
+              </table>
+            </div>
+            @if (ui.truncated) {
+              <p class="lab-note">{{ t.truncated.replace('{n}', '' + ui.items.length) }}</p>
+            }
+          }
+        } @else if (!left() && !right()) {
+          <p class="pt-empty">{{ t.empty }}</p>
+        }
+      </section>
+    }
+
+    @if (tab() === 'merge2') {
+      <p class="pt-warn">{{ t.merge2Note }}</p>
+      <div class="pt-split df-merge">
+        <section class="lab-panel" aria-labelledby="df-m2-blocks">
+          <div class="pt-toolbar">
+            <h2 class="lab-h pt-grow" id="df-m2-blocks">{{ t.differences.replace('{n}', '' + blocks().length) }}</h2>
+            <button type="button" class="btn-x" (click)="chooseAll('left')" [disabled]="!blocks().length">{{ t.allLeft }}</button>
+            <button type="button" class="btn-x" (click)="chooseAll('right')" [disabled]="!blocks().length">{{ t.allRight }}</button>
+          </div>
+          @for (b of blocks(); track b.id) {
+            <div class="df-block" role="group" [attr.aria-labelledby]="'df-b-' + b.id">
+              <p class="df-block-h" [id]="'df-b-' + b.id">{{ t.block.replace('{n}', '' + (b.id + 1)) }} · {{ t.lineNo }} {{ b.at }}</p>
+              <pre class="df-side df-del">{{ b.left.length ? b.left.join('\n') : t.emptySide }}</pre>
+              <pre class="df-side df-add">{{ b.right.length ? b.right.join('\n') : t.emptySide }}</pre>
+              <div class="pt-chips" role="group" [attr.aria-labelledby]="'df-b-' + b.id">
+                @for (opt of ['left', 'right', 'both', 'none']; track opt) {
+                  <button type="button" [attr.aria-pressed]="choices()[b.id] === opt" (click)="choose(b.id, $any(opt))">
+                    {{ opt === 'left' ? t.acceptLeft : opt === 'right' ? t.acceptRight : opt === 'both' ? t.acceptBoth : t.acceptNone }}
+                  </button>
+                }
+              </div>
+            </div>
+          } @empty {
+            <p class="pt-empty">{{ t.noBlocks }}</p>
+          }
+        </section>
+        <section class="lab-panel" aria-labelledby="df-m2-out">
+          <div class="pt-toolbar">
+            <h2 class="lab-h pt-grow" id="df-m2-out">{{ t.consolidated }}</h2>
+            <button type="button" class="btn-x" (click)="notifierCopy(merged2Text())">{{ c.copy }}</button>
+            <button type="button" class="btn-x" (click)="downloadText(merged2Text(), 'merged.txt')">{{ t.download }}</button>
+          </div>
+          @if (manual2() !== null) {
+            <p class="pt-warn">{{ t.edited }} <button type="button" class="btn-x" (click)="manual2.set(null)">{{ t.recompute }}</button></p>
+          }
+          <app-code-editor inputId="df-merged2" [label]="t.consolidatedLabel" [value]="merged2Text()" (valueChange)="manual2.set($event)" maxHeight="34rem"></app-code-editor>
+        </section>
+      </div>
+    }
+
+    @if (tab() === 'merge3') {
+      <p class="lab-note">{{ t.merge3Note }}</p>
+      <div class="df-three">
+        <section class="lab-panel" aria-labelledby="df-o-title">
+          <h2 class="lab-h" id="df-o-title">{{ t.ours }}</h2>
+          <app-file-drop [compact]="true" (files)="importFile('ours', $event)"></app-file-drop>
+          <app-code-editor inputId="df-ours" [label]="t.ours" [(value)]="ours" (run)="run()" maxHeight="18rem"></app-code-editor>
+        </section>
+        <section class="lab-panel" aria-labelledby="df-b-title">
+          <h2 class="lab-h" id="df-b-title">{{ t.base }}</h2>
+          <app-file-drop [compact]="true" (files)="importFile('base', $event)"></app-file-drop>
+          <app-code-editor inputId="df-base" [label]="t.base" [(value)]="base" (run)="run()" maxHeight="18rem"></app-code-editor>
+        </section>
+        <section class="lab-panel" aria-labelledby="df-t-title">
+          <h2 class="lab-h" id="df-t-title">{{ t.theirs }}</h2>
+          <app-file-drop [compact]="true" (files)="importFile('theirs', $event)"></app-file-drop>
+          <app-code-editor inputId="df-theirs" [label]="t.theirs" [(value)]="theirs" (run)="run()" maxHeight="18rem"></app-code-editor>
+        </section>
+      </div>
+      @if (m3(); as r) {
+        <p class="lab-note" role="status">
+          {{ t.summary3.replace('{c}', '' + r.conflicts).replace('{a}', '' + (r.autoLeft + r.autoRight + r.autoBoth)).replace('{l}', '' + r.autoLeft).replace('{r}', '' + r.autoRight).replace('{b}', '' + r.autoBoth) }}
+        </p>
+        <div class="pt-split df-merge">
+          <section class="lab-panel" aria-labelledby="df-c-title">
+            <h2 class="lab-h" id="df-c-title">{{ t.conflictsCount.replace('{n}', '' + r.conflicts) }}</h2>
+            @if (r.conflicts) {
+              <p [class]="unresolved() ? 'pt-warn' : 'pt-badge ok'">{{ unresolved() ? t.unresolved.replace('{n}', '' + unresolved()) : t.allResolved }}</p>
+            }
+            @for (cf of conflicts(); track cf.id) {
+              <div class="df-block" role="group" [attr.aria-labelledby]="'df-cf-' + cf.id">
+                <p class="df-block-h" [id]="'df-cf-' + cf.id">{{ t.conflict.replace('{n}', '' + (cf.id + 1)) }}</p>
+                <p class="df-side-h">{{ t.ours }}</p>
+                <pre class="df-side df-del">{{ cf.left.length ? cf.left.join('\n') : t.emptySide }}</pre>
+                <p class="df-side-h">{{ t.base }}</p>
+                <pre class="df-side">{{ cf.base.length ? cf.base.join('\n') : t.emptySide }}</pre>
+                <p class="df-side-h">{{ t.theirs }}</p>
+                <pre class="df-side df-add">{{ cf.right.length ? cf.right.join('\n') : t.emptySide }}</pre>
+                <div class="pt-chips" role="group" [attr.aria-labelledby]="'df-cf-' + cf.id">
+                  @for (opt of ['left', 'right', 'left-right', 'right-left', 'base', 'unresolved']; track opt) {
+                    <button type="button" [attr.aria-pressed]="conflictChoices()[cf.id] === opt" (click)="resolve(cf.id, $any(opt))">
+                      {{ opt === 'left' ? t.useLeft : opt === 'right' ? t.useRight : opt === 'left-right' ? t.useLeftRight : opt === 'right-left' ? t.useRightLeft : opt === 'base' ? t.useBase : t.leaveMarkers }}
+                    </button>
+                  }
+                </div>
+              </div>
+            }
+          </section>
+          <section class="lab-panel" aria-labelledby="df-m3-out">
+            <div class="pt-toolbar">
+              <h2 class="lab-h pt-grow" id="df-m3-out">{{ t.consolidated }}</h2>
+              <button type="button" class="btn-x" (click)="notifierCopy(merged3Text())">{{ c.copy }}</button>
+              <button type="button" class="btn-x" (click)="downloadText(merged3Text(), 'merged.txt')">{{ t.download }}</button>
+            </div>
+            @if (manual3() !== null) {
+              <p class="pt-warn">{{ t.edited }} <button type="button" class="btn-x" (click)="manual3.set(null)">{{ t.recompute }}</button></p>
+            }
+            <app-code-editor inputId="df-merged3" [label]="t.consolidatedLabel" [value]="merged3Text()" (valueChange)="manual3.set($event)" maxHeight="34rem"></app-code-editor>
+          </section>
+        </div>
+      }
+    }
+
+    @if (tab() === 'structural') {
+      <section class="lab-panel">
+        <div class="pt-toolbar">
+          <label class="lab-field df-inline">
+            {{ t.structKind }}
+            <select [ptValue]="sKind()" (change)="sKind.set($any(val($event)))">
+              <option value="auto">{{ t.structAuto }}</option>
+              <option value="json">JSON</option>
+              <option value="yaml">YAML</option>
+              <option value="config">{{ t.structConfig }}</option>
+            </select>
+          </label>
+          <span class="pt-grow"></span>
+          <button type="button" class="btn-x btn-primary-x" (click)="compareStructure()">{{ t.structRun }}</button>
+        </div>
+      </section>
+      <div class="pt-split df-inputs">
+        <section class="lab-panel" aria-labelledby="df-sl-title">
+          <h2 class="lab-h" id="df-sl-title">{{ t.left }}</h2>
+          <app-file-drop [compact]="true" accept=".json,.yaml,.yml,.properties,.env,.ini,.conf,.cfg,.txt" (files)="importFile('sLeft', $event)"></app-file-drop>
+          <app-code-editor inputId="df-sleft" [label]="t.left" [(value)]="sLeft" (run)="compareStructure()" maxHeight="20rem"></app-code-editor>
+        </section>
+        <section class="lab-panel" aria-labelledby="df-sr-title">
+          <h2 class="lab-h" id="df-sr-title">{{ t.right }}</h2>
+          <app-file-drop [compact]="true" accept=".json,.yaml,.yml,.properties,.env,.ini,.conf,.cfg,.txt" (files)="importFile('sRight', $event)"></app-file-drop>
+          <app-code-editor inputId="df-sright" [label]="t.right" [(value)]="sRight" (run)="compareStructure()" maxHeight="20rem"></app-code-editor>
+        </section>
+      </div>
+      <div role="status">
+        @if (structResult(); as s) {
+          @for (e of s.errors; track $index) {
+            <p class="lab-error">{{ e }}</p>
+          }
+          @for (n of s.notes; track $index) {
+            <p class="pt-warn">{{ n }}</p>
+          }
+          @if (s.rows; as rows) {
+            <p [class]="rows.length ? 'lab-note' : 'pt-badge ok'">{{ rows.length ? t.structCount.replace('{n}', '' + rows.length) : t.structSame }}</p>
+          }
+        }
+      </div>
+      @if (structResult()?.rows?.length) {
+        <div class="lab-scroll" tabindex="0" role="region" [attr.aria-label]="t.tabStructural">
+          <table class="lab-table">
+            <thead><tr><th scope="col">{{ t.path }}</th><th scope="col">{{ t.kind }}</th><th scope="col">{{ t.left }}</th><th scope="col">{{ t.right }}</th></tr></thead>
+            <tbody>
+              @for (d of structResult()!.rows!; track d.path) {
+                <tr>
+                  <td><code>{{ d.path }}</code></td>
+                  <td><span class="pt-badge" [class.ok]="d.kind === 'added'" [class.bad]="d.kind === 'removed'" [class.warn]="d.kind === 'changed' || d.kind === 'type'">{{ i18n.t(kindsL[d.kind]) }}</span></td>
+                  <td><code>{{ show(d.left) }}</code></td>
+                  <td><code>{{ show(d.right) }}</code></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    }
+  </div>
+</app-tool-page>

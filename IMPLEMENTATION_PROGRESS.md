@@ -739,3 +739,175 @@ Prompts de RAG comparados com o Qwen2.5 (mesmos fatos, temperatura 0): instruç�
 - **CSS do AI Pipeline Lab** acima do orçamento (4,58 KB de 4 KB).
 - **WebKit:** 2 falhas em jogos (Expedição Pixel e Xadrez), fora do escopo. Sem Safari real, aparelhos físicos ou leitores de tela reais.
 - **Inferência real nas emulações de celular:** não testada; só os fluxos sem modelo.
+
+# Professional Tools
+
+Nova seção `/professional-tools` com ferramentas profissionais gratuitas que rodam inteiramente no navegador: sem cadastro, sem backend, sem APIs pagas ou de IA, sem envio de dados. Implementação em quatro blocos sequenciais, cada um com testes, build e atualização deste arquivo.
+
+## Etapas
+
+| Bloco | Conteúdo | Situação |
+|---|---|---|
+| 1 | Menu, hub (busca sem acento, categorias, favoritas, recentes, ordenação), catálogo, rotas lazy, componentes compartilhados; JSON Studio, Regex Studio, Cron Studio | concluído |
+| 2 | Data Converter, Diff & Merge Studio, Test Data Factory | concluído |
+| 3 | SQL Studio, JWT & Security Studio, API Contract Studio | concluído |
+| 4 | Data Privacy Studio, Document Studio, Career & Salary Studio | concluído |
+| Consolidação | Regressão, build, `docs/`, Lighthouse, README, relatório | concluído |
+
+## Decisões
+
+- **Sem `new Function`/`eval`**: a CSP do site não tem `unsafe-eval`, e o requisito proíbe executar conteúdo do visitante. Por isso **Ajv e JSONPath Plus não são usados** (ambos geram código em tempo de execução); o validador JSON Schema (draft-07 / 2019-09 / 2020-12, `$ref` só local) e o interpretador JSONPath são próprios, interpretados.
+- **Regex em Web Worker com timeout de 2 s**: o worker é encerrado (`terminate`) em timeout ou cancelamento e recriado sob demanda; sem Worker, roda na thread principal limitado a 20 mil caracteres.
+- **Cron sem biblioteca**: parser e cálculo de execuções próprios para Unix, Quartz e Spring, com fusos IANA via `Intl` e tratamento explícito de horário de verão (horários inexistentes pulados e listados; ambíguos marcados).
+- **Ícones das ferramentas importados por arquivo** (`shared/fa.ts`): importar de `@fortawesome/free-solid-svg-icons` coloca no bundle inicial todo ícone usado em qualquer rota (o pacote é um único módulo, e o otimizador de chunks atribui o módulo inteiro ao chunk principal). Com um módulo por ícone, o bundle inicial cresceu só 1,5 KB (item de menu) em vez de 8,1 KB.
+- **Menu em linha a partir de 1400 px** (antes 1241 px): com 10 itens, o nome quebrava entre 1300 e 1360 px e a página transbordava em 1440 px em português. Abaixo de 1400 px usa o botão de menu. Medido em pt e en de 1399 a 1920 px.
+- **Preferências** (`proTools:v1:*`): só favoritas, recentes, ordenação e opções de interface (dialeto e fuso do Cron). Conteúdo de editores nunca é salvo.
+
+## Dependências
+
+| Pacote | Tipo | Motivo |
+|---|---|---|
+| `yaml` ^2.9.1 (ISC) | produção, carregado sob demanda | YAML ↔ JSON (antes só dependência transitiva) |
+| `pdf-lib` ^1.17.1 (MIT) | produção, carregado sob demanda | Document Studio: montar, girar, carimbar e editar metadados. Estava no `package.json`, mas faltava no `package-lock.json`; o lockfile foi regenerado e ficou consistente |
+| `pdfjs-dist` 4.8.69 (Apache-2.0) | produção, carregado sob demanda | Document Studio: miniaturas, pré-visualização e extração de texto. Já era dependência transitiva do `ng2-pdf-viewer` na mesma versão; virou dependência direta, com versão exata para coincidir. Worker copiado de `legacy/build` para `assets/pdfjs/` |
+
+## Verificação do bloco 1 (23/12/2026)
+
+| Verificação | Resultado |
+|---|---|
+| Testes unitários das ferramentas | **56 SUCCESS** (núcleo JSON, JSONPath, JSON Schema, inferência e geração de código, regex, worker com timeout real, cron com DST e datas especiais, hub, preferências, componentes) |
+| e2e Playwright completo | 691 passed, 8 failed na primeira execução; corrigidos (abaixo) e reexecutados: 69 passed (functional + playground) e 46 passed (páginas das ferramentas: axe em 4 temas × 2 dispositivos, reflow em 320 px, fluxos) |
+| Build de produção | sem erros; 1 aviso pré-existente (CSS do Pipeline Lab); 4 rotas novas pré-renderizadas |
+| Carregamento inicial | 613,12 / 160,75 KB → **614,62 / 161,18 KB** (gzip) |
+
+## Problemas encontrados e corrigidos (bloco 1)
+
+- Ícones das ferramentas no bundle inicial (+8,1 KB): importação por arquivo.
+- Navbar transbordando com 10 itens: novos breakpoints.
+- `playground.spec.ts`: `getByRole('button', { name: 'Fechar' })` passou a casar também com "Abrir ou fechar o menu" (visível em 1280 px); agora `exact: true`.
+- `functional.spec.ts`: navegação testada em 1440 px (menu em linha) e 1280 px (botão de menu), incluindo Professional Tools.
+- axe no Cron Studio: contraste do código gerado e regiões roláveis sem acesso por teclado (agora `tabindex="0"`, `role="region"` e rótulo em todas as tabelas roláveis das ferramentas).
+- Detecção de ReDoS acusava falso positivo no padrão de e-mail; corrigida.
+- `TS6200` ao importar tipos do worker: tipos de mensagens em `regex.messages.ts`.
+
+## Bloco 2 — decisões
+
+- **Data Converter**: todo formato é lido para um valor JSON intermediário e serializado no destino; avisos registram o que se perde (achatamento para CSV, listas como texto JSON, tipos e listas de um item em XML, documentos YAML múltiplos, DEFAULT em SQL). XML via `DOMParser` com DOCTYPE/ENTITY recusados; YAML com esquemas core/failsafe e no máximo 100 aliases; CSV RFC 4180 próprio com proteção contra fórmulas; SQL INSERT lido por tokenizador próprio (só literais) e gerado para PostgreSQL, MySQL, SQL Server, Oracle (`INSERT ALL`) e SQLite. Arquivos em UTF-8, UTF-16, Windows-1252 e ISO-8859-1.
+- **Diff & Merge Studio**: Myers O(ND) em espaço linear (próprio), linha/palavra/caractere, num Web Worker com prazo de 15 s e cancelamento. Merge de duas vias exige uma escolha por bloco (e diz que não é resolução automática); merge de três vias por pontos de sincronização (diff3), aplicando mudanças de um lado só e marcando conflitos reais no estilo do git. Comparação estrutural de JSON, YAML e chave=valor (.properties/.env/.ini) reutilizando `diffJson` e `parseYaml`.
+- **Test Data Factory**: **Faker.js avaliado e não usado**; listas próprias curtas bastam e evitam centenas de KB. PRNG sfc32/cyrb128 com uma sequência por campo (mudar um campo não altera os outros), ordem topológica das entidades, chaves estrangeiras só com valores já gerados, CPF e CNPJ (numérico e alfanumérico) com dígitos verificadores, e-mails em domínios reservados (RFC 2606), telefones em inglês na faixa 555-0100–0199. Geração no worker com progresso (`WorkerTask` ganhou mensagens de progresso) e cancelamento.
+
+## Verificação do bloco 2 (23/12/2026)
+
+| Verificação | Resultado |
+|---|---|
+| Testes unitários das ferramentas | **109 SUCCESS** (53 novos: CSV, XML, YAML, SQL ida e volta nos dialetos, PRNG, CPF/CNPJ incluindo o exemplo oficial 12.ABC.345/01DE-35, pipeline de conversão, Myers comparado com LCS por programação dinâmica em 300 sequências aleatórias, diff unificado, diff3, modelos de dados com integridade, faixas, nulos, únicos, componentes) |
+| e2e das ferramentas | **65 passed** (fluxos dos 6 tools + axe em 4 temas × 2 dispositivos) |
+| Build de produção | sem erros; carregamento inicial inalterado (**614,62 / 161,19 KB**) |
+| Geração de 100 mil registros | 1,4 s no worker (Chrome, máquina de desenvolvimento) |
+
+## Problemas encontrados e corrigidos (bloco 2)
+
+- Contagem de "registros sem todas as colunas" comparava chaves não achatadas com colunas achatadas.
+- Mensagem de XML malformado trazia o enquadramento do Chrome ("This page contains the following errors…").
+- Destaque interno por caractere em linhas muito diferentes virava ruído: agora por palavra e só com ≥ 40% de conteúdo em comum.
+- Tabela do diff com `table-layout: fixed` herdava larguras da linha de trecho oculto (`colspan`): `colgroup` explícito.
+- "Próxima diferença" começava na segunda diferença.
+- Padrões de código não tinham como manter a letra A literal: `\\` escapa o caractere seguinte.
+
+## Bloco 3 — decisões
+
+- **SQL Studio**: SQLite real (sql.js 1.17; no navegador, `sqlite_version()` = 3.54.1) num Web Worker carregado sob demanda; nada dele entra no carregamento inicial nem em `modulepreload`. O endereço do `.wasm` é resolvido pela página (`document.baseURI`, respeita o `<base href>`) e o worker só aceita a própria origem. Uma consulta síncrona não pode ser interrompida por mensagem, por isso parar ou estourar o prazo (5/10/30/60 s) encerra o worker; o banco volta à cópia feita depois da última alteração bem-sucedida (até 64 MB) ou ao banco carregado. Cinco bancos de exemplo fictícios gerados de forma determinística. A análise separa o que o SQLite devolve (`EXPLAIN QUERY PLAN`) das heurísticas do próprio Studio. A interface diz que o dialeto é o do SQLite e não declara compatibilidade com Oracle, SQL Server, PostgreSQL ou MySQL. Importa `.sql`, CSV (com vírgula decimal quando o delimitador é `;`) e `.sqlite` (cabeçalho conferido), e exporta o banco, CSV e JSON. O histórico fica só em memória; guardá-lo é uma opção explícita que pode ser apagada.
+- **JWT & Security Studio**: só Web Crypto (sem biblioteca). A verificação usa uma lista de algoritmos permitidos; `alg=none` é sempre rejeitado, chave pública não vira segredo HMAC (confusão de algoritmo) e segredos HMAC curtos podem ser exigidos. Estados distintos: decodificado, não verificado, assinatura válida ou inválida, expirado e claims divergentes. Também oferece hash (texto e arquivos), HMAC com verificação, Base64/Base64URL/hex/URL com decodificação estrita, gerador seguro (UUID v4, senha sem viés via `crypto.getRandomValues` e bytes aleatórios) e analisador de cabeçalhos de segurança. Nada é persistido, e há uma ação para limpar os dados da sessão.
+- **API Contract Studio**: OpenAPI 3.0.x e 3.1.x em JSON ou YAML (Swagger 2.0 é identificado, mas não validado). Só referências locais (`#/...`) são resolvidas, e nenhuma requisição externa é feita. A validação estrutural é própria e aponta o caminho JSON Pointer; payloads são validados com o validador JSON Schema do JSON Studio, usando o contrato como raiz. Endpoints, parâmetros, corpos, respostas (com preservação de `$ref` de respostas compartilhadas e de chaves `x-`), schemas e autenticação (Bearer, API key, Basic, OAuth2) são editados visualmente com desfazer. O mock roda dentro da página: não existe servidor HTTP. Ele valida a requisição, confere só a presença da credencial do esquema declarado, simula latência e falhas e registra log. A geração de TypeScript, Java (records e Jackson), cURL e fetch vem com as limitações declaradas.
+
+## Verificação do bloco 3 (23/12/2026)
+
+| Verificação | Resultado |
+|---|---|
+| Testes unitários das ferramentas | **161 SUCCESS** (52 novos: formatação, lint e plano do SQL, motor sql.js real incluindo importação CSV; vetores RFC 4648, RFC 7515 A.1, FIPS SHA e RFC 4231, confusão de algoritmo, RS256/PS256/ES256/ES384 assinar e verificar, JWK, claims, senhas, cabeçalhos; validação OpenAPI, exemplos, payloads, mock, código, edição visual de ida e volta, credenciais por esquema; componentes dos 3 tools, o SQL Studio com o worker real) |
+| e2e Playwright completo | **772 passed** (inclui os fluxos novos e axe/reflow/teclado nas 3 rotas novas) |
+| Build de produção | sem erros; 1 aviso pré-existente (CSS do Pipeline Lab); carregamento inicial inalterado (**614,62 / 161,14 KB**); rotas novas pré-renderizadas sem sql.js/yaml em `modulepreload` |
+| Verificação manual (Chrome) | SQL: exemplo aberto em ~60 ms, prazo de 5 s encerrou a consulta lenta e restaurou o banco, erro de sintaxe apontado na linha; JWT: estados válido, expirado, `none` rejeitado, ES256 e iss divergente; API: contrato com erros, erro de YAML com linha, criação de endpoint, schema, payload válido/inválido, mock 201/401, cURL. Sem erros de página; sem transbordo em 390 px |
+
+## Problemas encontrados e corrigidos (bloco 3)
+
+- Formatador SQL: nomes de função não iam para maiúsculas, `LEFT JOIN` quebrava em duas linhas e o recuo de subconsultas se perdia.
+- Lint "função sobre coluna" ignorava funções dentro de parênteses.
+- CSV com `;` e "10,5" virava texto: vírgula decimal.
+- Exemplo de token expirado acusava claims divergentes porque o relógio de 1 s estava atrás do `iat` recém-emitido.
+- Exemplo OpenAPI: `id` somente leitura voltava ao payload de requisição pelo preenchimento dos obrigatórios; respostas compartilhadas (`$ref`) eram expandidas ao salvar.
+- Mock preenchia sempre `Authorization: Bearer`, mesmo com esquemas Basic ou API key; agora usa o esquema declarado (incluindo chave em query ou cookie). O esquema `http` era interpolado num `RegExp` (agora é uma comparação simples). cURL/fetch não enviavam `Content-Type` com corpo.
+- O worker do SQL Studio resolvia o `.wasm` relativo ao próprio script: funcionava no site, mas quebrava quando o worker não estava na raiz (testes). Agora a página informa a URL.
+
+## Bloco 4 — decisões
+
+- **Data Privacy Studio**: a detecção é feita por regras, num Web Worker com prazo de 15 s. Cobre CPF e CNPJ (dígitos verificadores; formatados mas inválidos aparecem como "não conferido"), e-mail, telefone, CEP, cartão (Luhn e bandeira), IPv4 e IPv6, datas, UUID, JWT e segredos (chave privada, AWS, GitHub, Slack, Stripe, Google, credencial em URL, Bearer e atribuições como `senha=`). Sobreposições são resolvidas por prioridade, e há regras próprias do visitante, que recusam correspondências vazias. As estratégias de tratamento são: parcial, total, remover, fictício (CPF/CNPJ válidos, domínios reservados, DDD 00, IPs da RFC 5737, `2001:db8::`, cartões de teste), pseudônimo, hash HMAC-SHA-256 com chave aleatória da sessão, e manter. As substituições são consistentes dentro da sessão. JSON, YAML, CSV e XML são tratados por propriedade, preservando a estrutura. O relatório (Markdown/JSON) não contém valores originais, e os originais ficam ocultos na tabela por padrão. A interface diz que pode haver falsos positivos e negativos, que mascarar não é anonimizar, que hash e pseudônimo não eliminam o risco de reidentificação e que a ferramenta não certifica LGPD/GDPR. Só tipos, estratégias e a opção "análise ao digitar" são salvos; regras próprias, apenas com opt-in. Texto, estado e chave HMAC ficam só na sessão, e a ação "Limpar dados da sessão" apaga tudo.
+- **Document Studio**: pdf-lib e PDF.js são carregados só quando usados (`isEvalSupported: false`, XFA desativado, anotações não renderizadas). Une, reorganiza (botões e arrastar e soltar), gira, duplica, remove, seleciona por intervalo ("1-3; 5; 8-último"), exporta tudo ou a seleção, divide a cada N páginas ou por intervalos e mostra pré-visualização. Insere numeração, cabeçalho, rodapé e marca d'água, com posição correta em páginas giradas. Edita e remove metadados (Info e XMP), extrai texto e converte imagens em PDF (JPEG/PNG direto; WebP e outros formatos via canvas para PNG). Limites: 20 arquivos, 100 MB por arquivo, 250 MB no total, 1000 páginas e 100 imagens. PDFs protegidos por senha são recusados sem tentativa de contornar. Assinaturas digitais (`/ByteRange`) são detectadas, com o aviso de que serão invalidadas. A interface também avisa que remover metadados não é anonimizar e que não há OCR nem tarjas. As URLs de objeto são revogadas ao remover, limpar ou sair. Um PDF corrompido mostra uma mensagem amigável, sem o texto bruto da exceção.
+- **Career & Salary Studio**: as regras tributárias são versionadas (`core/br-tax.ts`), com vigência, data da conferência (23/12/2026) e fontes oficiais (gov.br/INSS, Receita Federal, Secom e Planalto). Há três períodos:
+  - **2026**: INSS da Portaria Interministerial MPS/MF nº 13/2026, teto R$ 8.475,55; IRRF da tabela de maio de 2025 mais a redução da Lei 15.270/2025 (até R$ 5.000 zera o imposto; de R$ 5.000 a R$ 7.350 é parcial; limitada ao imposto da tabela; também vale para o 13º).
+  - **2025, maio a dezembro.**
+  - **2025, janeiro a abril.**
+
+  A simulação CLT cobre o mês, as férias (salário + 1/3, com IR separado), o 13º (tributação exclusiva), o bônus (tributação marginal), o FGTS, os benefícios, a PLR e o valor-hora. A simulação PJ cobre tributos pela alíquota efetiva informada, o INSS e o IRRF do pró-labore, a contribuição patronal informada, custos e reservas. Há também a comparação anual (tabela e gráfico de barras, com paleta validada para daltonismo em claro e escuro), equivalências por busca binária (arredondadas para cima ao centavo, nunca abaixo do alvo), cenários de −20% a +30% e o cálculo de valor-hora necessário. Nada é salvo além do ano das regras, não se pede CPF nem nome, a exportação (Markdown/JSON) é opcional, e o aviso de estimativa educacional aparece no topo.
+- **Premissas declaradas na interface** (aba "Regras e fontes"):
+  - A base da redução de 2026 é o rendimento tributável bruto, como nos exemplos da Receita; a lei não define isso, então é uma interpretação.
+  - O desconto simplificado não é aplicado ao 13º.
+  - As férias são calculadas separadamente do salário do mês; as fontes consultadas não tratam disso.
+  - PLR, alíquotas PJ e contribuições do pró-labore são configuração manual, pois a ferramenta não as presume.
+  - A data da portaria do INSS de 2025 não foi confirmada; ela é citada só pelo número (nº 6).
+- **`<select>` em todas as ferramentas** (problema pré-existente): `[value]` era aplicado antes de as opções do `@for` existirem, e o navegador mostrava a primeira opção (por exemplo, o prazo do SQL Studio aparecia como 5 s em vez de 10 s). A nova diretiva `select[ptValue]` reaplica o valor depois de cada renderização. Foi aplicada a 60 selects de 9 ferramentas.
+- **Arredondamento a centavos** com correção do erro binário (1621 × 0,075 = 121,57499…), para que o resultado coincida com a tabela oficial.
+- `TOOL_LOADERS` virou um `Record<ToolId, Loader>` completo: o compilador agora obriga a registrar o carregador de cada ferramenta do catálogo.
+- `pako` (dependência CommonJS do pdf-lib, só no chunk do Document Studio) foi incluído em `allowedCommonJsDependencies`, como os já listados `sql.js` e `ng2-pdf-viewer`.
+
+## Verificação do bloco 4 (23/12/2026)
+
+| Verificação | Resultado |
+|---|---|
+| Testes unitários das ferramentas | **201 SUCCESS** (40 novos). Cobrem: detecção com FP/FN, sobreposições, regras próprias, máscaras, consistência, valores fictícios dentro de faixas reservadas e estrutura JSON/CSV/XML/YAML; união, ordem, duplicação e rotação com PDF real e texto conferido pelo PDF.js, carimbos em páginas giradas 0/90/180/270, metadados, recusa de PDF protegido, corrompido ou não-PDF, imagens para PDF; INSS e IRRF nos limites das faixas, exemplos da Receita para a redução, CLT, PJ, equivalências e valor-hora; componentes dos 3 tools; regressão do `<select>` |
+| e2e das ferramentas | **15 passed** (3 fluxos novos; nenhuma requisição externa, CSP intacta) |
+| e2e Playwright completo | **808 passed** (inclui os 3 fluxos novos e axe em 4 temas × 2 dispositivos, reflow em 320 px e teclado nas 3 rotas novas) |
+| Build de produção | sem erros; 1 aviso pré-existente (CSS do Pipeline Lab). Carregamento inicial **614,71 / 161,17 KB** (antes 614,62 / 161,14): +0,09 KB da entrada do catálogo. pdf-lib, PDF.js e sql.js fora do `modulepreload` do hub e das páginas |
+| Verificação manual (Chrome) | Data Privacy: exemplos (chamado, logs, JSON, CSV, XML), pseudônimos, relatório sem dígitos de CPF, limpeza da sessão. Document: exemplos, giro, mover, duplicar, carimbos, metadados, exportação de 6 páginas com pré-visualização, divisão em 3 arquivos, extração de texto, WebP convertido, PNG falso e PDF quebrado recusados, URLs revogadas. Career: salário de R$ 8.000 conferido à mão (INSS 921,51; IRRF 1.037,85), limites, equivalência aplicada, valor-hora impossível, troca de ano, exportação, recarga sem valores. Sem erros de página; sem transbordo em 375 px |
+
+## Problemas encontrados e corrigidos (bloco 4)
+
+- `<select>` mostrando a primeira opção em vez do estado (todas as ferramentas): diretiva `ptValue`.
+- A máscara parcial de e-mail revelava o tamanho do nome; agora usa `***` fixo.
+- XML tratado perdia o prólogo original.
+- Mensagem de PDF corrompido trazia o texto bruto da exceção.
+- `getInfoDict` do pdf-lib é privado; o dicionário Info agora é lido pelo trailer.
+- Arredondamento binário dava 121,57 em vez de 121,58 no INSS.
+- A equivalência PJ aplicada ficava R$ 0,05 abaixo do total CLT (arredondamento para baixo) e mostrava "CLT maior". Agora arredonda para cima e trata diferenças menores que R$ 1 como empate. Também não aparecem mais "−0,0%" nem "−R$ 0,00".
+- 14% exibido como "14,0%" (erro binário em `0,14 × 100`).
+
+## Consolidação (23/12/2026)
+
+| Verificação | Resultado |
+|---|---|
+| Testes unitários do projeto inteiro (`npm run test:ci`) | **1.186 SUCCESS** (201 do Professional Tools) |
+| e2e Playwright completo (Chrome) | **808 passed**; axe sem violações em 65 páginas × 4 combinações × desktop e celular |
+| e2e em outros motores (`playwright.browsers.config.ts`, que agora inclui `tools.spec.ts`) | Firefox **118/118**, Edge **118/118**, WebKit **116/118**, Pixel 7 **14/14**, iPhone 14 (WebKit) **14/14**. As 2 falhas do WebKit são as já registradas (Expedição Pixel e arraste no Xadrez). Na rodada paralela, 12 testes falharam por tempo de carregamento e passaram ao repetir com 2 workers. São motores do Playwright, não o Safari real nem aparelhos físicos |
+| Build de produção (`docs/`) | sem erros; 1 aviso pré-existente (CSS do Pipeline Lab). Carregamento inicial **614,71 / 161,22 KB** (antes do Professional Tools: 613,12 / 160,83). 13 rotas novas pré-renderizadas. `docs/` com 79 MB |
+| Lighthouse (simulação) | hub 91 mobile / 100 desktop; JSON Studio 88/100; Document Studio 90/100; Career & Salary 91/100. Acessibilidade, boas práticas e SEO em 100. Currículo inalterado: `/` 92/100, `/trabalhos/` 94, `/projetos/` 93 |
+| README | seção Professional Tools (12 ferramentas, privacidade, regras tributárias, organização do código), 7 capturas em `readme/tools/`, Tecnologias, dependências, testes, resultados, navegadores e limitações atualizados |
+
+## Problemas encontrados e corrigidos (consolidação)
+
+- `app.component.spec.ts` esperava 9 itens de menu: estava quebrado desde o bloco 1 (o item Professional Tools é o 10º), mas não aparecia porque, nos blocos, só os testes das ferramentas foram executados. Corrigido; a suíte inteira passa.
+- e2e do Regex Studio no WebKit: o JavaScriptCore conclui o exemplo de padrão catastrófico em cerca de 0,6 s, antes do prazo de 2 s, e o teste supunha o comportamento do V8. No WebKit o teste agora aceita o desfecho que ocorrer, exigindo sempre o alerta heurístico. Nos outros motores continua exigindo o encerramento pelo prazo. A ferramenta não precisou mudar.
+- O Document Studio repetia "100 MB por arquivo" na dica da área de arquivos. Agora a dica mostra o limite total.
+- O aviso de CommonJS do `pako` (dependência do pdf-lib) foi incluído na lista `allowedCommonJsDependencies`.
+
+## Requisitos não atendidos ou parciais (Professional Tools)
+
+- Não houve testes no Safari real nem em aparelhos físicos; o WebKit do Playwright não equivale ao Safari.
+- Data Privacy: a detecção é por regras e não identifica nomes próprios nem endereços.
+- Career & Salary:
+  - Cobre 2025 e 2026.
+  - PLR, alíquotas do regime PJ e contribuições do pró-labore são configuração manual, porque não foram parametrizadas a partir de fontes oficiais.
+  - A data da portaria do INSS de 2025 não foi confirmada.
+  - A base da redução de 2026 e o tratamento de férias e do 13º são interpretações declaradas na interface.
+- Document Studio: sem OCR, tarjas, formulários ou desbloqueio de senha, por definição do requisito. O texto dos carimbos é limitado à fonte WinAnsi.
+- A WCAG 2.2 AA é a meta, e não há declaração de conformidade: não houve auditoria especializada nem testes com leitores de tela.
+

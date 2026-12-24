@@ -12,6 +12,7 @@ import { challenges } from '../src/app/data/challenges';
 import { GAMES } from '../src/app/playground/games.catalog';
 import { LABS } from '../src/app/engineering-playground/labs.catalog';
 import { AI_LABS } from '../src/app/ai-playground/ai-labs.catalog';
+import { TOOLS } from '../src/app/professional-tools/tools.catalog';
 import { Lang } from '../src/app/i18n/i18n';
 import { UI } from '../src/app/i18n/ui-strings';
 import { buildResume } from '../src/app/resume/resume-document';
@@ -50,6 +51,8 @@ export const ROUTES: { path: string; seo: keyof (typeof UI)['pt-BR']['meta'] }[]
   ...LABS.map((l) => ({ path: `/engineering-playground/${l.id}`, seo: 'engineering' as const })),
   { path: '/ai-playground', seo: 'ai' },
   ...AI_LABS.map((l) => ({ path: `/ai-playground/${l.id}`, seo: 'ai' as const })),
+  { path: '/professional-tools', seo: 'tools' },
+  ...TOOLS.map((t) => ({ path: `/professional-tools/${t.id}`, seo: 'tools' as const })),
 ];
 
 export function metaFor(seo: keyof (typeof UI)['pt-BR']['meta'], lang: Lang) {
@@ -175,6 +178,7 @@ This file follows the experimental llms.txt convention. It summarizes public pro
 - [Dev Playground](${SITE_URL}/playground/): browser games that demonstrate algorithms and data structures (${GAMES.map((g) => g.name.en).join(', ')})
 - [Engineering Playground](${SITE_URL}/engineering-playground/): browser-only labs on algorithms, data structures, SQL (SQLite in WebAssembly), distributed architecture and concurrency simulation, design patterns, incident debugging, BPMN, security, performance, a résumé terminal and system design challenges (${LABS.map((l) => l.name.en).join(', ')})
 - [AI Playground](${SITE_URL}/ai-playground/): AI concepts demonstrated locally in the browser, with no external AI APIs: real BPE tokenization (cl100k_base), TF-IDF vectors and cosine similarity, RAG with real retrieval, temperature/top-k/top-p sampling, a rule-based agent and context window strategies (${AI_LABS.map((l) => l.name.en).join(', ')})
+- [Professional Tools](${SITE_URL}/professional-tools/): free professional tools that run entirely in the browser, with no sign-up, backend or external APIs (${TOOLS.map((t) => t.name.en).join(', ')})
 - English version of any page: add \`?lang=en\` to the URL
 
 ## Resume (PDF)

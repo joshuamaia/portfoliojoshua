@@ -1,0 +1,327 @@
+@let t = this.t();
+<app-tool-page tool="sql-studio" [doc]="doc">
+  <p class="pt-warn">{{ t.engineNote.replace('{v}', version()) }}</p>
+
+  @if (status() === 'failed') {
+    <p class="lab-error" role="alert">{{ failure() }}</p>
+  }
+
+  <section class="lab-panel sq-top" [attr.aria-label]="t.database">
+    <div class="pt-toolbar sq-bar">
+      <label class="lab-field">
+        {{ t.sample }}
+        <select [ptValue]="sampleId()" (change)="sampleId.set(val($event))">
+          @for (s of samples; track s.id) {
+            <option [value]="s.id">{{ i18n.t(s.name) }}</option>
+          }
+          <option value="empty">{{ t.emptyDb }}</option>
+        </select>
+      </label>
+      <button type="button" class="btn-x" (click)="loadSample()" [disabled]="running() || status() === 'failed'">{{ t.loadSample }}</button>
+      <button type="button" class="btn-x" (click)="resetEnv()" [disabled]="running() || status() !== 'ready'">{{ t.reset }}</button>
+      <span class="pt-grow"></span>
+      <label class="lab-field">
+        {{ t.timeout }}
+        <select [ptValue]="'' + timeoutSec()" (change)="setTimeoutSec(val($event))">
+          @for (s of timeouts; track s) {
+            <option [value]="'' + s">{{ t.seconds.replace('{n}', '' + s) }}</option>
+          }
+        </select>
+      </label>
+    </div>
+    @for (s of samples; track s.id) {
+      @if (s.id === sampleId()) {
+        <p class="lab-note">{{ i18n.t(s.description) }}</p>
+      }
+    }
+  </section>
+
+  <div class="sq-layout">
+    <aside class="lab-panel sq-explorer" aria-labelledby="sq-exp-title">
+      <h2 class="lab-h" id="sq-exp-title">{{ t.explorer }}</h2>
+      @if (status() === 'loading') {
+        <p class="lab-note" role="status">{{ t.loadingEngine }}</p>
+      } @else {
+        <p class="lab-note">
+          <strong>{{ dbName() }}</strong> · {{ t.dbSize.replace('{size}', size(schema().bytes)) }}
+        </p>
+        <h3 class="sq-h3">{{ t.tables }} ({{ tables().length }})</h3>
+        @if (!tables().length) {
+          <p class="lab-note">{{ t.noTables }}</p>
+        }
+        <ul class="sq-objs">
+          @for (tb of tables(); track tb.name) {
+            <li>
+              <details>
+                <summary>
+                  <span class="sq-name">{{ tb.name }}</span>
+                  @if (tb.rows !== null) {
+                    <span class="sq-count">{{ t.rowsCount.replace('{n}', num(tb.rows)) }}</span>
+                  }
+                </summary>
+                <ul class="sq-cols">
+                  @for (col of tb.columns; track col.name) {
+                    <li>
+                      <span class="sq-col">{{ col.name }}</span>
+                      <span class="sq-type">{{ col.type || 'ANY' }}</span>
+                      @if (col.pk) {
+                        <span class="pt-badge ok">{{ t.pk }}</span>
+                      }
+                      @if (col.notNull && !col.pk) {
+                        <span class="pt-badge">{{ t.notNull }}</span>
+                      }
+                      @for (fk of tb.foreignKeys; track $index) {
+                        @if (fk.from === col.name) {
+                          <span class="pt-badge warn">{{ t.fk.replace('{target}', fk.table + '.' + fk.to) }}</span>
+                        }
+                      }
+                    </li>
+                  }
+                </ul>
+                @if (indexesOf(tb.name).length) {
+                  <p class="sq-ixh">{{ t.indexes }}</p>
+                  <ul class="sq-cols">
+                    @for (ix of indexesOf(tb.name); track ix.name) {
+                      <li>
+                        <span class="sq-col">{{ ix.name }}</span>
+                        <span class="sq-type">({{ ix.columns.join(', ') }})</span>
+                        @if (ix.unique) {
+                          <span class="pt-badge">{{ t.uniqueIndex }}</span>
+                        }
+                        @if (ix.auto) {
+                          <span class="pt-badge">{{ t.autoIndex }}</span>
+                        }
+                      </li>
+                    }
+                  </ul>
+                }
+                <button type="button" class="btn-x sq-q" (click)="queryTable(tb.name)" [disabled]="running()">{{ t.query.replace('{name}', tb.name) }}</button>
+              </details>
+            </li>
+          }
+        </ul>
+        @if (views().length) {
+          <h3 class="sq-h3">{{ t.views }} ({{ views().length }})</h3>
+          <ul class="sq-objs">
+            @for (v of views(); track v.name) {
+              <li>
+                <details>
+                  <summary><span class="sq-name">{{ v.name }}</span></summary>
+                  <ul class="sq-cols">
+                    @for (col of v.columns; track col.name) {
+                      <li><span class="sq-col">{{ col.name }}</span></li>
+                    }
+                  </ul>
+                  <button type="button" class="btn-x sq-q" (click)="queryTable(v.name)" [disabled]="running()">{{ t.query.replace('{name}', v.name) }}</button>
+                </details>
+              </li>
+            }
+          </ul>
+        }
+      }
+    </aside>
+
+    <div class="sq-main">
+      <section class="lab-panel" aria-labelledby="sq-ed-title">
+        <div class="pt-toolbar">
+          <h2 class="lab-h pt-grow" id="sq-ed-title">{{ t.editor }}</h2>
+          <button type="button" class="btn-x" (click)="format()" [disabled]="!sql().trim()">{{ t.format }}</button>
+          <button type="button" class="btn-x" (click)="analyze()" [disabled]="status() !== 'ready' || running() || analyzing()">{{ t.analyze }}</button>
+          @if (running() && status() === 'ready') {
+            <button type="button" class="btn-x" (click)="stop()">{{ t.cancel }}</button>
+          }
+          <button type="button" class="btn-x btn-primary-x" (click)="run()" [disabled]="status() !== 'ready' || running()" [attr.aria-keyshortcuts]="'Control+Enter'">
+            {{ running() ? t.running : t.run }}
+          </button>
+        </div>
+        <app-code-editor inputId="sq-editor" language="sql" [value]="sql()" (valueChange)="setSql($event)" (run)="run()" [label]="t.editorLabel" [errorLine]="errorLine()" maxHeight="22rem" [maxLength]="2000000"></app-code-editor>
+        <ul class="pt-chips sq-ex" [attr.aria-label]="t.examples">
+          @for (x of examples; track $index) {
+            <li><button type="button" (click)="setSql(x.sql)">{{ i18n.t(x.name) }}</button></li>
+          }
+        </ul>
+        <div role="status" aria-live="polite">
+          @if (message(); as m) {
+            <p [class]="m.kind === 'ok' ? 'lab-ok' : 'lab-error'">
+              {{ m.text }}
+              @if (m.note) {
+                <br /><small>{{ m.note }}</small>
+              }
+            </p>
+          }
+        </div>
+      </section>
+
+      <section class="lab-panel" aria-labelledby="sq-res-title">
+        <h2 class="lab-h" id="sq-res-title">{{ t.results }}</h2>
+        @if (sets().length > 1) {
+          <ul class="pt-chips sq-sets">
+            @for (s of sets(); track s.index; let i = $index) {
+              <li>
+                <button type="button" [attr.aria-pressed]="active() === i" (click)="selectSet(i)">{{ t.resultTab.replace('{n}', '' + (s.index + 1)) }} · {{ num(s.total) }}</button>
+              </li>
+            }
+          </ul>
+        }
+        @if (current(); as r) {
+          <div class="pt-toolbar sq-bar">
+            <span class="pt-badge ok">{{ t.rowsInfo.replace('{total}', num(r.total)).replace('{ms}', ms(r.ms)) }}</span>
+            <label class="lab-field pt-grow">
+              {{ t.search }}
+              <input type="search" maxlength="200" [value]="search()" (input)="setSearch(val($event))" />
+            </label>
+            <button type="button" class="btn-x" (click)="exportCsv()">{{ t.exportCsv }}</button>
+            <button type="button" class="btn-x" (click)="exportJson()">{{ t.exportJson }}</button>
+          </div>
+          @if (r.truncated) {
+            <p class="pt-warn">{{ t.truncated.replace('{shown}', num(r.rows.length)).replace('{total}', num(r.total)) }} @if (r.total >= scanCap) {
+              {{ t.capped.replace('{cap}', num(scanCap)) }}
+            }</p>
+          }
+          @if (search()) {
+            <p class="lab-note">{{ t.matches.replace('{n}', num(filtered().length)) }}</p>
+          }
+          <div class="lab-scroll" tabindex="0" role="region" [attr.aria-label]="t.results">
+            <table class="lab-table sq-table">
+              <thead>
+                <tr>
+                  @for (col of r.columns; track $index; let i = $index) {
+                    <th scope="col" [attr.aria-sort]="ariaSort(i)">
+                      <button type="button" class="sq-sort" (click)="sortBy(i)" [attr.aria-label]="t.sortBy.replace('{col}', col)">
+                        {{ col }}<span aria-hidden="true">{{ sortCol() === i ? (sortDir() === 1 ? ' ▲' : ' ▼') : '' }}</span>
+                      </button>
+                    </th>
+                  }
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of pageRows(); track $index) {
+                  <tr>
+                    @for (v of row; track $index) {
+                      <td [class.sq-null]="v === null" [class.sq-num]="typeof v === 'number'">{{ show(v) }}</td>
+                    }
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          <div class="pt-toolbar sq-pager">
+            <button type="button" class="btn-x" (click)="page.set(page() - 1)" [disabled]="page() === 0">{{ t.prev }}</button>
+            <span>{{ t.page.replace('{p}', '' + (page() + 1)).replace('{n}', '' + pages()) }}</span>
+            <button type="button" class="btn-x" (click)="page.set(page() + 1)" [disabled]="page() >= pages() - 1">{{ t.next }}</button>
+            <label class="lab-field">
+              {{ t.pageSize }}
+              <select [ptValue]="'' + pageSize()" (change)="setPageSize(val($event))">
+                @for (n of pageSizes; track n) {
+                  <option [value]="'' + n">{{ n }}</option>
+                }
+              </select>
+            </label>
+          </div>
+        } @else if (lastNoRows(); as r) {
+          <p class="pt-empty">{{ t.noRowsSet.replace('{changes}', num(r.changes)) }}</p>
+        } @else {
+          <p class="pt-empty">{{ t.noResults }}</p>
+        }
+      </section>
+    </div>
+  </div>
+
+  @if (analysis(); as an) {
+    <section class="lab-panel sq-analysis" aria-labelledby="sq-an-title">
+      <h2 class="lab-h" id="sq-an-title">{{ t.analysis }}</h2>
+      <p class="lab-note">{{ t.analysisIntro }}</p>
+      @for (s of an; track s.n) {
+        <article class="sq-stmt">
+          <h3 class="sq-h3">{{ t.planFor.replace('{n}', '' + s.n) }} · <code>{{ s.kind || '—' }}</code></h3>
+          <pre class="pt-out sq-sql">{{ s.sql }}</pre>
+          <div class="pt-split">
+            <div>
+              <h4 class="sq-h4"><span class="pt-kind pt-kind-processing">{{ t.fromSqlite }}</span> EXPLAIN QUERY PLAN</h4>
+              @if (s.plan && 'rows' in s.plan) {
+                <ul class="sq-plan">
+                  <ng-template #nodes let-list>
+                    @for (n of list; track n.id) {
+                      <li>
+                        <code>{{ n.detail }}</code>
+                        @if (n.children.length) {
+                          <ul><ng-container *ngTemplateOutlet="nodes; context: { $implicit: n.children }"></ng-container></ul>
+                        }
+                      </li>
+                    }
+                  </ng-template>
+                  <ng-container *ngTemplateOutlet="nodes; context: { $implicit: s.tree }"></ng-container>
+                </ul>
+              } @else if (s.plan && 'error' in s.plan) {
+                <p class="lab-error">{{ t.planError.replace('{msg}', s.plan.error) }}</p>
+              } @else {
+                <p class="lab-note">{{ t.planSkipped }}</p>
+              }
+            </div>
+            <div>
+              <h4 class="sq-h4"><span class="pt-kind pt-kind-heuristic">{{ t.heuristics }}</span></h4>
+              @if (!s.findings.length) {
+                <p class="lab-note">{{ t.noFindings }}</p>
+              }
+              <ul class="sq-findings">
+                @for (f of s.findings; track $index) {
+                  @let ft = findingText(f);
+                  <li [class]="'sq-f sq-f-' + f.severity">
+                    <strong>{{ t.severity[f.severity] }} · {{ ft.title }}</strong>
+                    <span>{{ ft.text }}</span>
+                  </li>
+                }
+              </ul>
+              @if (s.columns.length) {
+                <p class="lab-note">{{ t.candidateCols.replace('{cols}', s.columns.join(', ')) }}</p>
+              }
+            </div>
+          </div>
+        </article>
+      }
+    </section>
+  }
+
+  <div class="pt-split sq-bottom">
+    <section class="lab-panel" aria-labelledby="sq-io-title">
+      <h2 class="lab-h" id="sq-io-title">{{ t.import }}</h2>
+      <h3 class="sq-h3">{{ t.importSql }}</h3>
+      <app-file-drop accept=".sql,.txt" [maxBytes]="limits.sql" [compact]="true" (files)="importSql($event)"></app-file-drop>
+      <h3 class="sq-h3">{{ t.importCsv }}</h3>
+      <div class="pt-toolbar sq-bar">
+        <label class="lab-field pt-grow">
+          {{ t.tableName }}
+          <input type="text" maxlength="60" spellcheck="false" [value]="csvTable()" (input)="csvTable.set(val($event))" placeholder="clientes" />
+        </label>
+        <label class="pt-check"><input type="checkbox" [checked]="csvReplace()" (change)="csvReplace.set(checked($event))" /> {{ t.replaceTable }}</label>
+      </div>
+      <app-file-drop accept=".csv,.tsv,.txt" [maxBytes]="limits.csv" [compact]="true" (files)="onCsvPicked($event)"></app-file-drop>
+      <h3 class="sq-h3">{{ t.importDb }}</h3>
+      <app-file-drop accept=".sqlite,.sqlite3,.db,.db3" [maxBytes]="limits.db" [compact]="true" (files)="importDb($event)"></app-file-drop>
+      <div class="pt-toolbar sq-exp">
+        <button type="button" class="btn-x" (click)="exportDb()" [disabled]="status() !== 'ready' || running()">{{ t.exportDb }}</button>
+      </div>
+    </section>
+
+    <section class="lab-panel" aria-labelledby="sq-hist-title">
+      <div class="pt-toolbar">
+        <h2 class="lab-h pt-grow" id="sq-hist-title">{{ t.history }}</h2>
+        <button type="button" class="btn-x" (click)="clearHistory()" [disabled]="!history().length">{{ t.historyClear }}</button>
+      </div>
+      <label class="pt-check"><input type="checkbox" [checked]="keepHistory()" (change)="setKeepHistory(checked($event))" aria-describedby="sq-hist-help" /> {{ t.historyKeep }}</label>
+      <p class="lab-note" id="sq-hist-help">{{ t.historyKeepHelp }}</p>
+      @if (!history().length) {
+        <p class="pt-empty">{{ t.historyEmpty }}</p>
+      }
+      <ol class="sq-hist">
+        @for (h of history(); track h.at) {
+          <li>
+            <span class="sq-time">{{ time(h.at) }}</span>
+            <code class="sq-hsql">{{ h.sql.length > 160 ? h.sql.slice(0, 160) + '…' : h.sql }}</code>
+            <button type="button" class="btn-x" (click)="setSql(h.sql)">{{ t.historyUse }}</button>
+          </li>
+        }
+      </ol>
+    </section>
+  </div>
+</app-tool-page>

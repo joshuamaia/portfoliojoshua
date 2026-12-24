@@ -1,0 +1,150 @@
+import { l } from '../../../engineering-playground/lab.model';
+import { L } from '../../../i18n/i18n';
+import { CronDialect, CronError, CronFieldName } from '../../core/cron';
+import { ToolDoc } from '../../tool.model';
+
+export const T = {
+  dialect: l('Dialeto', 'Dialect'),
+  dialects: { unix: l('Unix (crontab, 5 campos)', 'Unix (crontab, 5 fields)'), quartz: l('Quartz (6–7 campos)', 'Quartz (6–7 fields)'), spring: l('Spring (6 campos)', 'Spring (6 fields)') } satisfies Record<CronDialect, L>,
+  expression: l('Expressão', 'Expression'),
+  valid: l('Expressão válida', 'Valid expression'),
+  invalid: l('Expressão inválida', 'Invalid expression'),
+  explanation: l('Explicação', 'Explanation'),
+  fields: {
+    second: l('Segundo', 'Second'),
+    minute: l('Minuto', 'Minute'),
+    hour: l('Hora', 'Hour'),
+    dayOfMonth: l('Dia do mês', 'Day of month'),
+    month: l('Mês', 'Month'),
+    dayOfWeek: l('Dia da semana', 'Day of week'),
+    year: l('Ano', 'Year'),
+    expression: l('Expressão', 'Expression'),
+  } satisfies Record<CronFieldName | 'expression', L>,
+  errors: {
+    'field-count': l('São esperados {min}{max} campos; encontrados {token}.', '{min}{max} fields expected; found {token}.'),
+    syntax: l('Sintaxe não reconhecida: "{token}".', 'Unrecognized syntax: "{token}".'),
+    range: l('"{token}" fora do intervalo {min}–{max}.', '"{token}" outside the {min}–{max} range.'),
+    step: l('Passo inválido em "{token}" (precisa ser inteiro maior que zero).', 'Invalid step in "{token}" (must be an integer greater than zero).'),
+    question: l('"?" só é aceito no dia do mês ou no dia da semana do Quartz e do Spring.', '"?" is only accepted in the Quartz and Spring day-of-month or day-of-week fields.'),
+    'both-days': l('No Quartz, exatamente um entre dia do mês e dia da semana deve ser "?" (recebido: {token}).', 'In Quartz, exactly one of day-of-month and day-of-week must be "?" (got: {token}).'),
+    unsupported: l('"{token}" (L, W ou #) não existe no cron Unix.', '"{token}" (L, W or #) does not exist in Unix cron.'),
+    macro: l('Macro "{token}" não suportada neste dialeto (aceitas no Unix e no Spring: @yearly, @monthly, @weekly, @daily, @hourly; @reboot não tem horário previsível).', 'Macro "{token}" not supported in this dialect (accepted in Unix and Spring: @yearly, @monthly, @weekly, @daily, @hourly; @reboot has no predictable time).'),
+    empty: l('Digite uma expressão.', 'Type an expression.'),
+  } satisfies Record<CronError['code'], L>,
+  next: l('Próximas execuções', 'Next runs'),
+  count: l('Quantidade', 'Count'),
+  reference: l('Data de referência', 'Reference date'),
+  referenceHelp: l('Interpretada no fuso selecionado; as execuções são listadas a partir dela (inclusive).', 'Interpreted in the selected time zone; runs are listed from it (inclusive).'),
+  now: l('Agora', 'Now'),
+  timezone: l('Fuso horário', 'Time zone'),
+  local: l('Hora local no fuso', 'Local time in the zone'),
+  utc: l('UTC', 'UTC'),
+  weekday: l('Dia', 'Day'),
+  notes: l('Observações', 'Notes'),
+  ambiguous: l('horário repetido (atraso do relógio): considerada a 1ª ocorrência', 'repeated time (clock set back): first occurrence used'),
+  skipped: l('Horários pulados por não existirem neste fuso (adiantamento do relógio): {list}', 'Times skipped because they do not exist in this zone (clock moved forward): {list}'),
+  exhausted: l('Nenhuma execução (ou menos que o pedido) nos próximos {n} anos: a expressão pode nunca casar, como 30 de fevereiro.', 'No runs (or fewer than requested) in the next {n} years: the expression may never match, like February 30.'),
+  dstNote: l(
+    'Agendadores reais tratam o horário de verão de formas diferentes (o cronie, por exemplo, executa tarefas puladas). Aqui: horários inexistentes são pulados e horários repetidos executam uma vez.',
+    'Real schedulers handle daylight saving time differently (cronie, for example, runs skipped jobs). Here: non-existent times are skipped and repeated times run once.',
+  ),
+  calendar: l('Calendário', 'Calendar'),
+  prevMonth: l('Mês anterior', 'Previous month'),
+  nextMonth: l('Próximo mês', 'Next month'),
+  runsOnDay: l('{n} execução(ões)', '{n} run(s)'),
+  calendarLimit: l('Mostrando até {n} execuções no mês.', 'Showing up to {n} runs in the month.'),
+  builder: l('Construtor visual', 'Visual builder'),
+  apply: l('Usar no editor', 'Use in editor'),
+  mode: l('Modo', 'Mode'),
+  modeAny: l('Todos', 'Every'),
+  modeNone: l('? (sem restrição)', '? (no restriction)'),
+  modeStep: l('A cada N', 'Every N'),
+  modeList: l('Valores específicos', 'Specific values'),
+  modeRange: l('Intervalo', 'Range'),
+  modeLast: l('Último dia (L)', 'Last day (L)'),
+  stepEvery: l('A cada', 'Every'),
+  stepFrom: l('começando em', 'starting at'),
+  values: l('Valores (separados por vírgula)', 'Values (comma separated)'),
+  from: l('De', 'From'),
+  to: l('Até', 'To'),
+  compare: l('Comparar com outra expressão', 'Compare with another expression'),
+  compareB: l('Expressão B', 'Expression B'),
+  compareSame: l('As {n} próximas execuções são idênticas.', 'The next {n} runs are identical.'),
+  compareDiff: l('{common} de {n} execuções em comum; primeira diferença na posição {pos}.', '{common} of {n} runs in common; first difference at position {pos}.'),
+  library: l('Exemplos', 'Examples'),
+  differences: l('Diferenças entre os dialetos', 'Differences between dialects'),
+  diffRows: [
+    [l('Campos', 'Fields'), l('min hora dia mês semana', 'min hour day month weekday'), l('seg min hora dia mês semana [ano]', 'sec min hour day month weekday [year]'), l('seg min hora dia mês semana', 'sec min hour day month weekday')],
+    [l('Domingo', 'Sunday'), l('0 ou 7', '0 or 7'), l('1 (SUN)', '1 (SUN)'), l('0 ou 7', '0 or 7')],
+    [l('Dia do mês e da semana', 'Day of month and week'), l('ambos restritos: basta um casar (OU)', 'both restricted: either matches (OR)'), l('um deles precisa ser ?', 'one of them must be ?'), l('os dois precisam casar (E)', 'both must match (AND)')],
+    [l('L, W, #', 'L, W, #'), l('não existem', 'do not exist'), l('suportados', 'supported'), l('suportados (Spring 5.3+)', 'supported (Spring 5.3+)')],
+    [l('Macros (@daily…)', 'Macros (@daily…)'), l('sim (exceto @reboot)', 'yes (except @reboot)'), l('não', 'no'), l('sim', 'yes')],
+  ],
+  dialectCol: l('Característica', 'Feature'),
+  weekdays: l('Dias da semana', 'Days of the week'),
+  monthsLabel: l('Meses', 'Months'),
+};
+
+export interface CronExample {
+  name: L;
+  dialect: CronDialect;
+  expr: string;
+}
+
+export const EXAMPLES: CronExample[] = [
+  { name: l('A cada cinco minutos', 'Every five minutes'), dialect: 'unix', expr: '*/5 * * * *' },
+  { name: l('Diariamente às 02:30', 'Daily at 02:30'), dialect: 'unix', expr: '30 2 * * *' },
+  { name: l('Dias úteis às 09:00', 'Weekdays at 09:00'), dialect: 'unix', expr: '0 9 * * 1-5' },
+  { name: l('Primeiro dia do mês à meia-noite', 'First day of the month at midnight'), dialect: 'unix', expr: '0 0 1 * *' },
+  { name: l('Último dia do mês às 23:00 (Quartz)', 'Last day of the month at 23:00 (Quartz)'), dialect: 'quartz', expr: '0 0 23 L * ?' },
+  { name: l('Horário comercial, de hora em hora', 'Business hours, hourly'), dialect: 'unix', expr: '0 8-18 * * 1-5' },
+  { name: l('Semanal: segunda às 07:15', 'Weekly: Monday at 07:15'), dialect: 'spring', expr: '0 15 7 * * MON' },
+  { name: l('Mensal: dia 15 às 12:00', 'Monthly: day 15 at 12:00'), dialect: 'spring', expr: '0 0 12 15 * *' },
+  { name: l('Trimestral: dia 1 de jan, abr, jul e out', 'Quarterly: day 1 of Jan, Apr, Jul and Oct'), dialect: 'unix', expr: '0 6 1 1,4,7,10 *' },
+  { name: l('Última sexta-feira do mês (Quartz)', 'Last Friday of the month (Quartz)'), dialect: 'quartz', expr: '0 0 18 ? * 6L' },
+  { name: l('Terceira segunda do mês (Spring)', 'Third Monday of the month (Spring)'), dialect: 'spring', expr: '0 0 10 * * MON#3' },
+  { name: l('Dia útil mais próximo do dia 15 (Quartz)', 'Weekday nearest the 15th (Quartz)'), dialect: 'quartz', expr: '0 0 9 15W * ?' },
+  { name: l('A cada 30 segundos (Spring)', 'Every 30 seconds (Spring)'), dialect: 'spring', expr: '*/30 * * * * *' },
+  { name: l('Dia 13 OU sexta-feira (regra OU do Unix)', 'Day 13 OR Friday (Unix OR rule)'), dialect: 'unix', expr: '0 12 13 * 5' },
+  { name: l('Data que nunca ocorre (30 de fevereiro)', 'Date that never happens (February 30)'), dialect: 'unix', expr: '0 0 30 2 *' },
+  { name: l('02:30 em dia de mudança de horário (veja em America/New_York)', '02:30 on a DST change day (see in America/New_York)'), dialect: 'unix', expr: '30 2 * 3 0' },
+];
+
+export const DOC: ToolDoc = {
+  objective: l(
+    'Escrever, entender e conferir expressões cron antes de colocá-las em produção, vendo exatamente quando vão executar em cada fuso horário.',
+    'Write, understand and check cron expressions before putting them in production, seeing exactly when they will run in each time zone.',
+  ),
+  usage: [
+    l('Escolha o dialeto (Unix, Quartz ou Spring) e digite a expressão ou carregue um exemplo.', 'Pick the dialect (Unix, Quartz or Spring) and type the expression or load an example.'),
+    l('Erros apontam o campo e o motivo; expressões válidas recebem uma explicação em texto.', 'Errors point to the field and the reason; valid expressions get a text explanation.'),
+    l('Ajuste a data de referência, o fuso e a quantidade para ver as próximas execuções e o calendário do mês.', 'Adjust the reference date, time zone and count to see the next runs and the month calendar.'),
+    l('Use o construtor visual para montar campos sem decorar a sintaxe, e "Usar no editor" para aplicar.', 'Use the visual builder to assemble fields without memorizing the syntax, and "Use in editor" to apply.'),
+    l('Compare com uma segunda expressão para conferir se duas agendas são equivalentes nas próximas execuções.', 'Compare with a second expression to check whether two schedules are equivalent over the next runs.'),
+  ],
+  formats: [
+    l('Unix: 5 campos, listas (,), intervalos (-), passos (/), nomes JAN–DEC e SUN–SAT, macros @yearly, @monthly, @weekly, @daily, @hourly.', 'Unix: 5 fields, lists (,), ranges (-), steps (/), names JAN–DEC and SUN–SAT, macros @yearly, @monthly, @weekly, @daily, @hourly.'),
+    l('Quartz: 6 ou 7 campos (segundos e ano opcional), ?, L, L-n, W, LW, nL e n#k.', 'Quartz: 6 or 7 fields (seconds and optional year), ?, L, L-n, W, LW, nL and n#k.'),
+    l('Spring (CronExpression 5.3+): 6 campos, ?, L, W, # e as macros.', 'Spring (CronExpression 5.3+): 6 fields, ?, L, W, # and the macros.'),
+    l('Fusos horários IANA disponíveis no navegador (Intl).', 'IANA time zones available in the browser (Intl).'),
+  ],
+  examples: EXAMPLES.map((e) => e.name),
+  processing: [
+    { kind: 'syntax', text: l('Cada campo é validado pelas regras do dialeto escolhido.', 'Each field is validated against the chosen dialect’s rules.') },
+    { kind: 'processing', text: l('As próximas execuções são calculadas de verdade, dia a dia, na hora de parede do fuso, com conversão para UTC via Intl.', 'Next runs are actually computed, day by day, in the zone’s wall-clock time, with conversion to UTC via Intl.') },
+    { kind: 'heuristic', text: l('A explicação em texto é gerada por regras e pode simplificar combinações complexas.', 'The text explanation is rule-generated and may simplify complex combinations.') },
+  ],
+  algorithms: [
+    { name: l('Busca por dias candidatos', 'Candidate-day search'), text: l('Percorre os dias a partir da referência (até 8 anos), filtra mês, ano e regras de dia, e gera os horários de cada dia.', 'Walks days from the reference (up to 8 years), filters month, year and day rules, and generates each day’s times.') },
+    { name: l('Hora de parede → instante', 'Wall time → instant'), text: l('Testa os deslocamentos do fuso ao redor do horário; nenhum candidato válido = horário inexistente, dois = horário repetido.', 'Tests the zone offsets around the time; no valid candidate = non-existent time, two = repeated time.') },
+  ],
+  limitations: [
+    l('Horário de verão: a política aqui (pular horários inexistentes, executar uma vez os repetidos) pode diferir do seu agendador.', 'Daylight saving time: the policy here (skip non-existent times, run repeated times once) may differ from your scheduler.'),
+    l('Unix: extensões específicas de implementações (como ~ aleatório do systemd ou H do Jenkins) não são suportadas.', 'Unix: implementation-specific extensions (like systemd’s random ~ or Jenkins’ H) are not supported.'),
+    l('L, W e # não existem no cron Unix; no Spring exigem a versão 5.3 ou superior.', 'L, W and # do not exist in Unix cron; in Spring they require version 5.3 or later.'),
+    l('A busca cobre até 8 anos a partir da referência.', 'The search covers up to 8 years from the reference.'),
+    l('Não há previsão para @reboot nem para sintaxes fora dos três dialetos.', 'There is no prediction for @reboot or for syntaxes outside the three dialects.'),
+  ],
+  security: [l('Nada é agendado nem executado: a ferramenta só calcula datas.', 'Nothing is scheduled or run: the tool only computes dates.')],
+  privacy: [l('Expressões não são salvas; só o dialeto e o fuso escolhidos ficam como preferência.', 'Expressions are not saved; only the chosen dialect and time zone are kept as preferences.')],
+};

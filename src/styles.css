@@ -648,10 +648,10 @@ img {
 }
 
 /* Menu em linha: só rótulos (em pt-BR eles são longos); os ícones aparecem no menu móvel.
-   Com 9 itens, o cabeçalho usa a largura da janela (e não os 1120 px do conteúdo)
-   e, até 1439 px, esconde o subtítulo da marca e aproxima os itens, para o menu em linha
-   caber a partir de 1241 px (medido em pt-BR e en). */
-@media (min-width: 1241px) {
+   Com 10 itens, o cabeçalho usa a largura da janela (e não os 1120 px do conteúdo)
+   e, até 1599 px, esconde o subtítulo da marca e aproxima os itens, para o menu em linha
+   caber a partir de 1400 px sem quebrar o nome nem rolar na horizontal (medido em pt-BR e en). */
+@media (min-width: 1400px) {
   .header-inner {
     max-width: none;
   }
@@ -665,7 +665,7 @@ img {
   }
 }
 
-@media (min-width: 1241px) and (max-width: 1439px) {
+@media (min-width: 1400px) and (max-width: 1599px) {
   .brand-role {
     display: none;
   }
@@ -675,7 +675,7 @@ img {
   }
 }
 
-@media (max-width: 1240px) {
+@media (max-width: 1399px) {
   .nav-toggle {
     display: inline-grid;
   }

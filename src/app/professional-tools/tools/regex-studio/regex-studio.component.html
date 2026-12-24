@@ -1,0 +1,173 @@
+@let t = this.t();
+@let c = this.c();
+<app-tool-page tool="regex-studio" [doc]="doc">
+  <div class="lab-layout">
+    <div class="lab-panel">
+      <p class="lab-note rx-engine">{{ t.engine }}</p>
+      <label class="lab-field rx-pattern-field" for="rx-pattern">{{ t.pattern }}</label>
+      <div class="rx-pattern">
+        <span aria-hidden="true">/</span>
+        <input
+          id="rx-pattern"
+          type="text"
+          [value]="pattern()"
+          (input)="onPattern(val($event))"
+          spellcheck="false"
+          autocomplete="off"
+          autocapitalize="off"
+          maxlength="5000"
+          [attr.aria-invalid]="!compiled().ok"
+          aria-describedby="rx-pattern-status"
+        />
+        <span aria-hidden="true">/{{ flagString() }}</span>
+      </div>
+      <fieldset class="rx-flags">
+        <legend class="lab-h">{{ t.flags }}</legend>
+        @for (f of allFlags; track f) {
+          <label class="pt-check" [title]="t.flagNames[f]">
+            <input type="checkbox" [checked]="flags().has(f)" (change)="toggleFlag(f)" />
+            <code>{{ f }}</code><span class="rx-flag-name">{{ t.flagNames[f] }}</span>
+          </label>
+        }
+      </fieldset>
+      <div class="pt-toolbar">
+        <label class="pt-check"><input type="checkbox" [checked]="live()" (change)="live.set(checked($event))" /> {{ t.live }}</label>
+        <button type="button" class="btn-x btn-primary-x" (click)="execute()">{{ t.run }}</button>
+        @if (state().status === 'running') {
+          <button type="button" class="btn-x" (click)="cancel()">{{ c.cancel }}</button>
+        }
+        <button type="button" class="btn-x" (click)="escapeLiteral()">{{ t.escape }}</button>
+        <button type="button" class="btn-x" (click)="copy(literal())">{{ t.copyPattern }}</button>
+      </div>
+
+      <div id="rx-pattern-status" role="status" class="rx-status">
+        @switch (state().status) {
+          @case ('running') {
+            <p class="lab-note">{{ t.running }}</p>
+          }
+          @case ('error') {
+            <p class="lab-error">{{ $any(state()).message }}</p>
+          }
+          @case ('done') {
+            @let r = run()!;
+            <p [class]="r.matches.length ? 'lab-ok' : 'pt-warn'">
+              {{ r.matches.length ? t.matches.replace('{n}', '' + r.matches.length) : t.noMatch }} · {{ t.time }}: {{ ms(r.ms) }} · {{ t.groups }}: {{ r.groupCount }}
+            </p>
+            @if (r.truncated) {
+              <p class="pt-warn">{{ t.truncated.replace('{n}', '' + maxMatches) }}</p>
+            }
+          }
+        }
+      </div>
+      @if (warnings().length) {
+        <div class="pt-warn">
+          <strong>{{ t.warningsTitle }}</strong>
+          <ul class="lab-list">
+            @for (w of warnings(); track w) {
+              <li>{{ t.warn[w] }}</li>
+            }
+          </ul>
+        </div>
+      }
+      @if (preset(); as p) {
+        @if (p.formatOnly || p.note) {
+          <p class="lab-note rx-preset-note">
+            @if (p.formatOnly) {
+              <span class="pt-badge warn">{{ t.formatOnly }}</span> {{ t.formatOnlyNote }}
+            }
+            @if (p.note) {
+              {{ i18n.t(p.note) }}
+            }
+          </p>
+        }
+      }
+
+      <div class="pt-toolbar">
+        <span class="lab-h pt-grow">{{ t.text }}</span>
+        <app-file-drop accept=".txt,.log,.csv,.json,.xml,.md,text/plain" [compact]="true" [label]="t.importText" (files)="importFiles($event)"></app-file-drop>
+      </div>
+      <app-code-editor inputId="rx-text" [label]="t.text" [(value)]="text" (run)="execute()" maxHeight="16rem"></app-code-editor>
+
+      <label class="pt-check"><input type="checkbox" [checked]="replaceOn()" (change)="replaceOn.set(checked($event))" /> {{ t.replaceOn }}</label>
+      @if (replaceOn()) {
+        <label class="lab-field">
+          {{ t.replacement }}
+          <input type="text" [value]="replacement()" (input)="replacement.set(val($event))" spellcheck="false" maxlength="2000" aria-describedby="rx-rep-help" />
+        </label>
+        <p class="lab-note" id="rx-rep-help">{{ t.replaceHelp }}</p>
+      }
+
+      @if (run(); as r) {
+        <h2 class="lab-h">{{ t.highlighted }}</h2>
+        <pre class="pt-out rx-hl" [attr.aria-label]="t.highlighted">@for (s of segs(); track $index) {@if (s.match !== null) {<mark [class.rx-alt]="s.match % 2 === 1" [title]="'#' + (s.match + 1)">{{ s.text || '∅' }}</mark>} @else {{{ s.text }}}}</pre>
+        @if (replaceOn() && r.replaced !== null) {
+          <div class="pt-toolbar">
+            <h2 class="lab-h pt-grow">{{ t.result }}</h2>
+            <button type="button" class="btn-x" (click)="copy(r.replaced!)">{{ c.copy }}</button>
+          </div>
+          <pre class="pt-out">{{ r.replaced }}</pre>
+        }
+      }
+    </div>
+
+    <aside class="lab-panel">
+      <h2 class="lab-h">{{ t.library }}</h2>
+      <ul class="rx-lib">
+        @for (p of presets; track p.id) {
+          <li>
+            <button type="button" class="rx-lib-btn" [attr.aria-pressed]="preset()?.id === p.id" (click)="usePreset(p)">
+              <strong>{{ i18n.t(p.name) }}</strong>
+              <code>{{ p.pattern.length > 46 ? p.pattern.slice(0, 45) + '…' : p.pattern }}</code>
+            </button>
+          </li>
+        }
+      </ul>
+    </aside>
+  </div>
+
+  @if (run(); as r) {
+    @if (r.matches.length) {
+      <section class="lab-panel rx-list" aria-labelledby="rx-list-title">
+        <div class="pt-toolbar">
+          <h2 class="lab-h pt-grow" id="rx-list-title">{{ t.list }} ({{ r.matches.length }})</h2>
+          <button type="button" class="btn-x" (click)="exportJson()">{{ t.exportJson }}</button>
+          <button type="button" class="btn-x" (click)="exportCsv()">{{ t.exportCsv }}</button>
+        </div>
+        <div class="lab-scroll" tabindex="0" role="region" [attr.aria-label]="t.list">
+          <table class="lab-table">
+            <thead>
+              <tr>
+                <th scope="col">{{ t.index }}</th>
+                <th scope="col">{{ t.value }}</th>
+                <th scope="col">{{ t.start }}</th>
+                <th scope="col">{{ t.end }}</th>
+                <th scope="col">{{ t.groups }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (m of r.matches.slice(0, 500); track m.index) {
+                <tr>
+                  <td>{{ m.index + 1 }}</td>
+                  <td class="lab-mono">{{ m.value === '' ? t.empty : m.value }}</td>
+                  <td>{{ m.start }}</td>
+                  <td>{{ m.end }}</td>
+                  <td>
+                    @for (g of m.groups; track g.index) {
+                      <div class="lab-mono">
+                        <span class="pt-badge">{{ g.name ?? '$' + g.index }}</span>
+                        {{ g.value === null ? t.unmatched : g.value === '' ? t.empty : g.value }}
+                        @if (g.start !== null) {
+                          <span class="lab-note">[{{ g.start }}–{{ g.end }}]</span>
+                        }
+                      </div>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    }
+  }
+</app-tool-page>

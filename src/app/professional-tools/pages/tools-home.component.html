@@ -1,0 +1,135 @@
+@let t = this.t();
+<section class="container-x page">
+  <app-page-header [eyebrow]="t.eyebrow" [title]="t.title" [subtitle]="t.subtitle"></app-page-header>
+
+  <div class="th-intro">
+    <p class="th-promise"><fa-icon [icon]="icons.lock"></fa-icon> {{ t.promise }}</p>
+    <p>{{ t.intro }}</p>
+    <ul class="th-guarantees" [attr.aria-label]="t.indicators">
+      <li><fa-icon [icon]="icons.local"></fa-icon><span><strong>{{ t.local }}</strong> {{ t.localText }}</span></li>
+      <li><fa-icon [icon]="icons.free"></fa-icon><span><strong>{{ t.free }}</strong> {{ t.freeText }}</span></li>
+      <li><fa-icon [icon]="icons.lock"></fa-icon><span><strong>{{ t.privacy }}</strong> {{ t.privacyText }}</span></li>
+      <li><fa-icon [icon]="icons.lazy"></fa-icon><span><strong>{{ t.onDemand }}</strong> {{ t.onDemandText }}</span></li>
+    </ul>
+    <p class="th-note"><strong class="th-count">{{ tools.length }}</strong> {{ t.countTools }}</p>
+  </div>
+
+  <div class="th-shortcuts">
+    <section class="th-short" aria-labelledby="th-fav-title">
+      <h2 id="th-fav-title" class="th-h2">{{ t.favorites }}</h2>
+      @if (favorites().length) {
+        <ul class="th-links">
+          @for (x of favorites(); track x.id) {
+            <li><a [routerLink]="['/professional-tools', x.id]"><fa-icon [icon]="toolIcons[x.id]"></fa-icon> {{ i18n.t(x.name) }}</a></li>
+          }
+        </ul>
+      } @else {
+        <p class="th-note">{{ t.favoritesEmpty }}</p>
+      }
+    </section>
+    <section class="th-short" aria-labelledby="th-recent-title">
+      <h2 id="th-recent-title" class="th-h2">{{ t.recent }}</h2>
+      @if (recent().length) {
+        <ul class="th-links">
+          @for (x of recent(); track x.id) {
+            <li><a [routerLink]="['/professional-tools', x.id]"><fa-icon [icon]="toolIcons[x.id]"></fa-icon> {{ i18n.t(x.name) }}</a></li>
+          }
+        </ul>
+      } @else {
+        <p class="th-note">{{ t.recentEmpty }}</p>
+      }
+    </section>
+  </div>
+
+  <section aria-labelledby="th-all-title">
+    <h2 id="th-all-title" class="th-h2">{{ t.allTools }}</h2>
+    <div class="th-controls">
+      <label class="th-search">
+        <span class="visually-hidden">{{ t.search }}</span>
+        <input
+          type="search"
+          [value]="query()"
+          (input)="query.set($any($event.target).value)"
+          [placeholder]="t.searchPlaceholder"
+          [attr.aria-label]="t.search"
+          maxlength="80"
+          autocomplete="off"
+        />
+      </label>
+      <label class="th-sort">
+        {{ t.sort }}
+        <select [value]="prefs.sort()" (change)="setSort($event)">
+          <option value="alpha">{{ t.sortAlpha }}</option>
+          <option value="recent">{{ t.sortRecent }}</option>
+        </select>
+      </label>
+    </div>
+    <ul class="th-cats" [attr.aria-label]="t.categoriesLabel">
+      <li><button type="button" [attr.aria-pressed]="category() === null" (click)="category.set(null)">{{ t.all }} ({{ tools.length }})</button></li>
+      @for (c of categories; track c.id) {
+        <li>
+          <button type="button" [attr.aria-pressed]="category() === c.id" (click)="setCategory(c.id)">{{ i18n.t(categoryNames[c.id]) }} ({{ c.count }})</button>
+        </li>
+      }
+    </ul>
+    <p class="th-note" role="status">
+      {{ t.results(filtered().length) }}
+      @if (filtering()) {
+        · <button type="button" class="th-link-btn" (click)="clearFilters()">{{ t.clearFilters }}</button>
+      }
+    </p>
+
+    @if (filtered().length) {
+      <ul class="th-grid">
+        @for (tool of filtered(); track tool.id; let i = $index) {
+          @let name = i18n.t(tool.name);
+          <li class="card-x th-card" [style.--delay]="i * 30 + 'ms'">
+            <div class="th-top">
+              <span class="th-icon" aria-hidden="true"><fa-icon [icon]="toolIcons[tool.id]"></fa-icon></span>
+              <button
+                type="button"
+                class="th-fav"
+                [attr.aria-pressed]="isFav(tool.id)"
+                [attr.aria-label]="isFav(tool.id) ? t.removeFavorite(name) : t.addFavorite(name)"
+                [title]="isFav(tool.id) ? t.removeFavorite(name) : t.addFavorite(name)"
+                (click)="prefs.toggleFavorite(tool.id)"
+              >
+                <fa-icon [icon]="isFav(tool.id) ? icons.starOn : icons.star"></fa-icon>
+              </button>
+            </div>
+            <h3 class="card-title th-title">{{ name }}</h3>
+            <p class="th-desc">{{ i18n.t(tool.description) }}</p>
+            <p class="visually-hidden">{{ t.featuresLabel }}:</p>
+            <ul class="th-features">
+              @for (f of tool.features; track $index) {
+                <li>{{ i18n.t(f) }}</li>
+              }
+            </ul>
+            <p class="visually-hidden">{{ t.categoriesOf }}:</p>
+            <ul class="chips th-chips">
+              @for (c of tool.categories; track c) {
+                <li class="chip">{{ i18n.t(categoryNames[c]) }}</li>
+              }
+            </ul>
+            <p class="th-local"><fa-icon [icon]="icons.local"></fa-icon> {{ t.localBadge }} · {{ t.noUploadBadge }}</p>
+            <a class="btn-x btn-primary-x th-open" [routerLink]="['/professional-tools', tool.id]" [attr.aria-label]="t.openTool(name)">
+              {{ t.open }}
+              <fa-icon [icon]="icons.arrow"></fa-icon>
+            </a>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="th-empty">{{ t.noResults }}</p>
+    }
+  </section>
+
+  <section class="th-data" aria-labelledby="th-data-title">
+    <h2 id="th-data-title" class="th-h2">{{ t.savedPrefs }}</h2>
+    <p class="th-note">{{ t.savedPrefsText }}</p>
+    <button type="button" class="btn-x" (click)="clearPrefs()">{{ t.clearPrefs }}</button>
+    @if (prefsCleared()) {
+      <span class="th-note" role="status"> {{ t.prefsCleared }}</span>
+    }
+  </section>
+</section>

@@ -12,22 +12,23 @@ Currículo profissional e portfólio de **Joshua Maia Rodrigues** — Tech Lead,
 2. [Dev Playground](#dev-playground)
 3. [Engineering Playground](#engineering-playground)
 4. [AI Playground](#ai-playground)
-5. [Arquitetura](#arquitetura)
-6. [Tecnologias](#tecnologias)
-7. [Estrutura de diretórios](#estrutura-de-diretórios)
-8. [Instalação e execução](#instalação-e-execução)
-9. [Como atualizar o currículo](#como-atualizar-o-currículo)
-10. [Geração do PDF](#geração-do-pdf)
-11. [Acessibilidade](#acessibilidade)
-12. [Temas](#temas)
-13. [Internacionalização](#internacionalização)
-14. [SEO e dados estruturados](#seo-e-dados-estruturados)
-15. [Segurança e privacidade](#segurança-e-privacidade)
-16. [Testes](#testes)
-17. [Resultados obtidos](#resultados-obtidos)
-18. [Limitações conhecidas](#limitações-conhecidas)
-19. [Informações a confirmar](#informações-a-confirmar)
-20. [Publicação](#publicação)
+5. [Professional Tools](#professional-tools)
+6. [Arquitetura](#arquitetura)
+7. [Tecnologias](#tecnologias)
+8. [Estrutura de diretórios](#estrutura-de-diretórios)
+9. [Instalação e execução](#instalação-e-execução)
+10. [Como atualizar o currículo](#como-atualizar-o-currículo)
+11. [Geração do PDF](#geração-do-pdf)
+12. [Acessibilidade](#acessibilidade)
+13. [Temas](#temas)
+14. [Internacionalização](#internacionalização)
+15. [SEO e dados estruturados](#seo-e-dados-estruturados)
+16. [Segurança e privacidade](#segurança-e-privacidade)
+17. [Testes](#testes)
+18. [Resultados obtidos](#resultados-obtidos)
+19. [Limitações conhecidas](#limitações-conhecidas)
+20. [Informações a confirmar](#informações-a-confirmar)
+21. [Publicação](#publicação)
 
 ---
 
@@ -45,6 +46,7 @@ Currículo profissional e portfólio de **Joshua Maia Rodrigues** — Tech Lead,
 | **Dev Playground** (`/playground`) | Doze jogos que rodam no navegador para demonstrar algoritmos, estruturas de dados e tecnologias web, com IA comportamental e evolutiva, física 2D com geração procedural e um motor de xadrez implementados do zero ([detalhes](#dev-playground)) |
 | **Engineering Playground** (`/engineering-playground`) | Doze laboratórios no navegador: algoritmos, arquitetura, SQL com SQLite em WebAssembly, estruturas de dados, terminal do currículo, desafios de system design, concorrência, padrões de projeto, depuração de incidentes, processos BPMN, segurança web e performance ([detalhes](#engineering-playground)) |
 | **AI Playground** (`/ai-playground`) | Doze laboratórios de Inteligência Artificial com processamento local e sem APIs pagas: tokenização, atenção, janela de contexto, LLM local opcional, amostragem, engenharia de prompt, embeddings, busca vetorial, treino de rede neural, RAG, agentes e pipelines de IA ([detalhes](#ai-playground)) |
+| **Professional Tools** (`/professional-tools`) | Doze ferramentas profissionais gratuitas que rodam só no navegador: JSON, Regex, Cron, conversão de dados, diff e merge, massa de testes, SQL com SQLite real, JWT e segurança, contratos OpenAPI, privacidade de dados, PDFs e simulação de carreira e salário CLT × PJ ([detalhes](#professional-tools)) |
 | **Acessibilidade** (`/acessibilidade`) | Declaração de acessibilidade |
 | **Currículo em PDF** | Versão visual e versão ATS, em português e inglês, geradas a partir dos mesmos dados do site |
 
@@ -504,6 +506,87 @@ Para incluir um laboratório: acrescente o id em `AiLabId`, a entrada em `AI_LAB
 
 ---
 
+## Professional Tools
+
+*Ferramentas profissionais gratuitas para desenvolvimento, dados, segurança, APIs, produtividade e carreira. Sem cadastro. Sem backend. Seus dados ficam no seu navegador.*
+
+Seção em `/professional-tools` (item **Professional Tools** do menu, com ícone de caixa de ferramentas) com **12 ferramentas** que executam operações reais, não demonstrações. Cada ferramenta é carregada sob demanda. O hub tem busca sem acento, filtro por categoria, favoritas, recentes e ordenação. Bibliotecas pesadas (SQLite em WebAssembly, pdf-lib, PDF.js e `yaml`) só são baixadas quando a função que precisa delas é usada, e nenhuma entra no `modulepreload` do hub. Não há chave de API, IA externa, analytics de conteúdo nem requisição a outros domínios. O teste e2e de cada ferramenta falha se houver alguma requisição desse tipo.
+
+![Hub do Professional Tools com as doze ferramentas](readme/tools/home.png)
+
+| Categoria | Ferramenta | Rota | O que faz |
+|---|---|---|---|
+| Desenvolvimento · Dados | **JSON Studio** | `/professional-tools/json-studio` | Valida e formata JSON com erro na linha e coluna, navega em árvore, consulta com JSONPath (interpretador próprio), valida com JSON Schema (draft-07, 2019-09 e 2020-12; validador próprio, sem geração de código), compara documentos e gera interfaces TypeScript, classes e records Java |
+| Desenvolvimento · Produtividade | **Regex Studio** | `/professional-tools/regex-studio` | Testa expressões regulares do JavaScript com destaque, grupos nomeados, substituição e flags. Tem uma biblioteca de padrões e alerta de backtracking catastrófico. Executa num Web Worker com prazo de 2 s, encerrado ao estourar |
+| Desenvolvimento · Produtividade | **Cron Studio** | `/professional-tools/cron-studio` | Monta, valida e explica expressões Unix, Quartz e Spring. Mostra as próximas execuções em qualquer fuso IANA, num calendário, com horário de verão tratado (horários inexistentes pulados, ambíguos marcados), e compara expressões |
+| Dados · Desenvolvimento | **Data Converter** | `/professional-tools/data-converter` | Converte entre JSON, YAML, XML, CSV e SQL INSERT (PostgreSQL, MySQL, SQL Server, Oracle e SQLite), com detecção automática, opções por formato, pré-visualização e avisos sobre o que se perde. Recusa XML com DOCTYPE e protege o CSV contra fórmulas |
+| Desenvolvimento · Produtividade | **Diff & Merge Studio** | `/professional-tools/diff-merge` | Compara por linha, palavra ou caractere com Myers O(ND), num worker. Faz merge bloco a bloco e merge de três vias (diff3) que separa mudanças independentes de conflitos reais. Também compara JSON, YAML e chave=valor pela estrutura |
+| Dados · Desenvolvimento | **Test Data Factory** | `/professional-tools/test-data-factory` | Gera massas de dados fictícios reproduzíveis por semente, com entidades relacionadas e integridade referencial. Inclui CPF e CNPJ sintéticos (também o alfanumérico) e e-mails em domínios reservados. Exporta em JSON, CSV, SQL, YAML e XML |
+| Dados · Desenvolvimento | **SQL Studio** | `/professional-tools/sql-studio` | Roda **SQLite real** (sql.js) num worker, com cinco bancos fictícios, explorador de esquema, `EXPLAIN QUERY PLAN` separado das heurísticas próprias, formatação, prazo com restauração do banco, importação de `.sql`, CSV e `.sqlite` e exportação. O dialeto é o do SQLite, e a interface diz isso |
+| Segurança · Desenvolvimento | **JWT & Security Studio** | `/professional-tools/jwt-security` | Decodifica e verifica JWT (HS, RS, PS e ES) com a Web Crypto API e uma lista de algoritmos permitidos: `alg=none` é sempre rejeitado, e não há confusão de algoritmo. Também confere claims e calcula hash, HMAC, Base64/hex/URL, UUID e senhas sem viés, e analisa cabeçalhos de segurança HTTP |
+| API · Desenvolvimento | **API Contract Studio** | `/professional-tools/api-contract` | Edita e valida OpenAPI 3.0 e 3.1 (JSON ou YAML, só `$ref` locais). Permite editar endpoints, parâmetros, respostas, schemas e autenticação visualmente, com desfazer. Gera e valida payloads e simula respostas num mock dentro da página (não existe servidor). Gera TypeScript, Java, cURL e fetch |
+| Segurança · Dados | **Data Privacy Studio** | `/professional-tools/data-privacy` | Detecta por regras, com validação (dígitos verificadores, Luhn), CPF, CNPJ, e-mails, telefones, CEP, cartões, IPs, datas, UUIDs, JWT e segredos. Trata texto, JSON, CSV, XML e YAML por propriedade, com mascaramento, remoção, valores fictícios, pseudônimos consistentes ou HMAC. O relatório não contém os valores originais |
+| Produtividade | **Document Studio** | `/professional-tools/document-studio` | Une, divide, reorganiza (inclusive arrastando), gira e duplica páginas de PDF com miniaturas. Insere numeração, cabeçalho, rodapé e marca d'água, edita e remove metadados, extrai texto e gera PDF a partir de imagens. Recusa PDFs protegidos sem tentar contornar a senha e avisa quando há assinatura digital |
+| Carreira | **Career & Salary Studio** | `/professional-tools/career-salary` | Simula salário CLT (INSS, IRRF com a redução da Lei 15.270/2025, férias, 13º, FGTS, benefícios e PLR) e contrato PJ (alíquota efetiva informada, pró-labore, custos e reservas). Compara os dois em tabela e gráfico, calcula equivalências, cenários e valor-hora. As regras de 2025 e 2026 são versionadas, com vigência e fontes oficiais |
+
+Cada ferramenta traz a seção **Ajuda e documentação**, com objetivo, como usar, formatos, exemplos, o que é processado e como, algoritmos, limitações, segurança e privacidade.
+
+<details>
+<summary>Capturas das ferramentas</summary>
+
+![JSON Studio: árvore, JSONPath e geração de TypeScript](readme/tools/json-studio.png)
+
+![SQL Studio: consulta executada no SQLite real](readme/tools/sql-studio.png)
+
+![API Contract Studio: endpoints editados visualmente](readme/tools/api-contract.png)
+
+![Data Privacy Studio: ocorrências destacadas e texto tratado](readme/tools/data-privacy.png)
+
+![Document Studio: miniaturas das páginas de PDFs de exemplo](readme/tools/document-studio.png)
+
+![Career & Salary Studio: comparação CLT × PJ](readme/tools/career-salary.png)
+
+</details>
+
+### Privacidade e segurança (Professional Tools)
+
+- **Nada é enviado.** Arquivos, textos, tokens, chaves e salários são processados no navegador. Não há backend, analytics de conteúdo nem dados em URLs.
+- **O que é salvo** (`localStorage`, prefixo `proTools:v1`, validado ao ler). Só favoritas, recentes, ordenação e opções de interface: dialeto e fuso do Cron, prazo do SQL, tipos e estratégias do Data Privacy, ano das regras do Career & Salary. Conteúdo de editores, documentos, tokens, chaves, senhas e valores salariais **nunca** são salvos automaticamente. O histórico do SQL Studio e as regras próprias do Data Privacy só são guardados com opt-in e podem ser apagados.
+- **Sem `eval`.** Nada informado pelo visitante é executado: JSONPath e JSON Schema são interpretados, e o PDF.js roda com `isEvalSupported: false` e sem XFA. A CSP não foi afrouxada (continua sem `unsafe-eval`; `'wasm-unsafe-eval'` e `worker-src 'self' blob:` já existiam). Nenhum HTML não confiável é inserido no DOM.
+- **Limites e cancelamento.** Entradas e arquivos têm limite de tamanho. Processamentos longos (regex, diff, geração de dados, SQL, privacidade, PDF) rodam em Web Workers ou em etapas, com prazo e cancelamento.
+- **Avisos.** O Data Privacy diz que pode haver falsos positivos e negativos, que mascarar não é anonimizar, que hash e pseudônimo não eliminam a reidentificação e que a ferramenta não certifica LGPD/GDPR. O Document Studio avisa que alterações invalidam assinaturas digitais, que remover metadados não é anonimizar e que não há OCR nem tarjas. O Career & Salary avisa que os resultados são estimativas educacionais, não cálculo oficial de folha, e não pede CPF nem nome.
+- **Dados fictícios.** Todos os exemplos são fictícios, e chaves e tokens de teste são montados em tempo de execução.
+
+### Regras tributárias (Career & Salary)
+
+As tabelas ficam em `src/app/professional-tools/core/br-tax.ts`. Cada versão tem vigência, data da conferência e links das fontes oficiais (INSS, Receita Federal, Secom e Planalto), e as mesmas informações aparecem na aba **Regras e fontes**. Versões disponíveis: **2026**, **2025 (maio a dezembro)** e **2025 (janeiro a abril)**, conferidas em 23/12/2026. O que a ferramenta não conseguiu verificar ou não parametriza fica como configuração manual e é dito na tela:
+
+- PLR, que tem tabela exclusiva;
+- alíquota efetiva do regime PJ;
+- contribuições sobre o pró-labore;
+- base da redução de 2026: o rendimento bruto, como nos exemplos da Receita (interpretação).
+
+Para um novo ano, acrescente uma entrada em `TAX_RULES` com as fontes e os testes em `br-tax.spec.ts`.
+
+### Organização do código (Professional Tools)
+
+```
+src/app/professional-tools/
+├── tools.routes.ts           # Rotas lazy (hub + 12 ferramentas); Record<ToolId, Loader> obriga cada carregador
+├── tools.catalog.ts          # Registro central: categorias, nome, descrição, recursos, palavras-chave
+├── tool.model.ts tools-strings.ts
+├── pages/                    # Hub (busca, filtros, favoritas, recentes)
+├── core/                     # Funções puras: json, json-schema, jsonpath, regex, cron, csv, xml, yaml, convert,
+│                             # diff, test-data, br-docs, sql-analysis, jwt, encoding, openapi, privacy, pdf, br-tax
+├── shared/                   # ToolPage, editor de código, área de arquivos, WorkerTask, preferências,
+│                             # notificações, diretiva select[ptValue]
+└── tools/                    # Um diretório por ferramenta (componente + *.content.ts + worker, quando há)
+```
+
+Para incluir uma ferramenta: acrescente o id em `ToolId`, a entrada em `TOOLS` e o carregador em `TOOL_LOADERS`. Rota, card, título da página, sitemap e pré-renderização saem desse registro.
+
+---
+
 ## Arquitetura
 
 ```
@@ -538,10 +621,11 @@ Para incluir um laboratório: acrescente o id em `AiLabId`, a entrada em `AI_LAB
 | Dev Playground | Canvas 2D, SVG, Web Worker, Web Audio, Three.js (WebGL, carregado só na rota do cubo) |
 | Engineering Playground | SVG, Web Worker, sql.js (SQLite em WebAssembly, carregado só na rota do SQL), bpmn-js (editor BPMN, carregado só no Workflow Lab), Web Crypto API, PerformanceObserver, simulação de eventos discretos em TypeScript |
 | AI Playground | gpt-tokenizer (BPE cl100k_base, o200k_base, p50k_base e r50k_base, num Web Worker, carregados sob demanda), `@huggingface/transformers` 4.3.2 com ONNX Runtime Web (WebGPU/WebAssembly, num Web Worker, só quando o visitante confirma o download de um modelo), SVG; TF-IDF, BM25, LSH, PCA, atenção, MLP com backpropagation e softmax implementados em TypeScript |
+| Professional Tools | sql.js (SQLite), pdf-lib e PDF.js (`pdfjs-dist`), `yaml`, Web Crypto API e Web Workers, todos carregados sob demanda; JSON Schema, JSONPath, cron, CSV, Myers/diff3, OpenAPI, detecção de dados pessoais e regras tributárias implementados em TypeScript |
 | Testes | Jasmine + Karma (unitários), Playwright + axe-core (e2e e acessibilidade), Lighthouse |
 | Build e publicação | @angular/build (esbuild), scripts Node (geração estática e pré-renderização), GitHub Pages |
 
-Dependências adicionadas: `@playwright/test` e `@axe-core/playwright` (somente desenvolvimento, para os testes de acessibilidade). Para o Dev Playground: `three` (produção, carregada só na rota do cubo) e `@types/three` (desenvolvimento). Para o Engineering Playground: `sql.js` (produção, MIT), porque o SQL Playground precisa executar SQL de verdade no navegador, e o SQLite oficial compilado para WebAssembly é a forma de fazer isso sem servidor. Ele fica num chunk *lazy* (worker de 21 KB com gzip + `.wasm` de 337 KB com gzip), baixado só na rota do SQL. A tipagem usada está declarada em `src/sql-js.d.ts`, sem dependência de `@types`. Também para o Engineering Playground: `bpmn-js` (produção), porque editar diagramas BPMN com regras de conexão, desfazer, posições e XML compatível não se justifica do zero. Ele é baixado só no Workflow Lab (cerca de 92 KB com gzip no editor), com folha de estilos e fonte servidas pelo próprio site. A licença exige manter visível a marca bpmn.io. Os outros cinco laboratórios novos não adicionaram dependências. Para o AI Playground: `gpt-tokenizer` 4.1 (produção, MIT), porque o Tokenization Lab precisa de um tokenizador **real**, igual ao dos modelos, e implementar BPE com o vocabulário de 100 mil tokens do zero não faria sentido. Ele roda inteiramente no navegador, sem rede. O vocabulário fica no Web Worker do tokenizador (1,05 MB; cerca de 374 KB com gzip), baixado só ao abrir o Tokenization, o RAG ou o Context Window Lab; o hub e os outros três laboratórios não o carregam. Nenhuma versão existente (Angular ou outras) foi alterada.
+Dependências adicionadas: `@playwright/test` e `@axe-core/playwright` (somente desenvolvimento, para os testes de acessibilidade). Para o Dev Playground: `three` (produção, carregada só na rota do cubo) e `@types/three` (desenvolvimento). Para o Engineering Playground: `sql.js` (produção, MIT), porque o SQL Playground precisa executar SQL de verdade no navegador, e o SQLite oficial compilado para WebAssembly é a forma de fazer isso sem servidor. Ele fica num chunk *lazy* (worker de 21 KB com gzip + `.wasm` de 337 KB com gzip), baixado só na rota do SQL. A tipagem usada está declarada em `src/sql-js.d.ts`, sem dependência de `@types`. Também para o Engineering Playground: `bpmn-js` (produção), porque editar diagramas BPMN com regras de conexão, desfazer, posições e XML compatível não se justifica do zero. Ele é baixado só no Workflow Lab (cerca de 92 KB com gzip no editor), com folha de estilos e fonte servidas pelo próprio site. A licença exige manter visível a marca bpmn.io. Os outros cinco laboratórios novos não adicionaram dependências. Para o AI Playground: `gpt-tokenizer` 4.1 (produção, MIT), porque o Tokenization Lab precisa de um tokenizador **real**, igual ao dos modelos, e implementar BPE com o vocabulário de 100 mil tokens do zero não faria sentido. Ele roda inteiramente no navegador, sem rede. O vocabulário fica no Web Worker do tokenizador (1,05 MB; cerca de 374 KB com gzip), baixado só ao abrir o Tokenization, o RAG ou o Context Window Lab; o hub e os outros três laboratórios não o carregam. Para o Professional Tools: `yaml` (produção, ISC), antes só dependência transitiva, para YAML ↔ JSON; `pdf-lib` (produção, MIT), para montar e editar PDFs; e `pdfjs-dist` 4.8.69 (produção, Apache-2.0), na mesma versão que o `ng2-pdf-viewer` já trazia, agora como dependência direta, para miniaturas e extração de texto. Os três ficam em chunks *lazy*. Ajv, JSONPath Plus e Faker.js foram avaliados e não usados: os dois primeiros geram código em tempo de execução, o que a CSP sem `unsafe-eval` impede, e o Faker ocuparia centenas de KB. Nenhuma versão existente (Angular ou outras) foi alterada.
 
 ---
 
@@ -562,6 +646,7 @@ src/
 │   ├── playground/           # Dev Playground: core/, shared/, home/ e games/<jogo>/
 │   ├── engineering-playground/  # Engineering Playground: hub, shared/ e labs/<laboratório>/
 │   ├── ai-playground/        # AI Playground: catálogo, hub, core/ (algoritmos), shared/ e labs/<laboratório>/
+│   ├── professional-tools/   # Professional Tools: catálogo, hub, core/ (funções puras), shared/ e tools/<ferramenta>/
 │   ├── home/ trabalho/ escolaridades/ certificados/   # Páginas do currículo
 │   ├── menu/ topo/ rodape/ shared/                     # Navegação, cabeçalho, rodapé, componentes comuns
 │   └── testing/              # Utilitários dos testes unitários
@@ -746,32 +831,57 @@ npm run lighthouse   # Lighthouse mobile e desktop
   - **Agent.** Validação de planos (lista de permissões, `{n}`, ids herdados do protótipo), plano do LLM lido sem `eval` e de forma tolerante (lista, `{"steps"}`, passo único, bloco ```json e objetos recuperados de JSON quebrado, sempre validados), exemplos do prompt válidos, duas tentativas com temperaturas diferentes, fallback para o planejador por regras após rejeição ou falha de inferência (sem executar nada) e as três condições de conclusão.
   - **Painel de modelos.** Capacidades verificadas declaradas para todas as tarefas, Qwen2.5 só em q4 no WebGPU, pré-seleção do melhor modelo para a tarefa (desempate pelo idioma) e aviso quando o escolhido não serve.
   - **Context Window.** Histórico longo (somas exatas e 2.000 cálculos com 10⁹ turnos em menos de 500 ms).
+- **Professional Tools (unitários, 201)**:
+  - **JSON.** JSON, JSONPath e JSON Schema (incluindo `$ref` e drafts), inferência e geração de TypeScript e Java.
+  - **Regex e Cron.** Regex com o worker real e timeout; cron com horário de verão e datas especiais.
+  - **Conversão, diff e dados.** CSV, XML, YAML e SQL INSERT de ida e volta nos dialetos; Myers comparado com LCS em 300 sequências aleatórias; diff3; PRNG; CPF e CNPJ (inclusive alfanumérico).
+  - **SQL.** Formatação, lint e o motor sql.js real.
+  - **Segurança.** Vetores RFC 4648, RFC 7515, FIPS e RFC 4231, confusão de algoritmo, RS/PS/ES assinar e verificar.
+  - **OpenAPI.** Validação, payloads, mock e credenciais por esquema.
+  - **Privacidade.** Detecção com falsos positivos e negativos, máscaras, consistência e estrutura.
+  - **PDF.** União, ordem, rotação e carimbos em páginas giradas, conferidos pelo texto extraído com o PDF.js; recusa de PDF protegido ou corrompido.
+  - **Tributos.** INSS e IRRF nos limites das faixas e nos exemplos da Receita para a redução de 2026; CLT, PJ, equivalências e valor-hora.
+  - **Componentes.** Componentes das 12 ferramentas e regressão do `<select>`.
 - **Xadrez (unitários)**: perft de 1 a 4 meios-lances na posição inicial e nas posições de referência, Zobrist incremental igual ao recálculo em partidas aleatórias, transposições, roque, en passant, promoção, cravadas, todos os empates (inclusive reivindicação com lance anunciado e posição morta que não pode ser declarada enquanto houver mate possível), FEN inválido por tipo de erro, SAN com desambiguação, PGN com variantes e entradas inválidas, avaliação simétrica, TT (substituição e estatísticas), mate em 1 e em 2, captura de dama solta em todos os níveis exceto o aleatório, minimax e alfa-beta com o mesmo valor, aprofundamento iterativo (inclusive no minimax), orçamento de tempo, lance de reserva, regra dos 50 lances e repetição dentro da busca, árvore de decisão, comparador, análise de lances, relógio, cancelamento e Web Worker real, além do componente (lances legais, mate com estatística e partida arquivada, promoção, reivindicação, retomada, importação de PGN com confirmação, editor de posição, Modo Desenvolvedor e médias por lado no computador × computador).
 - **E2E (Playwright + axe-core)** sobre o build servido como no GitHub Pages:
-  - **Varredura axe** (WCAG 2.0/2.1/2.2 A e AA) em 52 páginas (incluindo o Dev Playground, os 12 jogos, o Engineering Playground, os 12 laboratórios, o AI Playground e seus 12 laboratórios) × 4 combinações (pt-BR claro, en escuro, alto contraste claro e escuro) × desktop e celular.
+  - **Varredura axe** (WCAG 2.0/2.1/2.2 A e AA) em 65 páginas (incluindo o Dev Playground, os 12 jogos, o Engineering Playground, os 12 laboratórios, o AI Playground e seus 12 laboratórios, e o Professional Tools com as 12 ferramentas) × 4 combinações (pt-BR claro, en escuro, alto contraste claro e escuro) × desktop e celular.
   - **Teclado**: atalho para o conteúdo, foco visível, diálogo modal com Escape e retorno do foco, abas com setas e menu móvel.
   - **Funcionais**: navegação, idioma e tema persistentes, preferências restauradas, PDFs, visualizador carregado sob demanda, links externos, páginas sem JavaScript, sitemap, robots e llms.txt.
   - **Responsividade**: 320 px em todas as páginas, texto em 200%, espaçamentos da WCAG 1.4.12, orientação horizontal e áreas de toque.
   - **Dev Playground**: cards e rotas diretas dos 12 jogos, indicador de Modo Desenvolvedor, "Por trás do código", jogada e reinício, troca de idioma e de tema sem reiniciar a partida, preferência salva, Sudoku pelo teclado, cubo (movimento + inverso, solução após embaralhar e recorde exibido no card), Caça no Labirinto (pausa, Modo Desenvolvedor, passo a passo, BFS/A*, camadas, idioma sem reiniciar) e Voo Neural (modo clássico, gerações com gráficos, exportação, importação válida e inválida, demonstração e modo acelerado em Web Worker), Expedição Pixel (fase 1-1 pelo teclado, pausa, Modo Desenvolvedor, passo a passo e semente do modo infinito) e Xadrez (lance por clique e por arraste, resposta do motor, comparador no Modo Desenvolvedor, PGN inválido rejeitado e PGN com variantes importado).
   - **Engineering Playground**: hub com os 12 cards e navegação de ida e volta (hub e currículo), terminal com autocompletar e histórico, resposta a uma questão de system design, ordenação real conferida pelas alturas finais das barras, busca na BST, consulta SQL executada no SQLite em WebAssembly com validação de um desafio e simulação de arquitetura gerando requisições com o aviso de simulação visível. Nos seis novos: as demonstrações rápidas do início ao fim, condição de corrida com e sem proteção, busca de padrão, hipótese avaliada num incidente, JWT adulterado recusado, benchmark com histórico após recarregar, e um processo BPMN simulado, editado, exportado e importado sem nenhuma requisição externa.
+  - **Professional Tools**: hub (cards, busca sem acento, filtro, favorito persistente) e um fluxo por ferramenta. Cada teste falha se a página fizer uma requisição a outro domínio, violar a CSP ou lançar erro; nos tools de privacidade, JWT e carreira, também se o conteúdo for parar no `localStorage`.
   - **AI Playground**: hub com os 12 cards, indicadores e navegação de ida e volta, título de cada página, e um fluxo por laboratório (tokens contados com o vocabulário local, alternância para IDs e comparação pt × en, detalhe do cosseno de um par, pergunta respondida com fonte no RAG, amostragem e comparação de configurações, agente executado até o fim e falhando com uma ferramenta indisponível, estouro da janela de contexto e compactação, Local LLM respondendo no modo demonstrativo sem nenhum download, etapas e máscara causal do Attention Lab, análise do Prompt Lab, busca do Vector Search Lab, uma época de treino no Neural Network Lab, pipeline executado até a saída, cenário personalizado do agente com melhor esforço). Todos falham se houver requisição a outro domínio, erro de CSP ou erro na página.
 
 ---
 
 ## Resultados obtidos
 
-Testes, build e Lighthouse de 23/12/2026, após o refinamento do AI Playground (modelos avaliados, fallbacks, desempenho e navegadores). As linhas gerais de Lighthouse e Core Web Vitals abaixo são de 07/12/2026 (antes do Dev Playground) e não foram medidas de novo, exceto as páginas listadas na tabela do AI Playground.
+Testes, build e Lighthouse de 23/12/2026, após o Professional Tools (as tabelas do AI Playground mais abaixo são da etapa anterior, do mesmo dia). As linhas gerais de Lighthouse e Core Web Vitals abaixo são de 07/12/2026 (antes do Dev Playground) e não foram medidas de novo, exceto as páginas listadas na tabela do AI Playground.
 
 | Verificação | Resultado |
 |---|---|
-| Testes unitários | **985 aprovados** (eram 955 antes do refinamento e 778 antes dos novos laboratórios de IA) |
-| Testes e2e e de acessibilidade (Chrome) | **649 aprovados** |
-| E2E em outros motores (`playwright.browsers.config.ts`) | Firefox **89/89**, Edge **89/89**, WebKit **87/89**, Pixel 7 (Chrome) **14/14**, iPhone 14 (WebKit) **14/14**; ver [Navegadores](#navegadores-ai-playground) |
-| axe-core | **0 violações** graves ou críticas em 416 varreduras (52 páginas × 4 combinações × desktop e celular) |
+| Testes unitários | **1.186 aprovados** (eram 985 antes do Professional Tools, que tem 201 deles) |
+| Testes e2e e de acessibilidade (Chrome) | **808 aprovados** (eram 649) |
+| E2E em outros motores (`playwright.browsers.config.ts`, agora com os fluxos das ferramentas) | Firefox **118/118**, Edge **118/118**, WebKit **116/118** (as duas falhas já conhecidas), Pixel 7 (Chrome) **14/14**, iPhone 14 (WebKit) **14/14**; ver [Navegadores](#navegadores-ai-playground) |
+| axe-core | **0 violações** graves ou críticas em 520 varreduras (65 páginas × 4 combinações × desktop e celular) |
 | Perft do Xadrez (`npm run perft`) | **todas as contagens conferem** até a profundidade 5 nas seis posições de referência |
 | Lighthouse desktop | Desempenho **99–100**, Acessibilidade **100**, Boas práticas **100**, SEO **100** |
 | Lighthouse mobile (simulação de 4G lento) | Desempenho **86–93** (página inicial 92, AI Playground 93), Acessibilidade **100**, Boas práticas **100**, SEO **100** |
 | Core Web Vitals (laboratório) | Desktop: LCP 0,7–0,8 s, CLS 0, TBT 0 ms. Mobile: LCP 3,0–3,3 s, CLS ≤ 0,01, TBT 60–150 ms |
+
+**Professional Tools (Lighthouse, simulação, build de produção servido localmente):**
+
+| Página | Mobile | Desktop | A11y / BP / SEO | LCP mobile |
+|---|---|---|---|---|
+| `/professional-tools/` | 91 | 100 | 100 / 100 / 100 | 3,1 s |
+| `/professional-tools/json-studio/` | 88 | 100 | 100 / 100 / 100 | 3,5 s |
+| `/professional-tools/document-studio/` | 90 | 100 | 100 / 100 / 100 | 3,3 s |
+| `/professional-tools/career-salary/` | 91 | 100 | 100 / 100 / 100 | 3,2 s |
+
+Na mesma rodada, o currículo ficou em: `/` 92 mobile e 100 desktop (LCP 2,8 s); `/trabalhos/` 94; `/projetos/` 93; `/acessibilidade/` 94; `/explore/architecture/` 89. Acessibilidade, boas práticas e SEO ficaram em 100 em todas.
+
+**Impacto do Professional Tools no carregamento inicial:** de 613,12 / 160,83 KB para **614,71 / 161,22 KB** (gzip), +0,4 KB com gzip (item de menu, rota, ícone e catálogo). Ícones importados por arquivo evitaram +8,1 KB. Cada ferramenta é um chunk *lazy*. SQLite (sql.js + `.wasm`), pdf-lib, PDF.js e `yaml` só são baixados quando usados e não aparecem no `modulepreload` do hub nem das páginas. Tamanho de `docs/`: 79 MB.
 
 **Antes × depois (Lighthouse mobile, página inicial):** CSS inicial de 253 KB para 54 KB, JavaScript inicial de 705 KB para 328 KB e CLS de 0,29 para 0. Também saíram as requisições ao Google Fonts e ao jsDelivr.
 
@@ -826,19 +936,21 @@ O JavaScript inicial ficou em **613,12 KB / 160,83 KB com gzip** (era 613,12 / 1
 
 #### Navegadores (AI Playground)
 
-Os testes e2e do currículo, do Dev Playground e do AI Playground (`playwright.browsers.config.ts`) rodaram nos motores do Playwright 1.65 no Windows, mais emulação de celular. Isso **não** equivale a aparelhos físicos nem ao Safari de um Mac ou iPhone.
+Os testes e2e do currículo, do Dev Playground, do AI Playground e do Professional Tools (`playwright.browsers.config.ts`) rodaram nos motores do Playwright 1.65 no Windows, mais emulação de celular. Isso **não** equivale a aparelhos físicos nem ao Safari de um Mac ou iPhone.
 
 | Motor | Testes e2e | WebGPU | WASM, Worker, IndexedDB, Cache Storage, WebGL | Modelo real (MiniLM) |
 |---|---|---|---|---|
-| Chrome 159 | 649/649 (suíte principal) | sim (`shader-f16`) | sim | carregou e calculou (WebGPU) |
-| Edge 159 | 89/89 | sim (`shader-f16`) | sim | carregou e calculou (WebGPU) |
-| Firefox 159 (Playwright) | 89/89 | não | sim | carregou e calculou (WebAssembly) |
-| WebKit 27.2 (Playwright) | 87/89 | não | sim | carregou e calculou (WebAssembly) |
+| Chrome 159 | 808/808 (suíte principal) | sim (`shader-f16`) | sim | carregou e calculou (WebGPU) |
+| Edge 159 | 118/118 | sim (`shader-f16`) | sim | carregou e calculou (WebGPU) |
+| Firefox 159 (Playwright) | 118/118 | não | sim | carregou e calculou (WebAssembly) |
+| WebKit 27.2 (Playwright) | 116/118 | não | sim | carregou e calculou (WebAssembly) |
 | Pixel 7 (emulação, Chrome) | 14/14 (AI Playground) | sim | sim | não testado |
 | iPhone 14 (emulação, WebKit) | 14/14 (AI Playground) | não | sim | não testado |
 
 - **WebKit e a CSP.** O WebKit aplica a diretiva `upgrade-insecure-requests` também a `http://127.0.0.1` e troca os pedidos por HTTPS, que o servidor local não tem: a página não iniciava. No GitHub Pages o site é servido em HTTPS, então isso não afeta a publicação. Nos testes, o WebKit usa um servidor que retira só essa diretiva (`serve-docs.mjs --http-local`); o resto da CSP continua valendo.
 - **Falhas no WebKit fora do AI Playground.** Duas falhas se repetiram com um worker só: a Expedição Pixel (o botão de rádio “Infinito” não ficou clicável a tempo) e o Xadrez (arrastar uma peça com o mouse). Ficaram registradas, não corrigidas, porque estão fora do escopo deste refinamento.
+- **Regex Studio no WebKit.** O motor de regex do WebKit (JavaScriptCore) conclui o exemplo de padrão catastrófico em cerca de 0,6 s, antes do prazo de 2 s. Ali o teste aceita o desfecho que ocorrer, sempre com o alerta heurístico. No Chrome, Edge e Firefox, o worker é encerrado pelo prazo.
+- **Execução paralela.** Com 4 workers e três motores ao mesmo tempo, 12 testes falharam por tempo limite de carregamento (`page.goto` e cliques que não navegaram em 5 s); repetidos com 2 workers, passaram. As duas falhas do WebKit acima se repetiram.
 - **Sem WebGPU** (Firefox e WebKit), os laboratórios funcionaram: os modelos pequenos são oferecidos em WebAssembly, e o Qwen2.5 fica bloqueado, com o motivo na tela.
 
 A regressão fica registrada como pendência.
@@ -867,6 +979,12 @@ Pontuações automáticas **não comprovam** conformidade com a WCAG: ver limita
   - **Simulações.** Os embeddings e as projeções do Attention Lab são aleatórios com semente, não pesos treinados. O histórico longo do Context Window Lab é aritmético. O acréscimo de 4 tokens por mensagem é uma estimativa.
   - **Planejamento padrão.** Sem LLM, o agente planeja por regras e entende só os quatro cenários e o cenário personalizado.
   - **Navegadores.** Os fluxos e2e do AI Playground foram executados em Chrome, Edge, Firefox e WebKit do Playwright, e em emulação de celular (Pixel 7 e iPhone 14). Não houve testes em aparelhos físicos nem no Safari de um Mac ou iPhone; o WebKit do Playwright no Windows não equivale ao Safari. WebGPU só estava disponível em Chrome e Edge.
+- **Professional Tools:**
+  - **Data Privacy.** A detecção é por regras: há falsos positivos e negativos (nomes próprios e endereços não são detectados), e o resultado não é anonimização certificada.
+  - **Document Studio.** Não faz OCR, tarjas, preenchimento de formulários nem desbloqueio de PDFs com senha. Alterar um PDF assinado invalida a assinatura. Texto de cabeçalho, rodapé e marca d'água usa a fonte padrão WinAnsi, e caracteres fora dela viram "?".
+  - **Career & Salary.** São estimativas educacionais com as regras de 2025 e 2026. Não cobre convenções coletivas, adicionais, horas extras, rescisão, ajuste anual do IR nem dividendos. PLR e as alíquotas PJ são informadas pelo visitante.
+  - **Outras ferramentas.** O SQL Studio executa o dialeto do SQLite, não o de outros bancos. O mock do API Contract Studio roda dentro da página, sem servidor HTTP. O API Contract Studio identifica Swagger 2.0, mas não o valida.
+  - **Navegadores.** Os fluxos e2e das ferramentas rodaram no Chrome, Edge, Firefox e WebKit do Playwright, não em Safari real nem em aparelhos físicos.
 - **Compatibilidade:** a suíte completa roda no Chrome (desktop e emulação de celular). Os fluxos principais do currículo, do Dev Playground e do AI Playground também rodaram em Edge, Firefox e WebKit do Playwright (ver Navegadores). O Safari real e aparelhos físicos **não foram testados**. Sem Web Workers, Web Crypto ou Long Tasks, os laboratórios avisam o que não está disponível.
 - **Antes da inicialização:** o HTML pré-renderizado é exibido antes do JavaScript, mas os botões só respondem depois que o Angular inicia (poucas centenas de milissegundos em conexões comuns).
 

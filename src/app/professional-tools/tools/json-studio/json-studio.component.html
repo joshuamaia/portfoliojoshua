@@ -1,0 +1,362 @@
+@let t = this.t();
+@let c = this.c();
+<app-tool-page tool="json-studio" [doc]="doc">
+  <div class="lab-panel js-panel">
+    <div class="pt-tabs" role="tablist" [attr.aria-label]="t.tabsLabel" (keydown)="onTabKey($event)">
+      @for (x of tabs; track x) {
+        <button
+          type="button"
+          role="tab"
+          [id]="'js-tab-' + x"
+          [attr.aria-selected]="tab() === x"
+          [attr.aria-controls]="'js-panel-' + x"
+          [tabIndex]="tab() === x ? 0 : -1"
+          (click)="tab.set(x)"
+        >
+          {{ tabLabel(x) }}
+        </button>
+      }
+    </div>
+
+    <!-- Status do documento (vale para todas as abas) -->
+    <div class="js-status">
+      @if (error(); as e) {
+        <p class="lab-error"><strong>{{ t.invalid }}</strong> · {{ e.where }} · {{ e.msg }}</p>
+      } @else {
+        <p class="js-ok"><span class="pt-badge ok">{{ t.valid }}</span>
+          @if (stats(); as s) {
+            <span class="lab-note">{{ size(s.bytes) }} · {{ s.objects }} {{ t.objects }} · {{ s.arrays }} {{ t.arrays }}</span>
+          }
+        </p>
+      }
+      @for (w of warnings(); track $index) {
+        <p class="pt-warn">{{ w }}</p>
+      }
+    </div>
+
+    @switch (tab()) {
+      @case ('editor') {
+        <div role="tabpanel" id="js-panel-editor" aria-labelledby="js-tab-editor" class="js-tabpanel">
+          <div class="pt-toolbar">
+            <button type="button" class="btn-x btn-primary-x" (click)="format()" [disabled]="!!error()">{{ t.format }}</button>
+            <label class="lab-field js-inline">
+              <span class="visually-hidden">{{ t.indent }}</span>
+              <select [ptValue]="indent()" (change)="indent.set($any(val($event)))" [attr.aria-label]="t.indent">
+                <option value="2">{{ t.spaces2 }}</option>
+                <option value="4">{{ t.spaces4 }}</option>
+                <option value="tab">{{ t.tab }}</option>
+              </select>
+            </label>
+            <button type="button" class="btn-x" (click)="minify()" [disabled]="!!error()">{{ t.minify }}</button>
+            <button type="button" class="btn-x" (click)="sort()" [disabled]="!!error()">{{ t.sortKeys }}</button>
+            <span class="pt-grow"></span>
+            <button type="button" class="btn-x" (click)="copy(text())">{{ c.copy }}</button>
+            <button type="button" class="btn-x" (click)="download(text(), 'document.json')">{{ c.download }}</button>
+            <button type="button" class="btn-x" (click)="clear()">{{ c.clear }}</button>
+          </div>
+          <div class="pt-toolbar">
+            <label class="lab-field js-inline">
+              {{ t.example }}
+              <select (change)="loadExample(val($event))">
+                <option value="">{{ t.loadExample }}…</option>
+                @for (ex of examples; track ex.id) {
+                  <option [value]="ex.id">{{ i18n.t(ex.name) }}</option>
+                }
+              </select>
+            </label>
+            <app-file-drop class="pt-grow" accept=".json,application/json,.txt" [compact]="true" (files)="importFiles($event)"></app-file-drop>
+          </div>
+          <app-code-editor
+            inputId="js-editor"
+            [label]="t.editorLabel"
+            language="json"
+            [(value)]="text"
+            [errorLine]="error()?.line ?? null"
+            (run)="format()"
+            maxHeight="32rem"
+          ></app-code-editor>
+          @if (stats(); as s) {
+            <h2 class="lab-h">{{ t.stats }}</h2>
+            <dl class="lab-stats">
+              <div><dt>{{ t.objects }}</dt><dd>{{ s.objects }}</dd></div>
+              <div><dt>{{ t.arrays }}</dt><dd>{{ s.arrays }}</dd></div>
+              <div><dt>{{ t.properties }}</dt><dd>{{ s.properties }}</dd></div>
+              <div><dt>{{ t.primitives }}</dt><dd>{{ s.strings + s.numbers + s.booleans + s.nulls }}</dd></div>
+              <div><dt>{{ t.maxDepth }}</dt><dd>{{ s.maxDepth }}</dd></div>
+              <div><dt>{{ t.size }}</dt><dd>{{ size(s.bytes) }}</dd></div>
+              <div><dt>{{ t.minified }}</dt><dd>{{ size(s.minifiedBytes) }}</dd></div>
+            </dl>
+          }
+        </div>
+      }
+
+      @case ('tree') {
+        <div role="tabpanel" id="js-panel-tree" aria-labelledby="js-tab-tree" class="js-tabpanel">
+          @if (tree(); as tr) {
+            <div class="pt-toolbar">
+              <button type="button" class="btn-x" (click)="expandAll()">{{ t.expandAll }}</button>
+              <button type="button" class="btn-x" (click)="expandAll(2)">{{ t.expandLevel }}</button>
+              <button type="button" class="btn-x" (click)="collapseAll()">{{ t.collapseAll }}</button>
+              <label class="lab-field pt-grow js-inline">
+                <span class="visually-hidden">{{ t.searchLabel }}</span>
+                <input type="search" [value]="treeQuery()" (input)="treeQuery.set(val($event))" [placeholder]="t.searchLabel" [attr.aria-label]="t.searchLabel" maxlength="200" />
+              </label>
+              <label class="pt-check"><input type="checkbox" [checked]="searchKeys()" (change)="searchKeys.set(checked($event))" /> {{ t.searchKeys }}</label>
+              <label class="pt-check"><input type="checkbox" [checked]="searchValues()" (change)="searchValues.set(checked($event))" /> {{ t.searchValues }}</label>
+            </div>
+            @if (treeQuery().trim()) {
+              <p class="lab-note" role="status">{{ t.searchResults.replace('{n}', '' + hits().length) }}</p>
+              <ul class="js-hits">
+                @for (h of hits(); track h.path + h.in) {
+                  <li>
+                    <button type="button" class="js-hit" (click)="reveal(h.path)" [attr.aria-label]="t.showInTree.replace('{path}', h.path)">
+                      <span class="pt-badge">{{ h.in === 'key' ? t.searchKeys : t.searchValues }}</span>
+                      <code>{{ h.path }}</code> <span class="lab-note">{{ h.text }}</span>
+                    </button>
+                  </li>
+                }
+              </ul>
+            }
+            <ul class="js-tree" role="tree" [attr.aria-label]="t.treeLabel">
+              @for (r of tr.rows; track r.path) {
+                <li
+                  role="treeitem"
+                  [id]="rowId(r.path)"
+                  tabindex="-1"
+                  [attr.aria-level]="r.depth + 1"
+                  [attr.aria-expanded]="r.expandable ? r.expanded : null"
+                  [class.js-focus]="focused() === r.path"
+                  [style.padding-left.rem]="r.depth * 1.1 + 0.3"
+                >
+                  @if (r.expandable) {
+                    <button type="button" class="js-twisty" (click)="toggle(r.path)" [attr.aria-label]="(r.expanded ? t.collapse : t.expand) + ': ' + r.path">{{ r.expanded ? '▾' : '▸' }}</button>
+                  } @else {
+                    <span class="js-twisty-space" aria-hidden="true"></span>
+                  }
+                  @if (r.key !== null) {
+                    <span [class]="typeof r.key === 'number' ? 'js-idx' : 'js-key'">{{ typeof r.key === 'number' ? r.key : '"' + r.key + '"' }}</span><span class="js-colon">:</span>
+                  }
+                  @switch (r.kind) {
+                    @case ('object') {
+                      <span class="js-meta">{{ r.size ? '{ } ' + t.keys.replace('{n}', '' + r.size) : '{}' }}</span>
+                    }
+                    @case ('array') {
+                      <span class="js-meta">{{ r.size ? '[ ] ' + t.items.replace('{n}', '' + r.size) : '[]' }}</span>
+                    }
+                    @default {
+                      <span [class]="'js-v js-' + r.kind">{{ r.preview }}</span>
+                    }
+                  }
+                  <button type="button" class="js-copy-path" (click)="copy(r.path)" [title]="t.copyPath + ': ' + r.path" [attr.aria-label]="t.copyPath + ': ' + r.path">⧉</button>
+                </li>
+              }
+            </ul>
+            @if (tr.truncated) {
+              <p class="pt-warn">{{ t.treeTruncated.replace('{n}', '' + treeLimit) }}</p>
+            }
+          } @else {
+            <p class="pt-empty">{{ t.needValid }}</p>
+          }
+        </div>
+      }
+
+      @case ('path') {
+        <div role="tabpanel" id="js-panel-path" aria-labelledby="js-tab-path" class="js-tabpanel">
+          <label class="lab-field">
+            {{ t.pathLabel }}
+            <input type="text" [value]="pathExpr()" (input)="pathExpr.set(val($event))" spellcheck="false" autocomplete="off" maxlength="1000" aria-describedby="js-path-help" />
+          </label>
+          <p class="lab-note" id="js-path-help">{{ t.pathSupported }}</p>
+          <ul class="pt-chips" [attr.aria-label]="c.examplesLabel">
+            @for (p of pathExamples; track p) {
+              <li><button type="button" [attr.aria-pressed]="pathExpr() === p" (click)="pathExpr.set(p)"><code>{{ p }}</code></button></li>
+            }
+          </ul>
+          @if (value() === undefined) {
+            <p class="pt-empty">{{ t.needValid }}</p>
+          } @else if (pathResult(); as r) {
+            @if (r.ok) {
+              <div class="pt-toolbar">
+                <p class="lab-note" role="status">{{ t.pathResults.replace('{n}', '' + r.matches.length) }}</p>
+                <span class="pt-grow"></span>
+                <button type="button" class="btn-x" (click)="copy(pathResultsJson())" [disabled]="!r.matches.length">{{ t.copyResults }}</button>
+              </div>
+              <div class="lab-scroll" tabindex="0" role="region" [attr.aria-label]="t.tabPath">
+                <table class="lab-table">
+                  <thead><tr><th scope="col">{{ t.path }}</th><th scope="col">{{ t.value }}</th></tr></thead>
+                  <tbody>
+                    @for (m of r.matches.slice(0, 500); track m.path) {
+                      <tr><td><code>{{ m.path }}</code></td><td class="lab-mono">{{ show(m.value) }}</td></tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            } @else {
+              <p class="lab-error" role="status">{{ r.msg }}</p>
+            }
+          }
+        </div>
+      }
+
+      @case ('schema') {
+        <div role="tabpanel" id="js-panel-schema" aria-labelledby="js-tab-schema" class="js-tabpanel">
+          <div class="pt-toolbar">
+            <button type="button" class="btn-x btn-primary-x" (click)="validateNow()" [disabled]="value() === undefined">{{ t.validate }}</button>
+            <button type="button" class="btn-x" (click)="generateSchema()" [disabled]="value() === undefined">{{ t.generateSchema }}</button>
+            <label class="lab-field js-inline">
+              {{ t.draft }}
+              <select [ptValue]="draft()" (change)="draft.set($any(val($event)))">
+                <option value="2020-12">2020-12</option>
+                <option value="07">07</option>
+              </select>
+            </label>
+            <span class="pt-grow"></span>
+            <button type="button" class="btn-x" (click)="copy(schemaText())">{{ c.copy }}</button>
+            <button type="button" class="btn-x" (click)="download(schemaText(), 'schema.json')">{{ c.download }}</button>
+          </div>
+          @if (inferredFrom()) {
+            <p class="pt-warn">{{ t.inferredNote }}</p>
+            @if (schemaAmbiguities().length) {
+              <details class="js-amb" open>
+                <summary>{{ t.ambiguities }} ({{ schemaAmbiguities().length }})</summary>
+                <ul class="lab-list">
+                  @for (a of schemaAmbiguities(); track $index) {
+                    <li><code>{{ a }}</code></li>
+                  }
+                </ul>
+              </details>
+            }
+          }
+          <app-code-editor inputId="js-schema" [label]="t.schemaLabel" language="json" [(value)]="schemaText" (run)="validateNow()" maxHeight="22rem"></app-code-editor>
+          @if (schemaResult(); as r) {
+            <div role="status">
+              @if (r.parseError) {
+                <p class="lab-error">{{ r.parseError }}</p>
+              } @else if (r.valid) {
+                <p class="lab-ok">{{ t.schemaValid }}</p>
+              } @else {
+                <p class="lab-error">{{ t.schemaInvalid.replace('{n}', '' + r.errors!.length) }}</p>
+              }
+            </div>
+            @if (r.errors?.length) {
+              <div class="lab-scroll" tabindex="0" role="region" [attr.aria-label]="t.tabSchema">
+                <table class="lab-table">
+                  <thead><tr><th scope="col">{{ t.path }}</th><th scope="col">keyword</th><th scope="col">{{ t.value }}</th></tr></thead>
+                  <tbody>
+                    @for (e of r.errors; track $index) {
+                      <tr><td><code>{{ e.path }}</code></td><td><code>{{ e.keyword }}</code></td><td>{{ e.msg }}</td></tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            }
+            @if (r.unsupported?.length) {
+              <p class="pt-warn">{{ t.unsupported.replace('{list}', r.unsupported!.join(', ')) }}</p>
+            }
+          } @else if (value() === undefined) {
+            <p class="pt-empty">{{ t.needValid }}</p>
+          }
+        </div>
+      }
+
+      @case ('compare') {
+        <div role="tabpanel" id="js-panel-compare" aria-labelledby="js-tab-compare" class="js-tabpanel">
+          <div class="pt-toolbar">
+            <button type="button" class="btn-x btn-primary-x" (click)="compareNow()" [disabled]="value() === undefined">{{ t.compareRun }}</button>
+            <button type="button" class="btn-x" (click)="copyEditorToB()">{{ t.useEditor }}</button>
+          </div>
+          <app-code-editor inputId="js-compare" [label]="t.compareLabel" language="json" [(value)]="bText" (run)="compareNow()" maxHeight="20rem"></app-code-editor>
+          @if (diff(); as d) {
+            <div role="status">
+              @if (d.error) {
+                <p class="lab-error">{{ d.error }}</p>
+              } @else if (!d.rows!.length) {
+                <p class="lab-ok">{{ t.compareSame }}</p>
+              } @else {
+                <p class="lab-note">{{ t.compareCount.replace('{n}', '' + d.rows!.length) }}</p>
+              }
+            </div>
+            @if (d.rows?.length) {
+              <div class="lab-scroll" tabindex="0" role="region" [attr.aria-label]="t.tabCompare">
+                <table class="lab-table js-diff">
+                  <thead><tr><th scope="col">{{ t.path }}</th><th scope="col">{{ t.kind }}</th><th scope="col">{{ t.left }}</th><th scope="col">{{ t.right }}</th></tr></thead>
+                  <tbody>
+                    @for (r of d.rows; track r.path) {
+                      <tr [class]="'js-d-' + r.kind">
+                        <td><code>{{ r.path }}</code></td>
+                        <td>{{ t.kinds[r.kind] }}</td>
+                        <td class="lab-mono">{{ r.kind === 'added' ? '—' : show(r.left!) }}</td>
+                        <td class="lab-mono">{{ r.kind === 'removed' ? '—' : show(r.right!) }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            }
+          }
+        </div>
+      }
+
+      @case ('code') {
+        <div role="tabpanel" id="js-panel-code" aria-labelledby="js-tab-code" class="js-tabpanel">
+          @let o = opts();
+          <div class="js-opts">
+            <label class="lab-field">
+              {{ t.codeTarget }}
+              <select [ptValue]="target()" (change)="target.set($any(val($event)))">
+                <option value="ts">{{ t.tsInterfaces }}</option>
+                <option value="java-class">{{ t.javaClasses }}</option>
+                <option value="java-record">{{ t.javaRecords }}</option>
+                <option value="schema">{{ t.jsonSchema }}</option>
+              </select>
+            </label>
+            <label class="lab-field">{{ t.rootName }}<input type="text" [value]="o.rootName" (input)="setName('rootName', val($event))" maxlength="60" /></label>
+            @if (target() === 'java-class' || target() === 'java-record') {
+              <label class="lab-field">{{ t.javaPackage }}<input type="text" [value]="o.javaPackage" (input)="setName('javaPackage', val($event))" maxlength="120" /></label>
+            }
+            <label class="lab-field">
+              {{ t.naming }}
+              <select [ptValue]="o.naming" (change)="setOpt('naming', $any(val($event)))">
+                <option value="camel">{{ t.namingCamel }}</option>
+                <option value="keep">{{ t.namingKeep }}</option>
+              </select>
+            </label>
+          </div>
+          <div class="pt-toolbar">
+            @if (target() === 'ts') {
+              <label class="pt-check"><input type="checkbox" [checked]="o.optionalFields" (change)="setOpt('optionalFields', checked($event))" /> {{ t.optionalFields }}</label>
+              <label class="pt-check"><input type="checkbox" [checked]="o.readonlyProps" (change)="setOpt('readonlyProps', checked($event))" /> {{ t.readonlyProps }}</label>
+            }
+            @if (target() !== 'schema') {
+              <label class="pt-check"><input type="checkbox" [checked]="o.nullableTypes" (change)="setOpt('nullableTypes', checked($event))" /> {{ t.nullableTypes }}</label>
+            }
+            @if (target() === 'java-class' || target() === 'java-record') {
+              <label class="pt-check"><input type="checkbox" [checked]="o.javaTime" (change)="setOpt('javaTime', checked($event))" /> {{ t.javaTime }}</label>
+            }
+          </div>
+          @if (generated(); as g) {
+            <p class="lab-note">{{ t.codeNote }}</p>
+            @if (codeAmbiguities().length) {
+              <details class="js-amb">
+                <summary>{{ t.ambiguities }} ({{ codeAmbiguities().length }})</summary>
+                <ul class="lab-list">
+                  @for (a of codeAmbiguities(); track $index) {
+                    <li><code>{{ a }}</code></li>
+                  }
+                </ul>
+              </details>
+            }
+            <div class="pt-toolbar">
+              <span class="pt-grow"></span>
+              <button type="button" class="btn-x" (click)="copy(g.code)">{{ c.copy }}</button>
+              <button type="button" class="btn-x" (click)="download(g.code, g.file, g.mime)">{{ c.download }} {{ g.file }}</button>
+            </div>
+            <app-code-editor inputId="js-code" [label]="t.codeLabel" [language]="g.lang" [value]="g.code" [readonly]="true" maxHeight="30rem"></app-code-editor>
+          } @else {
+            <p class="pt-empty">{{ t.needValid }}</p>
+          }
+        </div>
+      }
+    }
+  </div>
+</app-tool-page>

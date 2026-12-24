@@ -1,0 +1,299 @@
+@let t = this.t();
+@let c = this.c();
+@let src = source();
+<app-tool-page tool="data-converter" [doc]="doc">
+  <section class="lab-panel" [attr.aria-label]="t.options">
+    <div class="pt-toolbar dc-formats">
+      <label class="lab-field">
+        {{ t.from }}
+        <select [ptValue]="from()" (change)="setFrom(val($event))">
+          <option value="auto">{{ t.auto }}</option>
+          @for (f of formats; track f) {
+            <option [value]="f">{{ names[f] }}</option>
+          }
+        </select>
+      </label>
+      <span class="dc-detected" aria-live="polite">
+        @if (from() === 'auto') {
+          {{ detected() ? t.detected.replace('{f}', names[detected()!]) : t.notDetected }}
+        }
+      </span>
+      <span class="dc-arrow" aria-hidden="true">→</span>
+      <label class="lab-field">
+        {{ t.to }}
+        <select [ptValue]="to()" (change)="setTo(val($event))">
+          @for (f of formats; track f) {
+            <option [value]="f">{{ names[f] }}</option>
+          }
+        </select>
+      </label>
+      <span class="pt-grow"></span>
+      <label class="pt-check"><input type="checkbox" [checked]="live()" (change)="live.set(checked($event)); live() && convertNow()" /> {{ t.live }}</label>
+      <button type="button" class="btn-x btn-primary-x" (click)="convertNow()">{{ t.convert }}</button>
+    </div>
+    <div class="pt-toolbar">
+      <label class="lab-field dc-inline">
+        {{ t.example }}
+        <select (change)="loadExample(val($event))">
+          <option value="">{{ t.loadExample }}…</option>
+          @for (ex of examples; track ex.id) {
+            <option [value]="ex.id">{{ i18n.t(ex.name) }}</option>
+          }
+        </select>
+      </label>
+      <label class="lab-field dc-inline">
+        {{ t.encoding }}
+        <select [ptValue]="encoding()" (change)="encoding.set($any(val($event)))">
+          <option value="auto">{{ t.encAuto }}</option>
+          <option value="utf-8">UTF-8</option>
+          <option value="utf-16le">UTF-16 LE</option>
+          <option value="windows-1252">Windows-1252</option>
+          <option value="iso-8859-1">ISO-8859-1</option>
+        </select>
+      </label>
+      <app-file-drop class="pt-grow" accept=".json,.yaml,.yml,.xml,.csv,.tsv,.sql,.txt" [compact]="true" (files)="importFiles($event)"></app-file-drop>
+    </div>
+  </section>
+
+  <div class="pt-split dc-editors">
+    <section class="lab-panel" aria-labelledby="dc-in-title">
+      <div class="pt-toolbar">
+        <h2 class="lab-h pt-grow" id="dc-in-title">{{ t.input }}{{ src ? ' · ' + names[src] : '' }}</h2>
+        <button type="button" class="btn-x" (click)="clear()">{{ c.clear }}</button>
+      </div>
+      <app-code-editor inputId="dc-input" [label]="t.inputLabel" [language]="src ? lang[src] : 'text'" [(value)]="text" (run)="convertNow()" maxHeight="28rem"></app-code-editor>
+    </section>
+    <section class="lab-panel" aria-labelledby="dc-out-title">
+      <div class="pt-toolbar">
+        <h2 class="lab-h pt-grow" id="dc-out-title">{{ t.output }} · {{ names[to()] }}</h2>
+        <button type="button" class="btn-x" (click)="copy()" [disabled]="!output()">{{ c.copy }}</button>
+        <button type="button" class="btn-x" (click)="download()" [disabled]="!output()">{{ c.download }}</button>
+        <button type="button" class="btn-x" (click)="swap()" [disabled]="!ok()">{{ t.swap }}</button>
+      </div>
+      <app-code-editor inputId="dc-output" [label]="t.outputLabel" [language]="lang[to()]" [(value)]="output" maxHeight="28rem"></app-code-editor>
+      @if (to() === 'sql') {
+        <p class="lab-note">{{ t.sqlNotRun }}</p>
+      }
+    </section>
+  </div>
+
+  <div id="dc-status" role="status" class="dc-status">
+    @if (tooLarge()) {
+      <p class="lab-error">{{ t.tooLarge.replace('{max}', limit()) }}</p>
+    } @else if (!text().trim()) {
+      <p class="pt-empty">{{ t.empty }}</p>
+    } @else if (failure(); as f) {
+      <div class="lab-error">
+        <strong>{{ f.title }}</strong>
+        @if (f.where) {
+          · {{ f.where }}
+        }
+        · {{ f.msg }}
+      </div>
+    } @else if (ok(); as r) {
+      @if (src === to()) {
+        <p class="lab-note">{{ t.same }}</p>
+      }
+      <h2 class="visually-hidden">{{ t.stats }}</h2>
+      <dl class="lab-stats dc-stats">
+        <div><dt>{{ t.inSize }}</dt><dd>{{ size(r.stats.inBytes) }}</dd></div>
+        <div><dt>{{ t.outSize }}</dt><dd>{{ size(r.stats.outBytes) }}</dd></div>
+        @if (r.stats.records !== null) {
+          <div><dt>{{ t.records }}</dt><dd>{{ r.stats.records }}</dd></div>
+        }
+        @if (r.stats.columns !== null) {
+          <div><dt>{{ t.cols }}</dt><dd>{{ r.stats.columns }}</dd></div>
+        }
+        <div><dt>{{ t.time }}</dt><dd>{{ ms(r.stats.ms) }}</dd></div>
+      </dl>
+    }
+  </div>
+  @if (warnings().length) {
+    <section class="dc-warnings" aria-labelledby="dc-warn-title">
+      <h2 class="lab-h" id="dc-warn-title">{{ t.warnings }}</h2>
+      @for (w of warnings(); track $index) {
+        <p class="pt-warn">{{ w }}</p>
+      }
+    </section>
+  }
+
+  <details class="lab-panel dc-options" open>
+    <summary>{{ t.options }}</summary>
+    <div class="pt-split">
+      <fieldset class="dc-fs">
+        <legend>{{ t.inOptions.replace('{f}', src ? names[src] : '—') }}</legend>
+        @switch (src) {
+          @case ('csv') {
+            <label class="lab-field">
+              {{ t.delimiter }}
+              <select [ptValue]="delimValue(opts().csvIn.delimiter)" (change)="setDelimiter('in', val($event))">
+                <option value="auto">{{ t.delimAuto }}</option>
+                <option value=",">{{ t.comma }}</option>
+                <option value=";">{{ t.semicolon }}</option>
+                <option value="tab">{{ t.tabDelim }}</option>
+                <option value="|">{{ t.pipe }}</option>
+              </select>
+            </label>
+            <label class="lab-field">
+              {{ t.decimal }}
+              <select [ptValue]="opts().csvIn.decimal" (change)="patch('csvIn', { decimal: $any(val($event)) })">
+                <option value=".">{{ t.decimalDot }}</option>
+                <option value=",">{{ t.decimalComma }}</option>
+              </select>
+            </label>
+            <label class="lab-field">
+              {{ t.quote }}
+              <select [ptValue]="opts().csvIn.quote" (change)="patch('csvIn', { quote: $any(val($event)) })">
+                <option value='"'>"</option>
+                <option value="'">'</option>
+              </select>
+            </label>
+            <label class="pt-check"><input type="checkbox" [checked]="opts().csvIn.header" (change)="patch('csvIn', { header: checked($event) })" /> {{ t.header }}</label>
+            <label class="pt-check"><input type="checkbox" [checked]="opts().csvIn.trim" (change)="patch('csvIn', { trim: checked($event) })" /> {{ t.trim }}</label>
+            <label class="pt-check"><input type="checkbox" [checked]="opts().csvIn.emptyAsNull" (change)="patch('csvIn', { emptyAsNull: checked($event) })" /> {{ t.emptyAsNull }}</label>
+            <label class="pt-check"><input type="checkbox" [checked]="opts().csvIn.inferTypes" (change)="patch('csvIn', { inferTypes: checked($event) })" /> {{ t.inferTypes }}</label>
+          }
+          @case ('xml') {
+            <label class="lab-field">{{ t.attrPrefix }}<input type="text" maxlength="5" [value]="opts().xmlIn.attributePrefix" (change)="patch('xmlIn', { attributePrefix: val($event) })" /></label>
+            <label class="pt-check"><input type="checkbox" [checked]="opts().xmlIn.ignoreAttributes" (change)="patch('xmlIn', { ignoreAttributes: checked($event) })" /> {{ t.ignoreAttrs }}</label>
+            <label class="pt-check"><input type="checkbox" [checked]="opts().xmlIn.alwaysArray" (change)="patch('xmlIn', { alwaysArray: checked($event) })" /> {{ t.alwaysArray }}</label>
+            <label class="pt-check"><input type="checkbox" [checked]="opts().xmlIn.keepNamespaces" (change)="patch('xmlIn', { keepNamespaces: checked($event) })" /> {{ t.keepNs }}</label>
+            <label class="pt-check"><input type="checkbox" [checked]="opts().xmlIn.inferTypes" (change)="patch('xmlIn', { inferTypes: checked($event) })" /> {{ t.inferXml }}</label>
+          }
+          @case ('yaml') {
+            <label class="lab-field">
+              {{ t.yamlTypes }}
+              <select [ptValue]="opts().yaml.types" (change)="patch('yaml', { types: $any(val($event)) })">
+                <option value="core">{{ t.yamlCore }}</option>
+                <option value="failsafe">{{ t.yamlFailsafe }}</option>
+              </select>
+            </label>
+          }
+          @default {
+            <p class="lab-note">{{ t.noOptions }}</p>
+          }
+        }
+      </fieldset>
+      <fieldset class="dc-fs">
+        <legend>{{ t.outOptions.replace('{f}', names[to()]) }}</legend>
+        @switch (to()) {
+          @case ('json') {
+            <label class="lab-field">
+              {{ t.indent }}
+              <select [ptValue]="opts().json.indent === '\t' ? 'tab' : '' + opts().json.indent" (change)="setJsonIndent(val($event))">
+                <option value="2">{{ t.spaces.replace('{n}', '2') }}</option>
+                <option value="4">{{ t.spaces.replace('{n}', '4') }}</option>
+                <option value="tab">{{ t.tab }}</option>
+              </select>
+            </label>
+          }
+          @case ('yaml') {
+            <label class="lab-field">
+              {{ t.indent }}
+              <select [ptValue]="'' + opts().yaml.indent" (change)="patch('yaml', { indent: +val($event) })">
+                <option value="2">{{ t.spaces.replace('{n}', '2') }}</option>
+                <option value="4">{{ t.spaces.replace('{n}', '4') }}</option>
+              </select>
+            </label>
+            @if (src !== 'yaml') {
+              <label class="lab-field">
+                {{ t.yamlTypes }}
+                <select [ptValue]="opts().yaml.types" (change)="patch('yaml', { types: $any(val($event)) })">
+                  <option value="core">{{ t.yamlCore }}</option>
+                  <option value="failsafe">{{ t.yamlFailsafe }}</option>
+                </select>
+              </label>
+            }
+          }
+          @case ('csv') {
+            <label class="lab-field">
+              {{ t.delimiter }}
+              <select [ptValue]="delimValue(opts().csvOut.delimiter)" (change)="setDelimiter('out', val($event))">
+                <option value=",">{{ t.comma }}</option>
+                <option value=";">{{ t.semicolon }}</option>
+                <option value="tab">{{ t.tabDelim }}</option>
+                <option value="|">{{ t.pipe }}</option>
+              </select>
+            </label>
+            <label class="lab-field">
+              {{ t.decimal }}
+              <select [ptValue]="opts().csvOut.decimal" (change)="patch('csvOut', { decimal: $any(val($event)) })">
+                <option value=".">{{ t.decimalDot }}</option>
+                <option value=",">{{ t.decimalComma }}</option>
+              </select>
+            </label>
+            <label class="lab-field">
+              {{ t.newline }}
+              <select [ptValue]="opts().csvOut.newline === '\n' ? 'lf' : 'crlf'" (change)="patch('csvOut', { newline: val($event) === 'lf' ? '\n' : '\r\n' })">
+                <option value="crlf">CRLF (RFC 4180, Excel)</option>
+                <option value="lf">LF</option>
+              </select>
+            </label>
+            <label class="lab-field">{{ t.nullAs }}<input type="text" maxlength="10" [value]="opts().csvOut.nullAs" (change)="patch('csvOut', { nullAs: val($event) })" /></label>
+            <label class="pt-check"><input type="checkbox" [checked]="opts().csvOut.header" (change)="patch('csvOut', { header: checked($event) })" /> {{ t.headerOut }}</label>
+            <label class="pt-check"><input type="checkbox" [checked]="opts().csvOut.quoteAll" (change)="patch('csvOut', { quoteAll: checked($event) })" /> {{ t.quoteAll }}</label>
+            <label class="pt-check"><input type="checkbox" [checked]="opts().csvOut.formulaGuard" (change)="patch('csvOut', { formulaGuard: checked($event) })" /> {{ t.formulaGuard }}</label>
+          }
+          @case ('xml') {
+            <label class="lab-field">{{ t.rootName }}<input type="text" maxlength="60" [value]="opts().xmlOut.rootName" (change)="patch('xmlOut', { rootName: val($event) || 'root' })" /></label>
+            <label class="lab-field">{{ t.itemName }}<input type="text" maxlength="60" [value]="opts().xmlOut.itemName" (change)="patch('xmlOut', { itemName: val($event) || 'item' })" /></label>
+            <label class="lab-field">{{ t.attrPrefix }}<input type="text" maxlength="5" [value]="opts().xmlOut.attributePrefix" (change)="patch('xmlOut', { attributePrefix: val($event) })" /></label>
+            <label class="lab-field">
+              {{ t.indent }}
+              <select [ptValue]="'' + opts().xmlOut.indent" (change)="patch('xmlOut', { indent: +val($event) })">
+                <option value="2">{{ t.spaces.replace('{n}', '2') }}</option>
+                <option value="4">{{ t.spaces.replace('{n}', '4') }}</option>
+                <option value="0">0</option>
+              </select>
+            </label>
+            <label class="pt-check"><input type="checkbox" [checked]="opts().xmlOut.declaration" (change)="patch('xmlOut', { declaration: checked($event) })" /> {{ t.declaration }}</label>
+          }
+          @case ('sql') {
+            <label class="lab-field">
+              {{ t.dialect }}
+              <select [ptValue]="opts().sql.dialect" (change)="setDialect(val($event))">
+                @for (d of dialects; track d) {
+                  <option [value]="d">{{ dialectNames[d] }}</option>
+                }
+              </select>
+            </label>
+            <label class="lab-field">{{ t.table }}<input type="text" maxlength="120" spellcheck="false" [value]="opts().sql.table" (change)="patch('sql', { table: val($event) })" /></label>
+            <label class="lab-field">{{ t.columns }}<input type="text" maxlength="2000" spellcheck="false" [value]="opts().sql.columns.join(',')" (change)="setColumns(val($event))" /></label>
+            <label class="lab-field">{{ t.batch }}<input type="number" min="1" max="10000" [value]="opts().sql.batch" (change)="setBatch(val($event))" /></label>
+            <label class="pt-check"><input type="checkbox" [checked]="opts().sql.createTable" (change)="patch('sql', { createTable: checked($event) })" /> {{ t.createTable }}</label>
+            <label class="pt-check"><input type="checkbox" [checked]="opts().sql.emptyAsNull" (change)="patch('sql', { emptyAsNull: checked($event) })" /> {{ t.sqlEmptyNull }}</label>
+          }
+        }
+      </fieldset>
+    </div>
+  </details>
+
+  @if (ok()?.table; as tb) {
+    @if (tb.columns.length) {
+      <section class="lab-panel" aria-labelledby="dc-prev-title">
+        <h2 class="lab-h" id="dc-prev-title">{{ t.preview }}</h2>
+        <p class="lab-note">{{ t.previewNote.replace('{n}', '' + tb.rows.length).replace('{total}', '' + (ok()!.stats.records ?? tb.rows.length)) }}</p>
+        <div class="lab-scroll" tabindex="0" role="region" [attr.aria-label]="t.preview">
+          <table class="lab-table dc-table">
+            <thead>
+              <tr>
+                @for (col of tb.columns; track $index) {
+                  <th scope="col">{{ col }}</th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of tb.rows; track $index) {
+                <tr>
+                  @for (v of row; track $index) {
+                    <td [class.dc-null]="v === null">{{ v === null ? 'null' : cell(v) }}</td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    }
+  }
+</app-tool-page>

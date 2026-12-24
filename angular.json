@@ -15,6 +15,7 @@
           "options": {
             "allowedCommonJsDependencies": [
               "ng2-pdf-viewer",
+              "pako",
               "sql.js",
               "pdfjs-dist/build/pdf",
               "pdfjs-dist/web/pdf_viewer",
@@ -22,7 +23,9 @@
               "core-js",
               "raf",
               "rgbcolor",
-              "html2canvas"
+              "html2canvas",
+              "@fortawesome/free-solid-svg-icons",
+              "@fortawesome/free-regular-svg-icons"
             ],
             "outputPath": { "base": "docs", "browser": "" },
             "index": "src/index.html",
@@ -97,7 +100,8 @@
             "polyfills": ["zone.js", "zone.js/testing"],
             "tsConfig": "tsconfig.spec.json",
             "webWorkerTsConfig": "tsconfig.worker.json",
-            "assets": ["src/favicon.ico", "src/assets", { "glob": "sql-wasm-browser.wasm", "input": "node_modules/sql.js/dist", "output": "assets/sqljs" }],
+            "assets": ["src/favicon.ico", "src/assets", { "glob": "sql-wasm-browser.wasm", "input": "node_modules/sql.js/dist", "output": "assets/sqljs" },
+              { "glob": "pdf.worker.min.mjs", "input": "node_modules/pdfjs-dist/legacy/build", "output": "assets/pdfjs" }],
             "styles": ["src/styles.css"],
             "scripts": []
           }

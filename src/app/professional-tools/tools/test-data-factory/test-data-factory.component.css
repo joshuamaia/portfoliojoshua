@@ -1,0 +1,18 @@
+.tf-top{margin-bottom:14px}
+.tf-bar{align-items:flex-end}
+.tf-inline{flex-direction:row;align-items:center;gap:8px}
+.tf-progress{display:grid;gap:4px;max-width:28rem;font-size:.88rem}
+.tf-progress progress{width:100%;height:12px;accent-color:var(--accent)}
+.tf-ents{margin:8px 0 12px}
+.tf-h3{margin:14px 0 6px;font-size:.95rem;color:var(--heading)}
+.tf-fields{display:grid;gap:8px;margin:0 0 10px;padding:0;list-style:none}
+.tf-field{padding:8px 10px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface)}
+.tf-row{display:grid;grid-template-columns:minmax(8rem,1fr) minmax(10rem,1.4fr) auto;gap:8px;align-items:end}
+.tf-acts{display:flex;gap:4px}
+.tf-acts .btn-x{min-width:38px;min-height:38px;padding:4px 8px}
+.tf-opts{margin-top:6px}
+.tf-opts>summary{cursor:pointer;font-size:.84rem;color:var(--text-soft);min-height:28px}
+.tf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(11rem,1fr));gap:8px;align-items:end;padding-top:6px}
+.tf-wide{grid-column:1/-1}
+.tf-table td{white-space:nowrap;font-family:var(--font-mono);font-size:.8rem}
+@media (max-width:640px){.tf-row{grid-template-columns:1fr}.tf-acts{justify-content:flex-end}}

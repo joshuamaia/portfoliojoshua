@@ -10,7 +10,7 @@ import { defineConfig, devices } from '@playwright/test';
  */
 export default defineConfig({
   testDir: 'e2e',
-  testMatch: /(ai|functional|playground)\.spec\.ts/,
+  testMatch: /(ai|functional|playground|tools)\.spec\.ts/,
   fullyParallel: true,
   workers: 4,
   reporter: [['list'], ['json', { outputFile: 'e2e/results/browsers.json' }]],

@@ -1,0 +1,117 @@
+@let t = this.t();
+@let tool = info();
+@let d = doc();
+@let name = i18n.t(tool.name);
+<div class="container-x page lab-page pt-page">
+  <nav class="pt-crumbs" [attr.aria-label]="t.breadcrumb">
+    <ol>
+      <li><a routerLink="/">{{ t.home }}</a></li>
+      <li><a routerLink="/professional-tools">Professional Tools</a></li>
+      <li><span aria-current="page">{{ name }}</span></li>
+    </ol>
+  </nav>
+  <nav class="lab-back" [attr.aria-label]="t.eyebrow">
+    <a routerLink="/professional-tools"><fa-icon [icon]="icons.back"></fa-icon> {{ t.backToHub }}</a>
+    <a routerLink="/"><fa-icon [icon]="icons.home"></fa-icon> {{ t.backToCv }}</a>
+  </nav>
+
+  <header class="lab-head pt-head">
+    <div class="pt-title-row">
+      <span class="pt-icon" aria-hidden="true"><fa-icon [icon]="icon()"></fa-icon></span>
+      <h1 class="page-title">{{ name }}</h1>
+      <button
+        type="button"
+        class="btn-x pt-fav"
+        [attr.aria-pressed]="favorite()"
+        [attr.aria-label]="favorite() ? t.removeFavorite(name) : t.addFavorite(name)"
+        [title]="favorite() ? t.removeFavorite(name) : t.addFavorite(name)"
+        (click)="prefs.toggleFavorite(tool.id)"
+      >
+        <fa-icon [icon]="favorite() ? icons.starOn : icons.star"></fa-icon>
+      </button>
+    </div>
+    <p class="page-subtitle">{{ i18n.t(tool.description) }}</p>
+    <ul class="pt-tags" [attr.aria-label]="t.categoriesOf">
+      @for (c of tool.categories; track c) {
+        <li class="chip">{{ i18n.t(categoryNames[c]) }}</li>
+      }
+      <li class="pt-safe"><fa-icon [icon]="icons.local"></fa-icon> {{ t.localBadge }}</li>
+      <li class="pt-safe"><fa-icon [icon]="icons.lock"></fa-icon> {{ t.noUploadBadge }}</li>
+    </ul>
+  </header>
+
+  <div class="pt-status" role="status" aria-live="polite">
+    @if (notifier.message(); as m) {
+      <p [class]="m.kind === 'error' ? 'lab-error' : 'lab-ok'">{{ m.text }}</p>
+    }
+  </div>
+
+  <ng-content></ng-content>
+
+  <section class="lab-guide pt-help" aria-labelledby="pt-help-title">
+    <h2 id="pt-help-title" class="pt-help-title">{{ t.help }}</h2>
+    <details class="lab-details" open>
+      <summary>{{ t.usage }}</summary>
+      <p class="lab-steps"><strong>{{ t.objective }}:</strong> {{ i18n.t(d.objective) }}</p>
+      <ol class="lab-steps">
+        @for (step of d.usage; track $index) {
+          <li>{{ i18n.t(step) }}</li>
+        }
+      </ol>
+    </details>
+    <details class="lab-details">
+      <summary>{{ t.features }} · {{ t.formats }}</summary>
+      <ul class="lab-steps">
+        @for (f of tool.features; track $index) {
+          <li>{{ i18n.t(f) }}</li>
+        }
+      </ul>
+      <p class="lab-steps"><strong>{{ t.formats }}:</strong></p>
+      <ul class="lab-steps">
+        @for (f of d.formats; track $index) {
+          <li>{{ i18n.t(f) }}</li>
+        }
+      </ul>
+    </details>
+    <details class="lab-details">
+      <summary>{{ t.processing }}</summary>
+      <dl class="lab-concepts">
+        @for (p of d.processing; track $index) {
+          <div><dt><span [class]="'pt-kind pt-kind-' + p.kind">{{ t.processingKinds[p.kind] }}</span></dt><dd>{{ i18n.t(p.text) }}</dd></div>
+        }
+      </dl>
+    </details>
+    <details class="lab-details">
+      <summary>{{ t.examples }} · {{ t.algorithms }}</summary>
+      <ul class="lab-steps">
+        @for (x of d.examples; track $index) {
+          <li>{{ i18n.t(x) }}</li>
+        }
+      </ul>
+      <dl class="lab-concepts">
+        @for (a of d.algorithms; track $index) {
+          <div><dt>{{ i18n.t(a.name) }}</dt><dd>{{ i18n.t(a.text) }}</dd></div>
+        }
+      </dl>
+    </details>
+    <details class="lab-details">
+      <summary>{{ t.limitations }}</summary>
+      <ul class="lab-steps">
+        @for (x of d.limitations; track $index) {
+          <li>{{ i18n.t(x) }}</li>
+        }
+      </ul>
+    </details>
+    <details class="lab-details">
+      <summary>{{ t.security }} · {{ t.privacyTitle }}</summary>
+      <ul class="lab-steps">
+        @for (x of d.security; track $index) {
+          <li>{{ i18n.t(x) }}</li>
+        }
+        @for (x of d.privacy; track $index) {
+          <li>{{ i18n.t(x) }}</li>
+        }
+      </ul>
+    </details>
+  </section>
+</div>

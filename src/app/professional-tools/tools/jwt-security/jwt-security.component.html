@@ -1,0 +1,383 @@
+@let t = this.t();
+<app-tool-page tool="jwt-security" [doc]="doc">
+  <div class="pt-toolbar js-top">
+    <p class="lab-note pt-grow">{{ t.noStore }}</p>
+    <button type="button" class="btn-x" (click)="clearAll()">{{ t.clearAll }}</button>
+  </div>
+  @if (!cryptoOk) {
+    <p class="lab-error" role="alert">{{ t.verifyOff }}</p>
+  }
+
+  <div class="pt-tabs" role="tablist" [attr.aria-label]="t.tabsLabel" (keydown)="onTabKey($event)">
+    @for (x of tabs; track x) {
+      <button type="button" role="tab" [id]="'js-tab-' + x" [attr.aria-selected]="tab() === x" aria-controls="js-panel" [tabIndex]="tab() === x ? 0 : -1" (click)="selectTab(x)">
+        {{ t.tabs[x] }}
+      </button>
+    }
+  </div>
+
+  <div id="js-panel" role="tabpanel" [attr.aria-labelledby]="'js-tab-' + tab()" class="js-panel">
+    @switch (tab()) {
+      @case ('jwt') {
+        <section class="lab-panel" aria-labelledby="js-tok-title">
+          <div class="pt-toolbar">
+            <h2 class="lab-h pt-grow" id="js-tok-title">{{ t.token }}</h2>
+            <span class="js-exl">{{ t.examples }}:</span>
+            <ul class="pt-chips">
+              <li><button type="button" (click)="example('valid')">{{ t.exValid }}</button></li>
+              <li><button type="button" (click)="example('expired')">{{ t.exExpired }}</button></li>
+              <li><button type="button" (click)="example('none')">{{ t.exNone }}</button></li>
+              <li><button type="button" (click)="example('es256')">{{ t.exEs256 }}</button></li>
+            </ul>
+          </div>
+          <textarea class="js-ta js-token" rows="4" spellcheck="false" autocomplete="off" [attr.aria-label]="t.token" [placeholder]="t.tokenPlaceholder" [value]="token()" (input)="setToken(val($event))"></textarea>
+
+          @if (decodeError(); as err) {
+            <p class="lab-error" role="alert">{{ err }}</p>
+          }
+          @if (jwt(); as j) {
+            <ul class="js-states" aria-live="polite">
+              @for (s of states(); track s.id) {
+                <li [class]="'pt-badge ' + (s.kind === 'ok' ? 'ok' : s.kind === 'bad' ? 'bad' : s.kind === 'warn' ? 'warn' : '')">{{ t.states[s.id] }}</li>
+              }
+            </ul>
+            <p class="lab-note">{{ t.decodeNote }}</p>
+            <div class="js-parts">
+              <div>
+                <h3 class="js-h3">{{ t.header }} <span class="pt-badge">{{ t.declaredAlg.replace('{alg}', j.alg) }}</span></h3>
+                <pre class="pt-out js-hdr">{{ j.headerJson }}</pre>
+              </div>
+              <div>
+                <h3 class="js-h3">{{ t.payload }}</h3>
+                <pre class="pt-out js-pl">{{ j.payloadJson }}</pre>
+              </div>
+            </div>
+            <h3 class="js-h3">{{ t.signature }} <span class="pt-badge">{{ t.sigBytes.replace('{n}', '' + j.signature.length) }}</span></h3>
+            <pre class="pt-out js-sig">{{ sigText() || '—' }}</pre>
+
+            <h3 class="js-h3">{{ t.claims }}</h3>
+            <div class="lab-scroll" tabindex="0" role="region" [attr.aria-label]="t.claims">
+              <table class="lab-table js-claims">
+                <thead>
+                  <tr><th scope="col">{{ t.claim }}</th><th scope="col">{{ t.value }}</th><th scope="col">{{ t.status }}</th></tr>
+                </thead>
+                <tbody>
+                  @for (c of claims(); track c.claim) {
+                    <tr>
+                      <th scope="row"><code>{{ c.claim }}</code></th>
+                      <td>
+                        <code>{{ claimValue(c) }}</code>
+                        @if (c.date) {
+                          <br /><small>{{ claimDate(c) }}</small>
+                        }
+                        @if (c.expected) {
+                          <br /><small>{{ t.expectedLbl }}: {{ c.expected }}</small>
+                        }
+                      </td>
+                      <td>
+                        <span [class]="'pt-badge ' + (c.status === 'ok' ? 'ok' : c.status === 'info' ? '' : c.status === 'missing' && c.claim === 'exp' ? 'warn' : 'bad')">{{ t.claimStatus[c.status] }}</span>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        </section>
+
+        <div class="pt-split js-gap">
+          <section class="lab-panel" aria-labelledby="js-ver-title">
+            <h2 class="lab-h" id="js-ver-title">{{ t.verify }}</h2>
+            <fieldset class="js-fs">
+              <legend>{{ t.allowed }}</legend>
+              <div class="js-algs">
+                @for (a of algs; track a) {
+                  <label class="pt-check"><input type="checkbox" [checked]="allowed().has(a)" (change)="toggleAlg(a, checked($event))" /> {{ a }}</label>
+                }
+              </div>
+            </fieldset>
+            <label class="lab-field">
+              {{ t.key }}
+              <textarea class="js-ta" rows="5" spellcheck="false" autocomplete="off" [value]="key()" (input)="key.set(val($event))" aria-describedby="js-key-help"></textarea>
+            </label>
+            <p class="lab-note" id="js-key-help">{{ t.keyHelp }}</p>
+            <div class="pt-toolbar js-bar">
+              <label class="lab-field">
+                {{ t.secretEncoding }}
+                <select [ptValue]="secretEnc()" (change)="secretEnc.set($any(val($event)))">
+                  @for (e of secretEncodings; track e) {
+                    <option [value]="e">{{ e === 'utf8' ? 'UTF-8' : e }}</option>
+                  }
+                </select>
+              </label>
+              <span class="pt-grow"></span>
+              <button type="button" class="btn-x btn-primary-x" (click)="verify()" [disabled]="!jwt() || verifying() || !cryptoOk">{{ t.verifyBtn }}</button>
+            </div>
+            <label class="pt-check"><input type="checkbox" [checked]="requireStrong()" (change)="requireStrong.set(checked($event))" /> {{ t.requireStrong }}</label>
+            <div role="status" aria-live="polite">
+              @if (verifyMessage(); as m) {
+                <p [class]="m.kind === 'ok' ? 'lab-ok' : 'lab-error'">{{ m.text }}</p>
+              }
+            </div>
+          </section>
+
+          <section class="lab-panel" aria-labelledby="js-crit-title">
+            <h2 class="lab-h" id="js-crit-title">{{ t.criteria }}</h2>
+            <label class="lab-field">{{ t.issuer }}<input type="text" spellcheck="false" autocomplete="off" [value]="issuer()" (input)="issuer.set(val($event))" placeholder="https://auth.example.com" /></label>
+            <label class="lab-field">{{ t.audience }}<input type="text" spellcheck="false" autocomplete="off" [value]="audience()" (input)="audience.set(val($event))" placeholder="api-exemplo" /></label>
+            <label class="lab-field">{{ t.leeway }}<input type="number" min="0" max="3600" [value]="leeway()" (input)="leeway.set(num($event))" /></label>
+
+            <details class="js-create">
+              <summary>{{ t.createTitle }}</summary>
+              <p class="lab-note">{{ t.createHelp }}</p>
+              <label class="lab-field">
+                {{ t.algorithm }}
+                <select [ptValue]="createAlg()" (change)="setCreateAlg(val($event))">
+                  @for (a of algs; track a) {
+                    <option [value]="a">{{ a }}</option>
+                  }
+                </select>
+              </label>
+              <label class="lab-field">{{ t.payload }}<textarea class="js-ta" rows="7" spellcheck="false" [value]="createPayload()" (input)="createPayload.set(val($event))"></textarea></label>
+              <label class="lab-field">{{ t.signingKey }}<textarea class="js-ta" rows="4" spellcheck="false" autocomplete="off" [value]="signingKey()" (input)="signingKey.set(val($event))"></textarea></label>
+              <div class="pt-toolbar">
+                @if (!createAlg().startsWith('HS')) {
+                  <button type="button" class="btn-x" (click)="genKeys()" [disabled]="creating()">{{ t.genKeys }}</button>
+                }
+                <span class="pt-grow"></span>
+                <button type="button" class="btn-x btn-primary-x" (click)="createToken()" [disabled]="creating() || !cryptoOk">{{ t.sign }}</button>
+              </div>
+            </details>
+          </section>
+        </div>
+      }
+
+      @case ('hash') {
+        <section class="lab-panel" aria-labelledby="js-hash-title">
+          <h2 class="lab-h" id="js-hash-title">{{ t.tabs.hash }} · SHA-256 · SHA-384 · SHA-512</h2>
+          <label class="lab-field">{{ t.textToHash }}<textarea class="js-ta" rows="4" spellcheck="false" [value]="hashText()" (input)="setHashText(val($event))"></textarea></label>
+          <app-file-drop [maxBytes]="hashLimit" [compact]="true" [hint]="t.fileLimit.replace('{size}', size(hashLimit))" (files)="hashFile($event)"></app-file-drop>
+          @if (hashing()) {
+            <p class="lab-note" role="status">{{ t.hashing }}</p>
+          }
+          @if (hashSource(); as src) {
+            <p class="lab-note">{{ t.hashOf.replace('{name}', src.name).replace('{size}', size(src.size)) }}</p>
+          }
+          @if (hashResults().length) {
+            <dl class="js-digests">
+              @for (r of hashResults(); track r.alg) {
+                <div>
+                  <dt>{{ r.alg }}</dt>
+                  <dd>
+                    <span class="js-lbl">{{ t.hex }}</span><code class="js-mono">{{ r.hex }}</code>
+                    <button type="button" class="btn-x js-copy" (click)="copy(r.hex)" [attr.aria-label]="c().copy + ' ' + r.alg + ' ' + t.hex">{{ c().copy }}</button>
+                  </dd>
+                  <dd>
+                    <span class="js-lbl">{{ t.base64 }}</span><code class="js-mono">{{ r.b64 }}</code>
+                    <button type="button" class="btn-x js-copy" (click)="copy(r.b64)" [attr.aria-label]="c().copy + ' ' + r.alg + ' ' + t.base64">{{ c().copy }}</button>
+                  </dd>
+                </div>
+              }
+            </dl>
+            <label class="lab-field">{{ t.compare }}<input type="text" spellcheck="false" autocomplete="off" [value]="expected()" (input)="expected.set(val($event))" /></label>
+            <div role="status">
+              @if (compareResult(); as cr) {
+                <p [class]="cr.kind === 'ok' ? 'lab-ok' : 'lab-error'">{{ cr.text }}</p>
+              }
+            </div>
+          }
+        </section>
+      }
+
+      @case ('hmac') {
+        <section class="lab-panel" aria-labelledby="js-mac-title">
+          <h2 class="lab-h" id="js-mac-title">HMAC</h2>
+          <div class="pt-toolbar js-bar">
+            <label class="lab-field">
+              {{ t.algorithm }}
+              <select [ptValue]="macAlg()" (change)="setMac('alg', val($event))">
+                @for (a of hashAlgs; track a) {
+                  <option [value]="a">HMAC-{{ a }}</option>
+                }
+              </select>
+            </label>
+            <label class="lab-field">
+              {{ t.secretEncoding }}
+              <select [ptValue]="macSecretEnc()" (change)="setMac('enc', val($event))">
+                @for (e of secretEncodings; track e) {
+                  <option [value]="e">{{ e === 'utf8' ? 'UTF-8' : e }}</option>
+                }
+              </select>
+            </label>
+          </div>
+          <label class="lab-field">{{ t.message }}<textarea class="js-ta" rows="4" spellcheck="false" [value]="macMessage()" (input)="setMac('message', val($event))"></textarea></label>
+          <label class="lab-field">{{ t.secret }}<input type="text" spellcheck="false" autocomplete="off" [value]="macSecret()" (input)="setMac('secret', val($event))" /></label>
+          @if (macError()) {
+            <p class="lab-error" role="alert">{{ macError() }}</p>
+          }
+          @if (macResult(); as m) {
+            <dl class="js-digests">
+              <div>
+                <dt>HMAC-{{ macAlg() }}</dt>
+                <dd><span class="js-lbl">{{ t.hex }}</span><code class="js-mono js-mac">{{ m.hex }}</code><button type="button" class="btn-x js-copy" (click)="copy(m.hex)">{{ c().copy }}</button></dd>
+                <dd><span class="js-lbl">{{ t.base64 }}</span><code class="js-mono">{{ m.b64 }}</code><button type="button" class="btn-x js-copy" (click)="copy(m.b64)">{{ c().copy }}</button></dd>
+              </div>
+            </dl>
+          }
+          <label class="lab-field">{{ t.macToVerify }}<input type="text" spellcheck="false" autocomplete="off" [value]="macCheck()" (input)="setMac('check', val($event))" /></label>
+          <div role="status">
+            @if (macVerdict() !== null) {
+              <p [class]="macVerdict() ? 'lab-ok' : 'lab-error'">{{ macVerdict() ? t.macOk : t.macBad }}</p>
+            }
+          </div>
+        </section>
+      }
+
+      @case ('encoding') {
+        <section class="lab-panel" aria-labelledby="js-enc-title">
+          <h2 class="lab-h" id="js-enc-title">{{ t.tabs.encoding }}</h2>
+          <div class="pt-toolbar js-bar">
+            <label class="lab-field">
+              {{ t.operation }}
+              <select [ptValue]="encOp()" (change)="setEncOp(val($event))">
+                @for (o of encodingOps; track o) {
+                  <option [value]="o">{{ t.ops[o] }}</option>
+                }
+              </select>
+            </label>
+            <span class="pt-grow"></span>
+            <button type="button" class="btn-x" (click)="swapEncoding()" [disabled]="!encResult().ok">{{ t.swap }}</button>
+          </div>
+          <div class="pt-split">
+            <label class="lab-field">{{ t.input }}<textarea class="js-ta" rows="8" spellcheck="false" [value]="encInput()" (input)="encInput.set(val($event))"></textarea></label>
+            <div>
+              @let r = encResult();
+              @if (r.ok) {
+                <label class="lab-field">{{ t.output }}<textarea class="js-ta js-encout" rows="8" readonly [value]="r.text"></textarea></label>
+                <button type="button" class="btn-x" (click)="copy(r.text)" [disabled]="!r.text">{{ c().copy }}</button>
+              } @else {
+                <p class="lab-error" role="alert">{{ r.error }}</p>
+                @if (r.hex) {
+                  <p class="lab-note">{{ t.asHex }}:</p>
+                  <pre class="pt-out">{{ r.hex }}</pre>
+                }
+              }
+            </div>
+          </div>
+        </section>
+      }
+
+      @case ('generator') {
+        <div class="pt-split">
+          <section class="lab-panel" aria-labelledby="js-pw-title">
+            <h2 class="lab-h" id="js-pw-title">{{ t.password }}</h2>
+            <label class="lab-field">{{ t.length }}<input type="number" min="4" max="256" [value]="pw().length" (change)="setPwLength(val($event))" /></label>
+            <div class="js-opts">
+              <label class="pt-check"><input type="checkbox" [checked]="pw().lower" (change)="setPw('lower', checked($event))" /> {{ t.lower }}</label>
+              <label class="pt-check"><input type="checkbox" [checked]="pw().upper" (change)="setPw('upper', checked($event))" /> {{ t.upper }}</label>
+              <label class="pt-check"><input type="checkbox" [checked]="pw().digits" (change)="setPw('digits', checked($event))" /> {{ t.digits }}</label>
+              <label class="pt-check"><input type="checkbox" [checked]="pw().symbols" (change)="setPw('symbols', checked($event))" /> {{ t.symbols }}</label>
+              <label class="pt-check"><input type="checkbox" [checked]="pw().noAmbiguous" (change)="setPw('noAmbiguous', checked($event))" /> {{ t.noAmbiguous }}</label>
+              <label class="pt-check"><input type="checkbox" [checked]="pw().eachSet" (change)="setPw('eachSet', checked($event))" /> {{ t.eachSet }}</label>
+            </div>
+            @if (!alphabetSize()) {
+              <p class="lab-error">{{ t.noSets }}</p>
+            } @else {
+              <p class="lab-note">{{ t.entropy.replace('{bits}', '' + entropy().toFixed(0)).replace('{alphabet}', '' + alphabetSize()) }} <strong>{{ strength() }}</strong></p>
+            }
+            <div class="pt-toolbar">
+              <button type="button" class="btn-x btn-primary-x" (click)="genPassword()" [disabled]="!alphabetSize()">{{ t.generate }}</button>
+              @if (password()) {
+                <button type="button" class="btn-x" (click)="copy(password())">{{ c().copy }}</button>
+              }
+            </div>
+            @if (password()) {
+              <pre class="pt-out js-pw">{{ password() }}</pre>
+            }
+          </section>
+
+          <section class="lab-panel" aria-labelledby="js-uuid-title">
+            <h2 class="lab-h" id="js-uuid-title">{{ t.uuid }}</h2>
+            <div class="pt-toolbar js-bar">
+              <label class="lab-field">{{ t.quantity }}<input type="number" min="1" max="100" [value]="uuidCount()" (input)="uuidCount.set(num($event))" /></label>
+              <button type="button" class="btn-x btn-primary-x" (click)="genUuids()">{{ t.newUuid }}</button>
+              @if (uuids().length) {
+                <button type="button" class="btn-x" (click)="copy(uuids().join('\n'))">{{ c().copy }}</button>
+              }
+            </div>
+            @if (uuids().length) {
+              <pre class="pt-out js-uuids">{{ uuids().join('\n') }}</pre>
+            }
+            <h2 class="lab-h js-gap">{{ t.randomString }}</h2>
+            <div class="pt-toolbar js-bar">
+              <label class="lab-field">{{ t.bytes }}<input type="number" min="1" max="1024" [value]="rbLength()" (input)="rbLength.set(num($event))" /></label>
+              <label class="lab-field">
+                {{ t.format }}
+                <select [ptValue]="rbFormat()" (change)="setRbFormat(val($event))">
+                  <option value="hex">hex</option>
+                  <option value="base64">Base64</option>
+                  <option value="base64url">Base64URL</option>
+                </select>
+              </label>
+              <button type="button" class="btn-x btn-primary-x" (click)="genBytes()">{{ t.generate }}</button>
+            </div>
+            @if (randomBytes()) {
+              <pre class="pt-out js-rb">{{ randomBytes() }}</pre>
+              <button type="button" class="btn-x" (click)="copy(randomBytes())">{{ c().copy }}</button>
+            }
+          </section>
+        </div>
+        <p class="lab-note">{{ t.csprng }}</p>
+      }
+
+      @case ('headers') {
+        <section class="lab-panel" aria-labelledby="js-hd-title">
+          <div class="pt-toolbar">
+            <h2 class="lab-h pt-grow" id="js-hd-title">{{ t.headersInput }}</h2>
+            <ul class="pt-chips">
+              <li><button type="button" (click)="loadHeaders('bad')">{{ t.headersExample }}</button></li>
+              <li><button type="button" (click)="loadHeaders('good')">{{ t.headersGood }}</button></li>
+            </ul>
+          </div>
+          <textarea class="js-ta" rows="9" spellcheck="false" [attr.aria-label]="t.headersInput" aria-describedby="js-hd-help" [value]="headersText()" (input)="headersText.set(val($event))"></textarea>
+          <p class="lab-note" id="js-hd-help">{{ t.headersHelp }}</p>
+        </section>
+        @if (headerAnalysis(); as a) {
+          <section class="lab-panel js-gap" aria-labelledby="js-hr-title">
+            <h2 class="lab-h" id="js-hr-title">{{ t.analyze }}</h2>
+            <p class="lab-note">{{ t.rulesNote }}</p>
+            <ul class="js-reports">
+              @for (r of a.reports; track r.header) {
+                <li [class]="'js-rep js-' + r.grade">
+                  <div class="js-rep-h">
+                    <strong>{{ headerLabels[r.header === 'other' ? 'x-frame-options' : r.header] }}</strong>
+                    <span [class]="'pt-badge ' + (r.grade === 'good' ? 'ok' : r.grade === 'warn' ? 'warn' : 'bad')">{{ t.grades[r.grade] }}</span>
+                  </div>
+                  @if (r.value) {
+                    <code class="js-val">{{ r.value }}</code>
+                  }
+                  <ul class="lab-list">
+                    @for (f of r.findings; track $index) {
+                      <li>{{ findingText(f) }}</li>
+                    }
+                  </ul>
+                </li>
+              }
+            </ul>
+            @if (a.extra.length) {
+              <h3 class="js-h3">{{ t.other }}</h3>
+              <ul class="lab-list">
+                @for (f of a.extra; track $index) {
+                  <li>{{ findingText(f) }}</li>
+                }
+              </ul>
+            }
+            @if (a.parsed.ignored.length) {
+              <p class="lab-note">{{ t.ignored.replace('{lines}', a.parsed.ignored.join(', ')) }}</p>
+            }
+          </section>
+        }
+      }
+    }
+  </div>
+</app-tool-page>

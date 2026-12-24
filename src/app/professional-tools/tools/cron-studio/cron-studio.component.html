@@ -1,0 +1,253 @@
+@let t = this.t();
+@let c = this.c();
+<app-tool-page tool="cron-studio" [doc]="doc">
+  <div class="lab-layout">
+    <div class="lab-panel">
+      <div class="cr-top">
+        <label class="lab-field">
+          {{ t.dialect }}
+          <select [ptValue]="dialect()" (change)="setDialect($any(val($event)))">
+            @for (d of dialects; track d) {
+              <option [value]="d">{{ t.dialects[d] }}</option>
+            }
+          </select>
+        </label>
+        <label class="lab-field cr-expr">
+          {{ t.expression }}
+          <input
+            type="text"
+            [value]="expr()"
+            (input)="expr.set(val($event))"
+            spellcheck="false"
+            autocomplete="off"
+            maxlength="200"
+            [attr.aria-invalid]="!parsed().ok"
+            aria-describedby="cr-status"
+          />
+        </label>
+        <button type="button" class="btn-x cr-copy" (click)="copy()">{{ c.copy }}</button>
+      </div>
+
+      <div id="cr-status" role="status">
+        @if (parsed().ok) {
+          <p class="lab-ok"><span class="pt-badge ok">{{ t.valid }}</span> <strong>{{ t.explanation }}:</strong> {{ explanation() }}</p>
+        } @else {
+          <div class="lab-error">
+            <strong>{{ t.invalid }}</strong>
+            <ul class="lab-list">
+              @for (e of errors(); track $index) {
+                <li>{{ e }}</li>
+              }
+            </ul>
+          </div>
+        }
+      </div>
+
+      <div class="cr-opts">
+        <label class="lab-field">
+          {{ t.reference }}
+          <input type="datetime-local" [value]="referenceInput()" (change)="setReference(val($event))" aria-describedby="cr-ref-help" />
+        </label>
+        <label class="lab-field">
+          {{ t.timezone }}
+          <select [ptValue]="tz()" (change)="setZone(val($event))">
+            @for (z of zones; track z) {
+              <option [value]="z" [selected]="z === tz()">{{ z }}</option>
+            }
+          </select>
+        </label>
+        <label class="lab-field">
+          {{ t.count }}
+          <input type="number" min="1" max="100" [value]="count()" (input)="count.set(num($event))" />
+        </label>
+        <button type="button" class="btn-x" (click)="now()">{{ t.now }}</button>
+      </div>
+      <p class="lab-note" id="cr-ref-help">{{ t.referenceHelp }}</p>
+
+      @if (search(); as s) {
+        <h2 class="lab-h">{{ t.next }} · {{ tz() }}</h2>
+        @if (s.runs.length) {
+          <div class="lab-scroll" tabindex="0" role="region" [attr.aria-label]="t.next">
+            <table class="lab-table">
+              <thead>
+                <tr><th scope="col">#</th><th scope="col">{{ t.local }}</th><th scope="col">{{ t.utc }}</th><th scope="col">{{ t.notes }}</th></tr>
+              </thead>
+              <tbody>
+                @for (r of s.runs; track r.ms; let i = $index) {
+                  <tr>
+                    <td>{{ i + 1 }}</td>
+                    <td class="lab-mono">{{ formatLocal(r.ms) }}</td>
+                    <td class="lab-mono">{{ utc(r.ms) }}</td>
+                    <td>
+                      @if (r.ambiguous) {
+                        <span class="pt-badge warn">{{ t.ambiguous }}</span>
+                      }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+        @if (s.skipped.length) {
+          <p class="pt-warn">{{ t.skipped.replace('{list}', skippedLabel(s.skipped)) }}</p>
+        }
+        @if (s.exhausted) {
+          <p class="pt-warn">{{ t.exhausted.replace('{n}', '8') }}</p>
+        }
+        <p class="lab-note">{{ t.dstNote }}</p>
+      }
+
+      @let cal = calendar();
+      <section class="cr-cal" aria-labelledby="cr-cal-title">
+        <div class="pt-toolbar">
+          <button type="button" class="btn-x" (click)="calendarOffset.set(calendarOffset() - 1)" [attr.aria-label]="t.prevMonth">‹</button>
+          <h2 class="lab-h pt-grow cr-cal-title" id="cr-cal-title">{{ t.calendar }} · {{ cal.title }}</h2>
+          <button type="button" class="btn-x" (click)="calendarOffset.set(calendarOffset() + 1)" [attr.aria-label]="t.nextMonth">›</button>
+        </div>
+        <table class="cr-grid">
+          <caption class="visually-hidden">{{ t.calendar }} {{ cal.title }}</caption>
+          <thead>
+            <tr>
+              @for (w of cal.weekdays; track $index) {
+                <th scope="col">{{ w }}</th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of [0, 1, 2, 3, 4, 5]; track row) {
+              @if (cal.cells.length > row * 7) {
+                <tr>
+                  @for (col of [0, 1, 2, 3, 4, 5, 6]; track col) {
+                    @let cell = cal.cells[row * 7 + col];
+                    <td [class.cr-has]="cell && cell.count > 0">
+                      @if (cell) {
+                        <span class="cr-day">{{ cell.day }}</span>
+                        @if (cell.count) {
+                          <span class="cr-count">{{ t.runsOnDay.replace('{n}', '' + cell.count) }}</span>
+                        }
+                      }
+                    </td>
+                  }
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+        @if (cal.truncated) {
+          <p class="lab-note">{{ t.calendarLimit.replace('{n}', '' + calendarLimit) }}</p>
+        }
+      </section>
+
+      <label class="pt-check"><input type="checkbox" [checked]="compareOn()" (change)="compareOn.set(checked($event))" /> {{ t.compare }}</label>
+      @if (compareOn()) {
+        <label class="lab-field">{{ t.compareB }}<input type="text" [value]="exprB()" (input)="exprB.set(val($event))" spellcheck="false" maxlength="200" /></label>
+        @if (comparison(); as cmp) {
+          @if (cmp.error) {
+            <p class="lab-error" role="status">{{ cmp.error }}</p>
+          } @else {
+            <p class="lab-note" role="status">{{ cmp.summary }}</p>
+            <div class="lab-scroll" tabindex="0" role="region" [attr.aria-label]="t.compare">
+              <table class="lab-table">
+                <thead><tr><th scope="col">#</th><th scope="col">A: {{ expr() }}</th><th scope="col">B: {{ exprB() }}</th></tr></thead>
+                <tbody>
+                  @for (r of cmp.rows; track $index; let i = $index) {
+                    <tr [class.cr-diff]="r.a !== r.b">
+                      <td>{{ i + 1 }}</td>
+                      <td class="lab-mono">{{ r.a === null ? '—' : formatLocal(r.a) }}</td>
+                      <td class="lab-mono">{{ r.b === null ? '—' : formatLocal(r.b) }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        }
+      }
+    </div>
+
+    <aside class="lab-panel">
+      <h2 class="lab-h">{{ t.library }}</h2>
+      <ul class="cr-lib">
+        @for (e of examples; track e.expr + e.dialect) {
+          <li>
+            <button type="button" class="cr-lib-btn" [attr.aria-pressed]="expr() === e.expr && dialect() === e.dialect" (click)="useExample(e)">
+              <span>{{ i18n.t(e.name) }}</span>
+              <code>{{ e.expr }}</code>
+            </button>
+          </li>
+        }
+      </ul>
+    </aside>
+  </div>
+
+  <section class="lab-panel cr-builder" aria-labelledby="cr-builder-title">
+    <div class="pt-toolbar">
+      <h2 class="lab-h pt-grow" id="cr-builder-title">{{ t.builder }} · {{ t.dialects[dialect()] }}</h2>
+      <code class="cr-built">{{ built() }}</code>
+      <button type="button" class="btn-x btn-primary-x" (click)="applyBuilt()">{{ t.apply }}</button>
+    </div>
+    <div class="cr-fields">
+      @for (f of fields(); track f.name) {
+        @let lm = lim(f.name);
+        <fieldset class="cr-field">
+          <legend>{{ t.fields[f.name] }} <span class="lab-note">({{ lm.min }}–{{ lm.max }})</span></legend>
+          <label class="lab-field">
+            {{ t.mode }}
+            <select [ptValue]="f.mode" (change)="update(f.name, { mode: $any(val($event)) })">
+              @for (m of modes(f.name); track m) {
+                <option [value]="m" [selected]="m === f.mode">{{ modeLabel(m) }}</option>
+              }
+            </select>
+          </label>
+          @switch (f.mode) {
+            @case ('step') {
+              <div class="cr-inline">
+                <label class="lab-field">{{ t.stepEvery }}<input type="number" [min]="1" [max]="lm.max" [value]="f.step" (input)="update(f.name, { step: num($event) })" /></label>
+                <label class="lab-field">{{ t.stepFrom }}<input type="number" [min]="lm.min" [max]="lm.max" [value]="f.start" (input)="update(f.name, { start: num($event) })" /></label>
+              </div>
+            }
+            @case ('list') {
+              @if (chips(f.name).length) {
+                <ul class="pt-chips" [attr.aria-label]="f.name === 'month' ? t.monthsLabel : t.weekdays">
+                  @for (ch of chips(f.name); track ch.value) {
+                    <li><button type="button" [attr.aria-pressed]="hasValue(f, ch.value)" (click)="toggleValue(f, ch.value)">{{ ch.label }}</button></li>
+                  }
+                </ul>
+              } @else {
+                <label class="lab-field">{{ t.values }}<input type="text" [value]="f.list" (input)="update(f.name, { list: val($event) })" inputmode="numeric" maxlength="200" /></label>
+              }
+            }
+            @case ('range') {
+              <div class="cr-inline">
+                <label class="lab-field">{{ t.from }}<input type="number" [min]="lm.min" [max]="lm.max" [value]="f.from" (input)="update(f.name, { from: num($event) })" /></label>
+                <label class="lab-field">{{ t.to }}<input type="number" [min]="lm.min" [max]="lm.max" [value]="f.to" (input)="update(f.name, { to: num($event) })" /></label>
+              </div>
+            }
+          }
+        </fieldset>
+      }
+    </div>
+  </section>
+
+  <section class="lab-panel cr-dialects" aria-labelledby="cr-dialects-title">
+    <h2 class="lab-h" id="cr-dialects-title">{{ t.differences }}</h2>
+    <div class="lab-scroll" tabindex="0" role="region" [attr.aria-label]="t.differences">
+      <table class="lab-table">
+        <thead>
+          <tr><th scope="col">{{ t.dialectCol }}</th><th scope="col">Unix</th><th scope="col">Quartz</th><th scope="col">Spring</th></tr>
+        </thead>
+        <tbody>
+          @for (row of t.diffRows; track $index) {
+            <tr>
+              <th scope="row">{{ row[0] }}</th>
+              <td>{{ row[1] }}</td>
+              <td>{{ row[2] }}</td>
+              <td>{{ row[3] }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</app-tool-page>

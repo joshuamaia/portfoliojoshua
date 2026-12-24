@@ -1,0 +1,31 @@
+.js-panel{gap:12px}
+.js-tabpanel{display:grid;gap:12px;min-width:0}
+.js-status{display:grid;gap:6px}
+.js-ok{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0}
+.js-inline{grid-auto-flow:column;align-items:center;gap:6px}
+.js-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
+.js-amb summary{cursor:pointer;font-weight:600;font-size:.9rem}
+.js-tree{max-height:32rem;margin:0;padding:6px 0;overflow:auto;list-style:none;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);font:.84rem/1.7 var(--font-mono)}
+.js-tree li{display:flex;align-items:center;gap:4px;white-space:nowrap}
+.js-tree li:hover{background:var(--surface-2)}
+.js-tree li:focus{outline:2px solid var(--accent);outline-offset:-2px}
+.js-focus{background:var(--accent-soft)!important}
+.js-twisty,.js-copy-path{min-width:26px;min-height:26px;padding:0;border:0;background:none;color:var(--text-soft);cursor:pointer;font:inherit}
+.js-twisty:focus-visible,.js-copy-path:focus-visible,.js-hit:focus-visible{outline:2px solid var(--accent)}
+.js-twisty-space{display:inline-block;width:26px}
+.js-copy-path{opacity:.4;margin-left:6px}
+.js-tree li:hover .js-copy-path,.js-copy-path:focus-visible{opacity:1}
+.js-key{color:var(--accent)}
+.js-idx{color:var(--text-soft)}
+.js-colon{margin-right:6px;color:var(--text-soft)}
+.js-meta{color:var(--text-soft);font-size:.78rem}
+.js-v{overflow:hidden;text-overflow:ellipsis}
+.js-string{color:var(--success)}
+.js-number{color:var(--warning)}
+.js-boolean,.js-null{color:var(--danger)}
+.js-hits{display:grid;gap:2px;max-height:12rem;margin:0;padding:0;overflow:auto;list-style:none}
+.js-hit{display:flex;gap:8px;align-items:center;width:100%;min-height:32px;padding:2px 8px;border:0;border-radius:6px;background:none;color:var(--text);text-align:left;cursor:pointer;font-size:.82rem}
+.js-hit:hover{background:var(--surface-2)}
+.js-diff tr.js-d-added td:first-child{border-left:3px solid var(--success)}
+.js-diff tr.js-d-removed td:first-child{border-left:3px solid var(--danger)}
+.js-diff tr.js-d-changed td:first-child,.js-diff tr.js-d-type td:first-child{border-left:3px solid var(--warning)}

@@ -1,0 +1,343 @@
+@let t = this.t();
+<app-tool-page tool="document-studio" [doc]="doc">
+  <div class="pt-tabs" role="tablist" [attr.aria-label]="t.tabsLabel" (keydown)="onTabKey($event)">
+    @for (x of tabs; track x) {
+      <button type="button" role="tab" [id]="'ds-tab-' + x" [attr.aria-selected]="tab() === x" aria-controls="ds-panel" [tabIndex]="tab() === x ? 0 : -1" (click)="selectTab(x)">{{ t.tabs[x] }}</button>
+    }
+  </div>
+
+  <div class="ds-status" role="status" aria-live="polite">
+    @if (libLoading()) {
+      <p class="lab-note">{{ t.loadingLib }}</p>
+    }
+    @if (busy(); as b) {
+      <div class="ds-progress">
+        <progress [max]="b.total || 1" [value]="b.done" [attr.aria-label]="busyText()"></progress>
+        <span>{{ busyText() }}</span>
+        @if (b.kind !== 'load') {
+          <button type="button" class="btn-x" (click)="cancel()">{{ t.cancel }}</button>
+        }
+      </div>
+    }
+    @for (m of messages(); track $index) {
+      <p class="lab-error">{{ m }}</p>
+    }
+  </div>
+
+  <div id="ds-panel" role="tabpanel" [attr.aria-labelledby]="'ds-tab-' + tab()" class="ds-panel">
+    @switch (tab()) {
+      @case ('organize') {
+        <section class="lab-panel" aria-labelledby="ds-files-title">
+          <div class="pt-toolbar ds-bar">
+            <h2 class="lab-h pt-grow" id="ds-files-title">{{ t.files }} ({{ sources().length }})</h2>
+            <button type="button" class="btn-x" (click)="addSamples()" [disabled]="!!busy()">{{ t.sample }}</button>
+            <button type="button" class="btn-x" (click)="clearAll()" [disabled]="!sources().length && !images().length">{{ t.clearAll }}</button>
+          </div>
+          <app-file-drop accept=".pdf,application/pdf" [multiple]="true" [maxBytes]="limits.fileBytes" [label]="t.importPdf" [hint]="hint(t.importPdfHint, { files: limits.files, pages: limits.pages, total: fsize(limits.totalBytes) })" (files)="addPdfs($event)"></app-file-drop>
+          @if (anySigned()) {
+            <p class="pt-warn">{{ t.signedWarn }}</p>
+          }
+          @if (sources().length) {
+            <ul class="ds-files">
+              @for (s of sources(); track s.id) {
+                <li>
+                  <span class="ds-letter" aria-hidden="true">{{ s.letter }}</span>
+                  <span class="ds-fname">{{ s.name }}</span>
+                  <span class="ds-fmeta">{{ t.pagesCount.replace('{n}', '' + s.pageCount) }} · {{ fsize(s.size) }}</span>
+                  @if (s.signed) {
+                    <span class="pt-badge warn">{{ t.signed }}</span>
+                  }
+                  <button type="button" class="btn-x ds-x" (click)="removeSource(s.id)" [attr.aria-label]="t.removeFile.replace('{name}', s.name)">✕</button>
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="pt-empty">{{ t.noFiles }}</p>
+          }
+        </section>
+
+        @if (pages().length) {
+          <section class="lab-panel ds-mt" aria-labelledby="ds-pages-title">
+            <div class="pt-toolbar ds-bar">
+              <h2 class="lab-h pt-grow" id="ds-pages-title">{{ t.pages }} · {{ t.selection.replace('{n}', '' + selectedCount()).replace('{total}', '' + pages().length) }}</h2>
+              <div class="ds-group" role="group" [attr.aria-label]="t.selection.replace('{n}', '' + selectedCount()).replace('{total}', '' + pages().length)">
+                <button type="button" class="btn-x" (click)="selectAll(true)">{{ t.selectAll }}</button>
+                <button type="button" class="btn-x" (click)="selectAll(false)">{{ t.selectNone }}</button>
+                <button type="button" class="btn-x" (click)="invertSelection()">{{ t.invert }}</button>
+              </div>
+            </div>
+            <div class="pt-toolbar ds-bar">
+              <label class="lab-field">
+                {{ t.range }}
+                <input type="text" maxlength="200" [placeholder]="t.rangePlaceholder" [value]="rangeInput()" (input)="rangeInput.set(val($event))" (keydown.enter)="applyRange()" />
+              </label>
+              <button type="button" class="btn-x" (click)="applyRange()">{{ t.rangeApply }}</button>
+              <span class="pt-grow"></span>
+              <span class="ds-on">{{ t.onSelection }}:</span>
+              <button type="button" class="btn-x" (click)="rotateSelected(-90)" [disabled]="!selectedCount()" [attr.aria-label]="t.onSelection + ': ' + t.rotateLeft">⟲</button>
+              <button type="button" class="btn-x" (click)="rotateSelected(90)" [disabled]="!selectedCount()" [attr.aria-label]="t.onSelection + ': ' + t.rotateRight">⟳</button>
+              <button type="button" class="btn-x" (click)="duplicateSelected()" [disabled]="!selectedCount()">{{ t.duplicate }}</button>
+              <button type="button" class="btn-x" (click)="removeSelected()" [disabled]="!selectedCount()">{{ t.remove }}</button>
+            </div>
+            @if (rangeError()) {
+              <p class="lab-error" role="alert">{{ rangeError() }}</p>
+            }
+            <p class="lab-note">{{ t.dragHint }}</p>
+            <ol class="ds-grid">
+              @for (p of pages(); track p.key; let i = $index, last = $last, first = $first) {
+                <li class="ds-page" [class.ds-sel]="p.selected" draggable="true" (dragstart)="onDragStart($event, p.key)" (dragover)="onDragOver($event)" (drop)="onDrop($event, p.key)" (dragend)="onDragEnd()">
+                  <label class="ds-pick">
+                    <input type="checkbox" [checked]="p.selected" (change)="toggle(p.key, checked($event))" [attr.aria-label]="t.selectPage.replace('{label}', (i + 1) + ' — ' + pageLabel(p))" />
+                    <span class="ds-num">{{ i + 1 }}</span>
+                    <span class="ds-src">{{ shortLabel(p) }}</span>
+                  </label>
+                  <div class="ds-thumb">
+                    @if (thumbOf(p); as src) {
+                      <img [src]="src" alt="" [style.transform]="'rotate(' + p.rotation + 'deg)'" draggable="false" />
+                    } @else {
+                      <span class="ds-ph" aria-hidden="true">…</span>
+                    }
+                  </div>
+                  <div class="ds-actions">
+                    <button type="button" class="ds-ib" (click)="move(p.key, -1)" [disabled]="first" [attr.aria-label]="t.moveLeft + ' — ' + (i + 1)" [title]="t.moveLeft">←</button>
+                    <button type="button" class="ds-ib" (click)="move(p.key, 1)" [disabled]="last" [attr.aria-label]="t.moveRight + ' — ' + (i + 1)" [title]="t.moveRight">→</button>
+                    <button type="button" class="ds-ib" (click)="rotate(p.key, -90)" [attr.aria-label]="t.rotateLeft + ' — ' + (i + 1)" [title]="t.rotateLeft">⟲</button>
+                    <button type="button" class="ds-ib" (click)="rotate(p.key, 90)" [attr.aria-label]="t.rotateRight + ' — ' + (i + 1)" [title]="t.rotateRight">⟳</button>
+                    <button type="button" class="ds-ib" (click)="duplicate(p.key)" [attr.aria-label]="t.duplicate + ' — ' + (i + 1)" [title]="t.duplicate">⧉</button>
+                    <button type="button" class="ds-ib" (click)="removePage(p.key)" [attr.aria-label]="t.remove + ' — ' + (i + 1)" [title]="t.remove">✕</button>
+                  </div>
+                </li>
+              }
+            </ol>
+            <button type="button" class="btn-x" (click)="resetPages()">{{ t.resetPages }}</button>
+          </section>
+
+          <div class="pt-split ds-mt">
+            <section class="lab-panel" aria-labelledby="ds-exp-title">
+              <h2 class="lab-h" id="ds-exp-title">{{ t.export }}</h2>
+              <fieldset class="ds-fs">
+                <legend>{{ t.exportScope }}</legend>
+                <label class="pt-check"><input type="radio" name="ds-scope" [checked]="scope() === 'all'" (change)="scope.set('all')" /> {{ t.scopeAll }}</label>
+                <label class="pt-check"><input type="radio" name="ds-scope" [checked]="scope() === 'selected'" (change)="scope.set('selected')" [disabled]="!selectedCount()" /> {{ t.scopeSelected }} ({{ selectedCount() }})</label>
+              </fieldset>
+              <label class="lab-field">{{ t.fileName }}<input type="text" maxlength="120" [value]="fileName()" (input)="fileName.set(val($event))" /></label>
+              <div class="pt-toolbar ds-actions-bar">
+                <button type="button" class="btn-x btn-primary-x" (click)="build()" [disabled]="!!busy()">{{ t.build }}</button>
+              </div>
+              @if (output(); as o) {
+                <div class="ds-result">
+                  <p class="lab-ok">{{ t.result }}: {{ o.name }} — {{ fileInfo(o) }}</p>
+                  <a class="btn-x btn-primary-x" [href]="o.url" [download]="o.name">{{ t.download }}</a>
+                </div>
+              }
+              @if (preview().length) {
+                <h3 class="ds-h3">{{ t.preview }}</h3>
+                <ol class="ds-preview">
+                  @for (u of preview(); track u; let i = $index) {
+                    <li><img [src]="u" [alt]="t.pageLabel.replace('{file}', output()?.name ?? '').replace('{n}', '' + (i + 1))" /></li>
+                  }
+                </ol>
+              }
+            </section>
+
+            <section class="lab-panel" aria-labelledby="ds-split-title">
+              <h2 class="lab-h" id="ds-split-title">{{ t.split }}</h2>
+              <fieldset class="ds-fs">
+                <legend>{{ t.splitMode }}</legend>
+                <label class="pt-check"><input type="radio" name="ds-split" [checked]="splitMode() === 'every'" (change)="splitMode.set('every')" /> {{ t.splitEvery }}</label>
+                <label class="pt-check"><input type="radio" name="ds-split" [checked]="splitMode() === 'ranges'" (change)="splitMode.set('ranges')" /> {{ t.splitRanges }}</label>
+              </fieldset>
+              @if (splitMode() === 'every') {
+                <label class="lab-field">{{ t.splitN }}<input type="number" min="1" [max]="pages().length" [value]="splitN()" (input)="splitN.set(num($event))" /></label>
+              } @else {
+                <label class="lab-field">{{ t.splitRangesInput }}<input type="text" maxlength="300" placeholder="1-2; 3-5" [value]="splitRanges()" (input)="splitRanges.set(val($event))" /></label>
+              }
+              <p class="lab-note">{{ t.splitApplies }}</p>
+              <div class="pt-toolbar ds-actions-bar">
+                <button type="button" class="btn-x btn-primary-x" (click)="split()" [disabled]="!!busy()">{{ t.splitRun }}</button>
+              </div>
+              @if (splitFiles().length) {
+                <p class="lab-ok">{{ t.splitResult.replace('{n}', '' + splitFiles().length) }}</p>
+                <ul class="ds-outs">
+                  @for (f of splitFiles(); track f.name) {
+                    <li>
+                      <span class="ds-fname">{{ f.name }}</span>
+                      <span class="ds-fmeta">{{ fileInfo(f) }}</span>
+                      <a class="btn-x" [href]="f.url" [download]="f.name" [attr.aria-label]="t.download + ' ' + f.name">{{ t.download }}</a>
+                    </li>
+                  }
+                </ul>
+              }
+            </section>
+          </div>
+        }
+      }
+
+      @case ('stamps') {
+        @let s = stamps();
+        <section class="lab-panel" aria-labelledby="ds-st-title">
+          <h2 class="lab-h" id="ds-st-title">{{ t.tabs.stamps }}</h2>
+          <p class="lab-note">{{ t.stampsHelp }}</p>
+          <div class="ds-stamps">
+            <fieldset class="ds-fs">
+              <legend>{{ t.pageNumbers }}</legend>
+              <label class="pt-check"><input type="checkbox" [checked]="s.pageNumbers.enabled" (change)="patchStamp('pageNumbers', { enabled: checked($event) })" /> {{ t.enabled }}</label>
+              <label class="lab-field">{{ t.template }}<input type="text" maxlength="80" [value]="s.pageNumbers.template" (input)="patchStamp('pageNumbers', { template: val($event) })" /></label>
+              <label class="lab-field">
+                {{ t.position }}
+                <select [ptValue]="s.pageNumbers.position" (change)="patchStamp('pageNumbers', { position: $any(val($event)) })">
+                  @for (p of positions; track p) {
+                    <option [value]="p">{{ t.positions[p] }}</option>
+                  }
+                </select>
+              </label>
+              <label class="lab-field">{{ t.startAt }}<input type="number" min="0" max="99999" [value]="s.pageNumbers.startAt" (input)="patchStamp('pageNumbers', { startAt: num($event) || 0 })" /></label>
+            </fieldset>
+            @for (k of ['header', 'footer']; track k) {
+              @let st = k === 'header' ? s.header : s.footer;
+              <fieldset class="ds-fs">
+                <legend>{{ k === 'header' ? t.header : t.footer }}</legend>
+                <label class="pt-check"><input type="checkbox" [checked]="st.enabled" (change)="patchStamp($any(k), { enabled: checked($event) })" /> {{ t.enabled }}</label>
+                <label class="lab-field">{{ t.text }}<input type="text" maxlength="200" [value]="st.text" (input)="patchStamp($any(k), { text: val($event) })" /></label>
+                <label class="lab-field">
+                  {{ t.position }}
+                  <select [ptValue]="st.position" (change)="patchStamp($any(k), { position: $any(val($event)) })">
+                    @for (p of positions; track p) {
+                      <option [value]="p">{{ t.positions[p] }}</option>
+                    }
+                  </select>
+                </label>
+              </fieldset>
+            }
+            <fieldset class="ds-fs">
+              <legend>{{ t.watermark }}</legend>
+              <label class="pt-check"><input type="checkbox" [checked]="s.watermark.enabled" (change)="patchStamp('watermark', { enabled: checked($event) })" /> {{ t.enabled }}</label>
+              <label class="lab-field">{{ t.text }}<input type="text" maxlength="60" [value]="s.watermark.text" (input)="patchStamp('watermark', { text: val($event) })" /></label>
+              <label class="lab-field">{{ t.opacity }}<input type="number" min="3" max="100" [value]="Math.round(s.watermark.opacity * 100)" (input)="patchStamp('watermark', { opacity: num($event) / 100 })" /></label>
+              <label class="lab-field">{{ t.size }}<input type="number" min="8" max="200" [value]="s.watermark.size" (input)="patchStamp('watermark', { size: num($event) })" /></label>
+              <p class="lab-note">{{ t.watermarkNote }}</p>
+            </fieldset>
+          </div>
+          <label class="lab-field ds-narrow">{{ t.fontSize }}<input type="number" min="6" max="36" [value]="s.fontSize" (input)="setFontSize(num($event))" /></label>
+        </section>
+      }
+
+      @case ('metadata') {
+        <section class="lab-panel" aria-labelledby="ds-md-title">
+          <h2 class="lab-h" id="ds-md-title">{{ t.tabs.metadata }}</h2>
+          <p class="lab-note">{{ t.metaHelp }}</p>
+          <p class="pt-warn">{{ t.metaNote }}</p>
+          <div class="ds-meta">
+            @for (f of metaFields; track f) {
+              <div class="ds-mrow">
+                <label class="lab-field">{{ t.metaFields[f] }}<input type="text" maxlength="500" [value]="meta()[f]" (input)="setMeta(f, val($event))" [disabled]="!!metaRemove()[f]" /></label>
+                <label class="pt-check"><input type="checkbox" [checked]="!!metaRemove()[f]" (change)="setMetaRemove(f, checked($event))" /> {{ t.removeField.replace('{field}', t.metaFields[f]) }}</label>
+                @if (firstInfo()[f]) {
+                  <small class="ds-orig">{{ t.original }}: {{ firstInfo()[f] }}</small>
+                }
+              </div>
+            }
+          </div>
+          <label class="pt-check"><input type="checkbox" [checked]="!!metaRemove()['dates']" (change)="setMetaRemove('dates', checked($event))" /> {{ t.removeDates }}</label>
+          <label class="pt-check"><input type="checkbox" [checked]="removeXmp()" (change)="removeXmp.set(checked($event))" /> {{ t.removeXmp }}</label>
+        </section>
+      }
+
+      @case ('text') {
+        <section class="lab-panel" aria-labelledby="ds-tx-title">
+          <h2 class="lab-h" id="ds-tx-title">{{ t.tabs.text }}</h2>
+          @if (!sources().length) {
+            <p class="pt-empty">{{ t.noFiles }}</p>
+          } @else {
+            <div class="pt-toolbar ds-bar">
+              <label class="lab-field pt-grow">
+                {{ t.textSource }}
+                <select [ptValue]="'' + (textSource() ?? '')" (change)="setTextSource(val($event))">
+                  @for (s of sources(); track s.id) {
+                    <option [value]="'' + s.id">{{ s.letter }} — {{ s.name }}</option>
+                  }
+                </select>
+              </label>
+              <button type="button" class="btn-x btn-primary-x" (click)="extract()" [disabled]="!!busy()">{{ t.extract }}</button>
+            </div>
+            <p class="lab-note">{{ t.textNote }}</p>
+            @if (textPages()) {
+              @if (hasText()) {
+                <pre class="pt-out ds-text" tabindex="0" role="region" [attr.aria-label]="t.textResult">{{ fullText() }}</pre>
+                <div class="pt-toolbar ds-actions-bar">
+                  <button type="button" class="btn-x" (click)="copyText()">{{ t.copyText }}</button>
+                  <button type="button" class="btn-x" (click)="downloadText()">{{ t.downloadText }}</button>
+                </div>
+              } @else {
+                <p class="pt-warn">{{ t.noText }}</p>
+              }
+            }
+          }
+        </section>
+      }
+
+      @case ('images') {
+        <section class="lab-panel" aria-labelledby="ds-im-title">
+          <div class="pt-toolbar ds-bar">
+            <h2 class="lab-h pt-grow" id="ds-im-title">{{ t.tabs.images }} ({{ images().length }})</h2>
+          </div>
+          <app-file-drop accept="image/jpeg,image/png,image/webp,image/gif,image/bmp,image/avif,.jpg,.jpeg,.png,.webp,.gif,.bmp,.avif" [multiple]="true" [maxBytes]="limits.imageBytes" [maxFiles]="limits.images" [label]="t.importImages" [hint]="hint(t.imagesHint, { n: limits.images, size: '25 MB' })" (files)="addImages($event)"></app-file-drop>
+          @if (images().length) {
+            <ol class="ds-grid ds-imgs">
+              @for (im of images(); track im.key; let i = $index, first = $first, last = $last) {
+                <li class="ds-page">
+                  <span class="ds-num">{{ i + 1 }}</span>
+                  <div class="ds-thumb"><img [src]="im.url" [alt]="t.imageLabel.replace('{n}', '' + (i + 1)).replace('{name}', im.name)" /></div>
+                  <small class="ds-iname">{{ im.name }} · {{ im.input.width }}×{{ im.input.height }}</small>
+                  <div class="ds-actions">
+                    <button type="button" class="ds-ib" (click)="moveImage(im.key, -1)" [disabled]="first" [attr.aria-label]="t.moveLeft + ' — ' + im.name">←</button>
+                    <button type="button" class="ds-ib" (click)="moveImage(im.key, 1)" [disabled]="last" [attr.aria-label]="t.moveRight + ' — ' + im.name">→</button>
+                    <button type="button" class="ds-ib" (click)="removeImage(im.key)" [attr.aria-label]="t.remove + ' — ' + im.name">✕</button>
+                  </div>
+                </li>
+              }
+            </ol>
+          } @else {
+            <p class="pt-empty">{{ t.noImages }}</p>
+          }
+          <div class="ds-imgopts">
+            <label class="lab-field">
+              {{ t.pageSize }}
+              <select [ptValue]="imgSize()" (change)="setImgOption('size', val($event))">
+                @for (p of pageSizes; track p) {
+                  <option [value]="p">{{ t.pageSizes[p] }}</option>
+                }
+              </select>
+            </label>
+            <label class="lab-field">
+              {{ t.orientation }}
+              <select [ptValue]="imgOrientation()" (change)="setImgOption('orientation', val($event))" [disabled]="imgSize() === 'image'">
+                @for (o of orientations; track o) {
+                  <option [value]="o">{{ t.orientations[o] }}</option>
+                }
+              </select>
+            </label>
+            <label class="lab-field">{{ t.margin }}<input type="number" min="0" max="50" [value]="imgMargin()" (input)="imgMargin.set(num($event) || 0)" /></label>
+            <label class="lab-field">
+              {{ t.fit }}
+              <select [ptValue]="imgFit()" (change)="setImgOption('fit', val($event))" [disabled]="imgSize() === 'image'">
+                @for (f of fits; track f) {
+                  <option [value]="f">{{ t.fits[f] }}</option>
+                }
+              </select>
+            </label>
+          </div>
+          <div class="pt-toolbar ds-actions-bar">
+            <button type="button" class="btn-x btn-primary-x" (click)="buildImages()" [disabled]="!images().length || !!busy()">{{ t.generateImagesPdf }}</button>
+          </div>
+          @if (imgOutput(); as o) {
+            <div class="ds-result">
+              <p class="lab-ok">{{ t.result }}: {{ o.name }} — {{ fileInfo(o) }}</p>
+              <a class="btn-x btn-primary-x" [href]="o.url" [download]="o.name">{{ t.download }}</a>
+            </div>
+          }
+        </section>
+      }
+    }
+  </div>
+</app-tool-page>

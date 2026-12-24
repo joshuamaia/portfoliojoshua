@@ -1,27 +1,40 @@
 import { expect, test } from '@playwright/test';
 import { ROUTES, ready, withPrefs } from './helpers';
 
-test('navegação principal leva a todas as páginas', async ({ page }) => {
-  await withPrefs(page, { lang: 'pt-BR' });
-  await page.goto('/');
-  await ready(page);
-  const nav = page.getByRole('navigation', { name: 'Navegação principal' });
-  for (const [name, path] of [
-    ['Experiência', '/trabalhos'],
-    ['Projetos', '/projetos'],
-    ['Formação', '/escolaridades'],
-    ['Certificações', '/certificados'],
-    ['Explorar', '/explore/architecture'],
-    ['Dev Playground', '/playground'],
-    ['Engineering Playground', '/engineering-playground'],
-    ['AI Playground', '/ai-playground'],
-    ['Início', '/'],
-  ]) {
-    await nav.getByRole('link', { name }).click();
-    await expect(page).toHaveURL(new RegExp(`${path}/?$`));
-    await expect(page.locator('h1')).toBeVisible();
-  }
-});
+const NAV_ITEMS: [name: string, path: string][] = [
+  ['Experiência', '/trabalhos'],
+  ['Projetos', '/projetos'],
+  ['Formação', '/escolaridades'],
+  ['Certificações', '/certificados'],
+  ['Explorar', '/explore/architecture'],
+  ['Dev Playground', '/playground'],
+  ['Engineering Playground', '/engineering-playground'],
+  ['AI Playground', '/ai-playground'],
+  ['Professional Tools', '/professional-tools'],
+  ['Início', '/'],
+];
+
+// Menu em linha a partir de 1400 px; abaixo disso, botão de menu (os 10 itens não cabem sem quebrar o nome)
+for (const width of [1440, 1280]) {
+  test(`navegação principal leva a todas as páginas (${width} px)`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await withPrefs(page, { lang: 'pt-BR' });
+    await page.goto('/');
+    await ready(page);
+    const nav = page.getByRole('navigation', { name: 'Navegação principal' });
+    const toggle = page.getByRole('button', { name: 'Abrir ou fechar o menu' });
+    await expect(toggle).toBeVisible({ visible: width < 1400 });
+    for (const [name, path] of NAV_ITEMS) {
+      if (width < 1400) {
+        await toggle.click();
+        await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+      }
+      await nav.getByRole('link', { name, exact: true }).click();
+      await expect(page).toHaveURL(new RegExp(`${path}/?$`));
+      await expect(page.locator('h1')).toBeVisible();
+    }
+  });
+}
 
 test('alternância de idioma muda o conteúdo, o atributo lang e persiste após recarregar', async ({ page }) => {
   await page.goto('/');

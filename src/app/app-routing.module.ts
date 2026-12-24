@@ -59,6 +59,11 @@ const routes: Routes = [
     data: { seo: 'ai' },
     loadChildren: () => import('./ai-playground/ai.routes').then((m) => m.AI_ROUTES),
   },
+  {
+    path: 'professional-tools',
+    data: { seo: 'tools' },
+    loadChildren: () => import('./professional-tools/tools.routes').then((m) => m.TOOLS_ROUTES),
+  },
   { path: '**', redirectTo: '' },
 ];
 

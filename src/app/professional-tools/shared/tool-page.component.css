@@ -1,0 +1,16 @@
+/* Moldura das ferramentas (ViewEncapsulation.None, prefixo .pt-); blocos comuns em tool-blocks.css */
+.pt-crumbs ol{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 10px;padding:0;list-style:none;font-size:.82rem;color:var(--text-soft)}
+.pt-crumbs li+li::before{content:'/';margin-right:4px;color:var(--text-soft)}
+.pt-head{max-width:900px}
+.pt-title-row{display:flex;align-items:center;gap:12px}
+.pt-title-row .page-title{margin:0}
+.pt-icon{display:grid;place-items:center;flex:none;width:48px;height:48px;border-radius:12px;background:var(--accent-soft);color:var(--accent);font-size:1.35rem}
+.pt-fav{min-width:44px;min-height:44px;margin-left:auto;padding:6px;color:var(--warning)}
+.pt-tags{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0;padding:0;list-style:none}
+.pt-safe{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border:1px solid var(--success);border-radius:999px;background:var(--success-soft);font-size:.78rem;font-weight:600;color:var(--heading)}
+.pt-safe fa-icon{color:var(--success)}
+.pt-status{min-height:4px;margin:0 0 10px}
+.pt-help-title{margin:0;font-size:1.25rem}
+.pt-kind{display:inline-block;padding:1px 8px;border-radius:999px;font-size:.78rem;border:1px solid var(--border-strong)}
+.pt-kind-heuristic,.pt-kind-estimate,.pt-kind-simulation{border-style:dashed;border-color:var(--warning);background:var(--warning-soft)}
+.pt-kind-crypto,.pt-kind-processing,.pt-kind-semantic,.pt-kind-syntax{border-color:var(--success);background:var(--success-soft)}

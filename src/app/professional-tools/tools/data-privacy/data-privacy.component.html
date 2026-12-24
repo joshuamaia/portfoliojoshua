@@ -1,0 +1,257 @@
+@let t = this.t();
+<app-tool-page tool="data-privacy" [doc]="doc">
+  <p class="pt-warn">{{ t.disclaimer }}</p>
+
+  <div class="pt-tabs" role="tablist" [attr.aria-label]="t.tabsLabel" (keydown)="onTabKey($event)">
+    @for (x of tabs; track x) {
+      <button type="button" role="tab" [id]="'dp-tab-' + x" [attr.aria-selected]="tab() === x" aria-controls="dp-panel" [tabIndex]="tab() === x ? 0 : -1" (click)="selectTab(x)">{{ t.tabs[x] }}</button>
+    }
+  </div>
+
+  <div id="dp-panel" role="tabpanel" [attr.aria-labelledby]="'dp-tab-' + tab()" class="dp-panel">
+    @switch (tab()) {
+      @case ('analyze') {
+        <div class="pt-split">
+          <section class="lab-panel" aria-labelledby="dp-in-title">
+            <h2 class="lab-h" id="dp-in-title">{{ t.input }}</h2>
+            <div class="pt-toolbar dp-bar">
+              <label class="lab-field">
+                {{ t.examples }}
+                <select (change)="loadExample(val($event))">
+                  <option value="" selected disabled>—</option>
+                  @for (e of examples; track e.id) {
+                    <option [value]="e.id">{{ i18n.t(e.name) }}</option>
+                  }
+                </select>
+              </label>
+              <label class="lab-field">
+                {{ t.format }}
+                <select [ptValue]="format()" (change)="setFormat(val($event))">
+                  @for (f of formats; track f) {
+                    <option [value]="f">{{ t.formats[f] }}</option>
+                  }
+                </select>
+              </label>
+            </div>
+            <app-code-editor inputId="dp-input" [language]="lang(format())" [value]="text()" (valueChange)="setText($event)" (run)="analyze()" [label]="t.input" maxHeight="26rem"></app-code-editor>
+            @if (format() !== 'text') {
+              <label class="lab-field dp-props">
+                {{ t.properties }}
+                <input type="text" spellcheck="false" maxlength="500" [value]="properties()" (input)="properties.set(val($event))" aria-describedby="dp-props-help" />
+              </label>
+              <p class="lab-note" id="dp-props-help">{{ t.propertiesHelp }}</p>
+            } @else {
+              <p class="lab-note">{{ t.propertiesTextMode }}</p>
+            }
+            <app-file-drop accept=".txt,.log,.json,.csv,.tsv,.xml,.yaml,.yml" [compact]="true" [maxBytes]="maxText" [label]="t.import" (files)="importFile($event)"></app-file-drop>
+            <div class="pt-toolbar dp-actions">
+              <label class="pt-check"><input type="checkbox" [checked]="live()" (change)="setLive(checked($event))" /> {{ t.live }}</label>
+              <span class="pt-grow"></span>
+              <button type="button" class="btn-x" (click)="clearSession()">{{ t.clearSession }}</button>
+              @if (busy()) {
+                <button type="button" class="btn-x" (click)="cancel()">{{ t.cancel }}</button>
+              }
+              <button type="button" class="btn-x btn-primary-x" (click)="analyze()" [disabled]="busy()">{{ t.analyze }}</button>
+            </div>
+          </section>
+
+          <section class="lab-panel" aria-labelledby="dp-out-title">
+            <h2 class="lab-h" id="dp-out-title">{{ t.output }}</h2>
+            <div role="status" aria-live="polite" id="dp-status">
+              @if (busy()) {
+                <p class="lab-note">{{ t.running }}</p>
+              } @else if (error()) {
+                <p class="lab-error">{{ error() }}</p>
+              } @else if (result(); as r) {
+                <p class="lab-ok">{{ summary() }}</p>
+                @if (!r.detections.length) {
+                  <p class="pt-warn">{{ t.none }}</p>
+                }
+              }
+            </div>
+            @if (result(); as r) {
+              @if (r.truncated) {
+                <p class="pt-warn">{{ truncatedText() }}</p>
+              }
+              @for (w of r.warnings; track $index) {
+                <p class="lab-note">{{ t.warnings[w] }}</p>
+              }
+              <app-code-editor inputId="dp-output" [language]="lang(r.format)" [value]="r.output" [readonly]="true" [label]="t.output" maxHeight="26rem"></app-code-editor>
+              <div class="pt-toolbar dp-actions">
+                <button type="button" class="btn-x" (click)="copyResult()">{{ t.copy }}</button>
+                <button type="button" class="btn-x" (click)="downloadResult()">{{ t.download }}</button>
+              </div>
+            } @else if (!error() && !busy()) {
+              <p class="pt-empty">{{ t.noResult }}</p>
+            }
+          </section>
+        </div>
+
+        <section class="lab-panel dp-mt" aria-labelledby="dp-types-title">
+          <div class="pt-toolbar dp-bar">
+            <h2 class="lab-h pt-grow" id="dp-types-title">{{ t.types }}</h2>
+            <label class="lab-field">
+              {{ t.allStrategies }}
+              <select (change)="setAllStrategies(val($event))">
+                <option value="" selected disabled>—</option>
+                @for (s of strategyList; track s) {
+                  <option [value]="s">{{ t.strategies[s] }}</option>
+                }
+              </select>
+            </label>
+          </div>
+          <div class="lab-scroll" tabindex="0" role="region" [attr.aria-label]="t.types">
+            <table class="lab-table dp-types">
+              <thead>
+                <tr>
+                  <th scope="col">{{ t.type }}</th>
+                  <th scope="col" class="dp-num">{{ t.count }}</th>
+                  <th scope="col">{{ t.strategy }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of configRows(); track row.type) {
+                  <tr>
+                    <td>
+                      @if (row.builtin) {
+                        <label class="pt-check">
+                          <input type="checkbox" [checked]="enabled().has(row.type)" (change)="toggleType(row.type, checked($event))" [attr.aria-label]="t.enabled.replace('{type}', t.typeNames[row.type])" />
+                          <span [class]="'dp-dot dp-k-' + row.type" aria-hidden="true"></span>{{ t.typeNames[row.type] }}
+                        </label>
+                      } @else {
+                        <span class="dp-typename"><span [class]="'dp-dot dp-k-' + row.type" aria-hidden="true"></span>{{ t.typeNames[row.type] }}</span>
+                      }
+                    </td>
+                    <td class="dp-num">{{ row.count }}</td>
+                    <td>
+                      <select [ptValue]="strategies()[row.type]" (change)="setStrategy(row.type, val($event))" [attr.aria-label]="t.strategy + ' — ' + t.typeNames[row.type]">
+                        @for (s of strategyList; track s) {
+                          <option [value]="s">{{ t.strategies[s] }}</option>
+                        }
+                      </select>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          <p class="lab-note">{{ t.consistencyNote }}</p>
+          @if (usesHash()) {
+            <p class="lab-note">{{ t.hashNote }}</p>
+          }
+        </section>
+
+        @if (result(); as r) {
+          @if (segments(); as segs) {
+            <section class="lab-panel dp-mt" aria-labelledby="dp-hl-title">
+              <h2 class="lab-h" id="dp-hl-title">{{ t.highlight }}</h2>
+              @if (highlightCut()) {
+                <p class="lab-note">{{ t.highlightLimit.replace('{n}', '' + highlightLimit) }}</p>
+              }
+              <pre class="pt-out dp-hl" tabindex="0" role="region" [attr.aria-label]="t.highlight">@for (s of segs; track $index) {@if (s.type) {<mark [class]="'dp-k-' + s.type" [title]="s.title">{{ s.text }}</mark>} @else {<span>{{ s.text }}</span>}}</pre>
+            </section>
+          }
+          @if (r.detections.length) {
+            <section class="lab-panel dp-mt" aria-labelledby="dp-occ-title">
+              <div class="pt-toolbar dp-bar">
+                <h2 class="lab-h pt-grow" id="dp-occ-title">{{ t.occurrences }} ({{ total() }})</h2>
+                <label class="pt-check"><input type="checkbox" [checked]="showOriginals()" (change)="showOriginals.set(checked($event))" /> {{ t.showOriginals }}</label>
+              </div>
+              @if (total() > tableLimit) {
+                <p class="lab-note">{{ tableLimitText() }}</p>
+              }
+              <div class="lab-scroll dp-occ" tabindex="0" role="region" [attr.aria-label]="t.occurrences">
+                <table class="lab-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">{{ t.location }}</th>
+                      <th scope="col">{{ t.type }}</th>
+                      <th scope="col">{{ t.original }}</th>
+                      <th scope="col">{{ t.replacement }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (row of rows(); track row.key) {
+                      <tr>
+                        <td class="dp-loc">{{ row.location }}</td>
+                        <td>
+                          <span [class]="'dp-dot dp-k-' + row.type" aria-hidden="true"></span>{{ row.label }}
+                          @if (row.unchecked) {
+                            <br /><small class="dp-unchecked">{{ t.uncheckedDigits }}</small>
+                          }
+                        </td>
+                        <td>
+                          @if (showOriginals()) {
+                            <code>{{ row.original }}</code>
+                          } @else {
+                            <span class="dp-hidden">{{ t.hiddenValue }}</span>
+                          }
+                        </td>
+                        <td><code>{{ row.replacement }}</code></td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          }
+        }
+      }
+
+      @case ('compare') {
+        <section class="lab-panel" aria-labelledby="dp-cmp-title">
+          <h2 class="lab-h" id="dp-cmp-title">{{ t.compareTitle }}</h2>
+          @if (result(); as r) {
+            <p class="lab-note">{{ summary() }}</p>
+            <div class="pt-split">
+              <app-code-editor inputId="dp-cmp-original" [language]="lang(r.format)" [value]="r.source" [readonly]="true" [label]="t.input" maxHeight="34rem"></app-code-editor>
+              <app-code-editor inputId="dp-cmp-result" [language]="lang(r.format)" [value]="r.output" [readonly]="true" [label]="t.output" maxHeight="34rem"></app-code-editor>
+            </div>
+          } @else {
+            <p class="pt-empty">{{ t.noResult }}</p>
+          }
+        </section>
+      }
+
+      @case ('rules') {
+        <section class="lab-panel" aria-labelledby="dp-rules-title">
+          <h2 class="lab-h" id="dp-rules-title">{{ t.rulesTitle }}</h2>
+          <p class="lab-note">{{ t.rulesHelp }}</p>
+          <ol class="dp-rules">
+            @for (r of rules(); track $index; let i = $index) {
+              <li class="dp-rule">
+                <label class="lab-field">{{ t.ruleName }}<input type="text" maxlength="60" [value]="r.name" (change)="patchRule(i, { name: val($event) })" /></label>
+                <label class="lab-field dp-pattern">{{ t.rulePattern }}<input type="text" spellcheck="false" maxlength="500" [value]="r.pattern" (change)="patchRule(i, { pattern: val($event) })" placeholder="MAT-\d{6}" /></label>
+                <label class="pt-check"><input type="checkbox" [checked]="r.ignoreCase" (change)="patchRule(i, { ignoreCase: checked($event) })" /> {{ t.ruleIgnoreCase }}</label>
+                <button type="button" class="btn-x dp-x" (click)="removeRule(i)" [attr.aria-label]="t.removeRule.replace('{name}', r.name || '' + (i + 1))">✕</button>
+                @if (ruleRisks()[i]) {
+                  <p class="pt-warn dp-full">{{ t.ruleRisk }}</p>
+                }
+              </li>
+            }
+          </ol>
+          <div class="pt-toolbar dp-actions">
+            <button type="button" class="btn-x" (click)="addRule()" [disabled]="rules().length >= 20">{{ t.addRule }}</button>
+            <label class="pt-check"><input type="checkbox" [checked]="keepRules()" (change)="setKeepRules(checked($event))" /> {{ t.keepRules }}</label>
+          </div>
+        </section>
+      }
+
+      @case ('report') {
+        <section class="lab-panel" aria-labelledby="dp-rep-title">
+          <h2 class="lab-h" id="dp-rep-title">{{ t.reportTitle }}</h2>
+          <p class="lab-note">{{ t.reportHelp }}</p>
+          @if (report()) {
+            <pre class="pt-out dp-report" tabindex="0" role="region" [attr.aria-label]="t.reportTitle">{{ reportMarkdown() }}</pre>
+            <div class="pt-toolbar dp-actions">
+              <button type="button" class="btn-x" (click)="downloadReport('md')">{{ t.reportMd }}</button>
+              <button type="button" class="btn-x" (click)="downloadReport('json')">{{ t.reportJson }}</button>
+            </div>
+          } @else {
+            <p class="pt-empty">{{ t.noResult }}</p>
+          }
+        </section>
+      }
+    }
+  </div>
+</app-tool-page>
