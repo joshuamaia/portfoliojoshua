@@ -16,6 +16,7 @@ import { WorkerTask, WorkerTaskError } from '../../shared/worker-task';
 import { toolsText } from '../../tools-strings';
 import { GenerateRequest, GenerateResponse } from './test-data.messages';
 import { DOC, ISSUES, T, TEMPLATES, TYPE_NAMES } from './test-data.content';
+import { NumberValueDirective } from '../../../shared/editor/number-value.directive';
 
 type ExportFormat = 'json' | 'csv' | 'sql' | 'yaml' | 'xml';
 const PREVIEW_ROWS = 10;
@@ -23,7 +24,7 @@ const EXPORT_PREVIEW_RECORDS = 20;
 
 @Component({
   selector: 'app-test-data-factory',
-  imports: [SelectValueDirective, ToolPageComponent],
+  imports: [NumberValueDirective, SelectValueDirective, ToolPageComponent],
   templateUrl: './test-data-factory.component.html',
   styleUrl: './test-data-factory.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

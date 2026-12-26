@@ -77,7 +77,7 @@
           @default {
             <label class="lab-field">
               {{ i18n.t(c.label) }}
-              <input type="number" #n [min]="c.min ?? 0" [max]="c.max ?? 1000000" [value]="values()[c.id]" (change)="setValue(c, n.value); n.value = values()[c.id]" />
+              <input type="number" #n [min]="c.min ?? 0" [max]="c.max ?? 1000000" [numValue]="values()[c.id]" (change)="setValue(c, n.value); n.value = values()[c.id]" />
             </label>
           }
         }

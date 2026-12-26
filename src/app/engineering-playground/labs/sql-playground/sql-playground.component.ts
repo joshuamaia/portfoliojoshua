@@ -6,7 +6,7 @@ import { LabPageComponent } from '../../shared/lab-page.component';
 import { LabStorageService, Validator, isArrayOf, isOneOf, isRecord, isString } from '../../shared/lab-storage.service';
 import { labText } from '../../shared/lab-text';
 import { formatMs } from '../algorithm-lab/format';
-import { SqlEditorComponent } from './sql-editor.component';
+import { CodeEditorComponent } from '../../../shared/editor/code-editor.component';
 import { SqlResultComponent } from './sql-result.component';
 import { SqlSchemaComponent } from './sql-schema.component';
 import { INIT_TIMEOUT_MS, SqlClient, SqlClientError } from './sql.client';
@@ -40,7 +40,7 @@ interface Notice {
 
 @Component({
   selector: 'app-sql-playground',
-  imports: [LabPageComponent, SqlEditorComponent, SqlResultComponent, SqlSchemaComponent],
+  imports: [LabPageComponent, CodeEditorComponent, SqlResultComponent, SqlSchemaComponent],
   templateUrl: './sql-playground.component.html',
   styleUrl: './sql-playground.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

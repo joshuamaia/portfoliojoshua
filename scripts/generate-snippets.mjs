@@ -86,6 +86,8 @@ console.log(`Trechos do Dev Playground: ${summary.join(', ') || 'nenhum jogo'}`)
 // Engineering Playground: cada laboratório vê os próprios trechos e os de shared/
 const labsDir = join(root, 'src', 'app', 'engineering-playground', 'labs');
 const labShared = collect(join(root, 'src', 'app', 'engineering-playground', 'shared'), 'src/app/engineering-playground/shared');
+// Editor de código compartilhado do site: entra só nos laboratórios que citam o id do trecho
+const editorShared = collect(join(root, 'src', 'app', 'shared', 'editor'), 'src/app/shared/editor');
 const labSummary = [];
 if (existsSync(labsDir)) {
   for (const lab of readdirSync(labsDir, { withFileTypes: true }).filter((d) => d.isDirectory())) {
@@ -94,7 +96,9 @@ if (existsSync(labsDir)) {
     for (const id of Object.keys(own)) {
       if (labShared[id]) throw new Error(`${lab.name}: trecho "${id}" já existe em engineering-playground/shared/`);
     }
-    const all = { ...own, ...labShared };
+    const sources = readdirSync(dir).filter((f) => /\.ts$/.test(f) && !/\.(spec|snippets)\.ts$/.test(f)).map((f) => readFileSync(join(dir, f), 'utf8')).join('\n');
+    const cited = Object.fromEntries(Object.entries(editorShared).filter(([id]) => sources.includes(`'${id}'`)));
+    const all = { ...own, ...labShared, ...cited };
     const out =
       '// Arquivo gerado por scripts/generate-snippets.mjs a partir dos marcadores\n' +
       '// "#region snippet:<id>" do código-fonte. Não editar manualmente.\n\n' +

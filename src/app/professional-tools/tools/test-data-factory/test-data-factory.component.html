@@ -72,7 +72,7 @@
       @let ei = selected();
       <div class="pt-toolbar tf-bar">
         <label class="lab-field">{{ t.entityName }}<input type="text" maxlength="63" spellcheck="false" [value]="ent.name" (change)="renameEntity(ei, val($event))" /></label>
-        <label class="lab-field">{{ t.count }}<input type="number" min="0" max="100000" [value]="ent.count" (change)="setCount(ei, val($event))" /></label>
+        <label class="lab-field">{{ t.count }}<input type="number" min="0" max="100000" [numValue]="ent.count" (change)="setCount(ei, val($event))" /></label>
         <span class="pt-grow"></span>
         <button type="button" class="btn-x" (click)="removeEntity(ei)" [disabled]="schema().entities.length < 2">{{ t.removeEntity.replace('{name}', ent.name) }}</button>
       </div>
@@ -101,24 +101,24 @@
               <div class="tf-grid">
                 @switch (f.type) {
                   @case ('int') {
-                    <label class="lab-field">{{ t.min }}<input type="number" [value]="f.min ?? '0'" (change)="updateField(ei, fi, { min: val($event) })" /></label>
-                    <label class="lab-field">{{ t.max }}<input type="number" [value]="f.max ?? '1000'" (change)="updateField(ei, fi, { max: val($event) })" /></label>
+                    <label class="lab-field">{{ t.min }}<input type="number" [numValue]="f.min ?? '0'" (change)="updateField(ei, fi, { min: val($event) })" /></label>
+                    <label class="lab-field">{{ t.max }}<input type="number" [numValue]="f.max ?? '1000'" (change)="updateField(ei, fi, { max: val($event) })" /></label>
                   }
                   @case ('decimal') {
-                    <label class="lab-field">{{ t.min }}<input type="number" [value]="f.min ?? '0'" (change)="updateField(ei, fi, { min: val($event) })" /></label>
-                    <label class="lab-field">{{ t.max }}<input type="number" [value]="f.max ?? '100'" (change)="updateField(ei, fi, { max: val($event) })" /></label>
-                    <label class="lab-field">{{ t.decimals }}<input type="number" min="0" max="10" [value]="f.decimals ?? 2" (change)="updateField(ei, fi, { decimals: +val($event) })" /></label>
+                    <label class="lab-field">{{ t.min }}<input type="number" [numValue]="f.min ?? '0'" (change)="updateField(ei, fi, { min: val($event) })" /></label>
+                    <label class="lab-field">{{ t.max }}<input type="number" [numValue]="f.max ?? '100'" (change)="updateField(ei, fi, { max: val($event) })" /></label>
+                    <label class="lab-field">{{ t.decimals }}<input type="number" min="0" max="10" [numValue]="f.decimals ?? 2" (change)="updateField(ei, fi, { decimals: +val($event) })" /></label>
                   }
                   @case ('money') {
-                    <label class="lab-field">{{ t.min }}<input type="number" [value]="f.min ?? '0'" (change)="updateField(ei, fi, { min: val($event) })" /></label>
-                    <label class="lab-field">{{ t.max }}<input type="number" [value]="f.max ?? '1000'" (change)="updateField(ei, fi, { max: val($event) })" /></label>
+                    <label class="lab-field">{{ t.min }}<input type="number" [numValue]="f.min ?? '0'" (change)="updateField(ei, fi, { min: val($event) })" /></label>
+                    <label class="lab-field">{{ t.max }}<input type="number" [numValue]="f.max ?? '1000'" (change)="updateField(ei, fi, { max: val($event) })" /></label>
                   }
                   @case ('sequence') {
-                    <label class="lab-field">{{ t.start }}<input type="number" [value]="f.min ?? '1'" (change)="updateField(ei, fi, { min: val($event) })" /></label>
+                    <label class="lab-field">{{ t.start }}<input type="number" [numValue]="f.min ?? '1'" (change)="updateField(ei, fi, { min: val($event) })" /></label>
                   }
                   @case ('text') {
-                    <label class="lab-field">{{ t.minWords }}<input type="number" min="1" max="200" [value]="f.min ?? '4'" (change)="updateField(ei, fi, { min: val($event) })" /></label>
-                    <label class="lab-field">{{ t.maxWords }}<input type="number" min="1" max="200" [value]="f.max ?? '12'" (change)="updateField(ei, fi, { max: val($event) })" /></label>
+                    <label class="lab-field">{{ t.minWords }}<input type="number" min="1" max="200" [numValue]="f.min ?? '4'" (change)="updateField(ei, fi, { min: val($event) })" /></label>
+                    <label class="lab-field">{{ t.maxWords }}<input type="number" min="1" max="200" [numValue]="f.max ?? '12'" (change)="updateField(ei, fi, { max: val($event) })" /></label>
                   }
                   @case ('date') {
                     <label class="lab-field">{{ t.minDate }}<input type="text" maxlength="10" [value]="f.min ?? '2020-01-01'" (change)="updateField(ei, fi, { min: val($event) })" /></label>
@@ -158,8 +158,8 @@
                 @if (f.type !== 'ref' && f.type !== 'fixed' && f.type !== 'sequence') {
                   <label class="lab-field tf-wide">{{ t.values }}<input type="text" maxlength="2000" [value]="(f.values ?? []).join(', ')" (change)="setValues(ei, fi, val($event))" /></label>
                 }
-                <label class="lab-field">{{ t.nullProb }}<input type="number" min="0" max="100" [value]="pct(f.nullProb ?? 0)" (change)="setPercent(ei, fi, 'nullProb', val($event))" /></label>
-                <label class="lab-field">{{ t.optionalProb }}<input type="number" min="0" max="100" [value]="pct(f.optionalProb ?? 0)" (change)="setPercent(ei, fi, 'optionalProb', val($event))" /></label>
+                <label class="lab-field">{{ t.nullProb }}<input type="number" min="0" max="100" [numValue]="pct(f.nullProb ?? 0)" (change)="setPercent(ei, fi, 'nullProb', val($event))" /></label>
+                <label class="lab-field">{{ t.optionalProb }}<input type="number" min="0" max="100" [numValue]="pct(f.optionalProb ?? 0)" (change)="setPercent(ei, fi, 'optionalProb', val($event))" /></label>
                 <label class="pt-check"><input type="checkbox" [checked]="!!f.unique" (change)="updateField(ei, fi, { unique: checked($event) })" /> {{ t.unique }}</label>
               </div>
             </details>

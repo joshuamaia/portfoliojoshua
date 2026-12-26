@@ -125,7 +125,7 @@
             <h2 class="lab-h" id="js-crit-title">{{ t.criteria }}</h2>
             <label class="lab-field">{{ t.issuer }}<input type="text" spellcheck="false" autocomplete="off" [value]="issuer()" (input)="issuer.set(val($event))" placeholder="https://auth.example.com" /></label>
             <label class="lab-field">{{ t.audience }}<input type="text" spellcheck="false" autocomplete="off" [value]="audience()" (input)="audience.set(val($event))" placeholder="api-exemplo" /></label>
-            <label class="lab-field">{{ t.leeway }}<input type="number" min="0" max="3600" [value]="leeway()" (input)="leeway.set(num($event))" /></label>
+            <label class="lab-field">{{ t.leeway }}<input type="number" min="0" max="3600" [numValue]="leeway()" (input)="leeway.set(num($event))" /></label>
 
             <details class="js-create">
               <summary>{{ t.createTitle }}</summary>
@@ -271,7 +271,7 @@
         <div class="pt-split">
           <section class="lab-panel" aria-labelledby="js-pw-title">
             <h2 class="lab-h" id="js-pw-title">{{ t.password }}</h2>
-            <label class="lab-field">{{ t.length }}<input type="number" min="4" max="256" [value]="pw().length" (change)="setPwLength(val($event))" /></label>
+            <label class="lab-field">{{ t.length }}<input type="number" min="4" max="256" [numValue]="pw().length" (change)="setPwLength(val($event))" /></label>
             <div class="js-opts">
               <label class="pt-check"><input type="checkbox" [checked]="pw().lower" (change)="setPw('lower', checked($event))" /> {{ t.lower }}</label>
               <label class="pt-check"><input type="checkbox" [checked]="pw().upper" (change)="setPw('upper', checked($event))" /> {{ t.upper }}</label>
@@ -299,7 +299,7 @@
           <section class="lab-panel" aria-labelledby="js-uuid-title">
             <h2 class="lab-h" id="js-uuid-title">{{ t.uuid }}</h2>
             <div class="pt-toolbar js-bar">
-              <label class="lab-field">{{ t.quantity }}<input type="number" min="1" max="100" [value]="uuidCount()" (input)="uuidCount.set(num($event))" /></label>
+              <label class="lab-field">{{ t.quantity }}<input type="number" min="1" max="100" [numValue]="uuidCount()" (input)="uuidCount.set(num($event))" /></label>
               <button type="button" class="btn-x btn-primary-x" (click)="genUuids()">{{ t.newUuid }}</button>
               @if (uuids().length) {
                 <button type="button" class="btn-x" (click)="copy(uuids().join('\n'))">{{ c().copy }}</button>
@@ -310,7 +310,7 @@
             }
             <h2 class="lab-h js-gap">{{ t.randomString }}</h2>
             <div class="pt-toolbar js-bar">
-              <label class="lab-field">{{ t.bytes }}<input type="number" min="1" max="1024" [value]="rbLength()" (input)="rbLength.set(num($event))" /></label>
+              <label class="lab-field">{{ t.bytes }}<input type="number" min="1" max="1024" [numValue]="rbLength()" (input)="rbLength.set(num($event))" /></label>
               <label class="lab-field">
                 {{ t.format }}
                 <select [ptValue]="rbFormat()" (change)="setRbFormat(val($event))">

@@ -76,12 +76,12 @@
             <button type="button" class="btn-x" (click)="swap()" [attr.aria-label]="t.swap" [title]="t.swap">⇄</button>
           </div>
           <app-file-drop [compact]="true" (files)="importFile('left', $event)"></app-file-drop>
-          <app-code-editor inputId="df-left" [label]="t.left" [(value)]="left" (run)="run()" maxHeight="22rem"></app-code-editor>
+          <app-code-editor inputId="df-left" [label]="t.left" [(value)]="left" [runHint]="true" (run)="run()" maxHeight="22rem"></app-code-editor>
         </section>
         <section class="lab-panel" aria-labelledby="df-r-title">
           <h2 class="lab-h" id="df-r-title">{{ t.right }}</h2>
           <app-file-drop [compact]="true" (files)="importFile('right', $event)"></app-file-drop>
-          <app-code-editor inputId="df-right" [label]="t.right" [(value)]="right" (run)="run()" maxHeight="22rem"></app-code-editor>
+          <app-code-editor inputId="df-right" [label]="t.right" [(value)]="right" [runHint]="true" (run)="run()" maxHeight="22rem"></app-code-editor>
         </section>
       </div>
     }
@@ -330,17 +330,17 @@
         <section class="lab-panel" aria-labelledby="df-o-title">
           <h2 class="lab-h" id="df-o-title">{{ t.ours }}</h2>
           <app-file-drop [compact]="true" (files)="importFile('ours', $event)"></app-file-drop>
-          <app-code-editor inputId="df-ours" [label]="t.ours" [(value)]="ours" (run)="run()" maxHeight="18rem"></app-code-editor>
+          <app-code-editor inputId="df-ours" [label]="t.ours" [(value)]="ours" [runHint]="true" (run)="run()" maxHeight="18rem"></app-code-editor>
         </section>
         <section class="lab-panel" aria-labelledby="df-b-title">
           <h2 class="lab-h" id="df-b-title">{{ t.base }}</h2>
           <app-file-drop [compact]="true" (files)="importFile('base', $event)"></app-file-drop>
-          <app-code-editor inputId="df-base" [label]="t.base" [(value)]="base" (run)="run()" maxHeight="18rem"></app-code-editor>
+          <app-code-editor inputId="df-base" [label]="t.base" [(value)]="base" [runHint]="true" (run)="run()" maxHeight="18rem"></app-code-editor>
         </section>
         <section class="lab-panel" aria-labelledby="df-t-title">
           <h2 class="lab-h" id="df-t-title">{{ t.theirs }}</h2>
           <app-file-drop [compact]="true" (files)="importFile('theirs', $event)"></app-file-drop>
-          <app-code-editor inputId="df-theirs" [label]="t.theirs" [(value)]="theirs" (run)="run()" maxHeight="18rem"></app-code-editor>
+          <app-code-editor inputId="df-theirs" [label]="t.theirs" [(value)]="theirs" [runHint]="true" (run)="run()" maxHeight="18rem"></app-code-editor>
         </section>
       </div>
       @if (m3(); as r) {
@@ -407,12 +407,12 @@
         <section class="lab-panel" aria-labelledby="df-sl-title">
           <h2 class="lab-h" id="df-sl-title">{{ t.left }}</h2>
           <app-file-drop [compact]="true" accept=".json,.yaml,.yml,.properties,.env,.ini,.conf,.cfg,.txt" (files)="importFile('sLeft', $event)"></app-file-drop>
-          <app-code-editor inputId="df-sleft" [label]="t.left" [(value)]="sLeft" (run)="compareStructure()" maxHeight="20rem"></app-code-editor>
+          <app-code-editor inputId="df-sleft" [label]="t.left" [(value)]="sLeft" [runHint]="true" (run)="compareStructure()" maxHeight="20rem"></app-code-editor>
         </section>
         <section class="lab-panel" aria-labelledby="df-sr-title">
           <h2 class="lab-h" id="df-sr-title">{{ t.right }}</h2>
           <app-file-drop [compact]="true" accept=".json,.yaml,.yml,.properties,.env,.ini,.conf,.cfg,.txt" (files)="importFile('sRight', $event)"></app-file-drop>
-          <app-code-editor inputId="df-sright" [label]="t.right" [(value)]="sRight" (run)="compareStructure()" maxHeight="20rem"></app-code-editor>
+          <app-code-editor inputId="df-sright" [label]="t.right" [(value)]="sRight" [runHint]="true" (run)="compareStructure()" maxHeight="20rem"></app-code-editor>
         </section>
       </div>
       <div role="status">

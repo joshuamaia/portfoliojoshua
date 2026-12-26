@@ -8,6 +8,7 @@ import { labPairs } from '../../shared/ai-text';
 import { CODE, CONFIG_ERRORS, DATASET_NAMES, EDUCATION, TEXT } from './neural.content';
 import { DOMAIN, EpochRecord, Trainer, downsample, fitDiagnosis, predictionGrid } from './neural.trainer';
 import { SNIPPETS } from './neural-lab.snippets';
+import { NumberValueDirective } from '../../../shared/editor/number-value.directive';
 
 const FRAME_BUDGET_MS = 12;
 const GRID = 30;
@@ -19,7 +20,7 @@ const toPx = (v: number) => ((v - DOMAIN.min) / (DOMAIN.max - DOMAIN.min)) * PLO
 
 @Component({
   selector: 'app-neural-lab',
-  imports: [AiLabPageComponent, DecimalPipe],
+  imports: [NumberValueDirective, AiLabPageComponent, DecimalPipe],
   templateUrl: './neural-lab.component.html',
   styleUrl: './neural-lab.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

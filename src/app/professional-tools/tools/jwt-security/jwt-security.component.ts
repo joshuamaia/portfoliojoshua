@@ -31,6 +31,7 @@ import { SelectValueDirective } from '../../shared/select-value.directive';
 import { fill, toolPairs } from '../../shared/tool-text';
 import { toolsText } from '../../tools-strings';
 import { DEMO_SECRET, DOC, HEADERS_BAD, HEADERS_GOOD, HEADER_FINDINGS, HEADER_LABELS, SecTab, T } from './jwt-security.content';
+import { NumberValueDirective } from '../../../shared/editor/number-value.directive';
 
 type EncodingOp = 'b64-enc' | 'b64-dec' | 'b64url-enc' | 'b64url-dec' | 'url-enc' | 'url-dec' | 'hex-enc' | 'hex-dec';
 type DigestResult = { alg: HashAlg; bytes: Uint8Array; hex: string; b64: string };
@@ -40,7 +41,7 @@ const SECRET_ENCODINGS: SecretEncoding[] = ['utf8', 'base64url', 'base64', 'hex'
 
 @Component({
   selector: 'app-jwt-security',
-  imports: [SelectValueDirective, ToolPageComponent, FileDropComponent],
+  imports: [NumberValueDirective, SelectValueDirective, ToolPageComponent, FileDropComponent],
   templateUrl: './jwt-security.component.html',
   styleUrl: './jwt-security.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

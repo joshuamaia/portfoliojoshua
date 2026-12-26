@@ -11,13 +11,14 @@ import { fill, toolPairs } from '../../shared/tool-text';
 import { toolsText } from '../../tools-strings';
 import { BuilderField, BuilderMode, buildExpression, defaultFields, limits } from './cron-builder';
 import { CronExample, DOC, EXAMPLES, T } from './cron-studio.content';
+import { NumberValueDirective } from '../../../shared/editor/number-value.directive';
 
 const DIALECTS: CronDialect[] = ['unix', 'quartz', 'spring'];
 const CALENDAR_LIMIT = 3000;
 
 @Component({
   selector: 'app-cron-studio',
-  imports: [SelectValueDirective, ToolPageComponent],
+  imports: [NumberValueDirective, SelectValueDirective, ToolPageComponent],
   templateUrl: './cron-studio.component.html',
   styleUrl: './cron-studio.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

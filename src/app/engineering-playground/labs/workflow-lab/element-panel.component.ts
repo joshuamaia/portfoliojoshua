@@ -5,10 +5,12 @@ import { BEHAVIORS, BEHAVIOR_IDS } from './behaviors';
 import type { BpmnDiagram, ElementInfo } from './bpmn-diagram';
 import { KIND_NAMES, NODE_NAMES, PRIORITY_NAMES, SPECIALTY_NAMES, WF_TEXT } from './workflow.content';
 import { NODE_TYPES, NodeType, PRIORITIES, ProcessDef, SPECIALTIES } from './workflow.model';
+import { NumberValueDirective } from '../../../shared/editor/number-value.directive';
 
 /** Propriedades do elemento e edição sem arrastar: adicionar, conectar, renomear e remover */
 @Component({
   selector: 'app-element-panel',
+  imports: [NumberValueDirective],
   template: `
     @let t = this.t();
     @let n = node();
@@ -58,7 +60,7 @@ import { NODE_TYPES, NodeType, PRIORITIES, ProcessDef, SPECIALTIES } from './wor
         <p class="lab-note">{{ t.decisionNote }}</p>
       }
       @if (n && (n.type === 'user' || n.type === 'manual' || n.type === 'service')) {
-        <label class="lab-field">{{ t.minutes }}<input type="number" min="1" max="10000" [value]="n.minutes" (change)="setMinutes($any($event.target))" /></label>
+        <label class="lab-field">{{ t.minutes }}<input type="number" min="1" max="10000" [numValue]="n.minutes" (change)="setMinutes($any($event.target))" /></label>
       }
       @if (n && n.type === 'timer') {
         <label class="lab-field">{{ t.duration }}<input [value]="n.duration" maxlength="30" autocomplete="off" (change)="d.setDuration(n.id, $any($event.target).value.trim().toUpperCase())" /></label>

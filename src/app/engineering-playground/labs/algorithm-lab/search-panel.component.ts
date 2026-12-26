@@ -7,6 +7,7 @@ import { AlgoInfoComponent } from './algo-info.component';
 import { ALGORITHM_INFO, ALGORITHM_TEXT } from './algorithm.content';
 import { formatMs } from './format';
 import { SEARCH_ALGORITHMS, SearchAlgorithm, SearchRun, runSearch, timeSearch } from './search';
+import { NumberValueDirective } from '../../../shared/editor/number-value.directive';
 
 interface SearchFrame {
   lo: number;
@@ -19,7 +20,7 @@ interface SearchFrame {
 
 @Component({
   selector: 'app-search-panel',
-  imports: [StepControlsComponent, AlgoInfoComponent],
+  imports: [NumberValueDirective, StepControlsComponent, AlgoInfoComponent],
   templateUrl: './search-panel.component.html',
   styleUrl: './search-panel.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

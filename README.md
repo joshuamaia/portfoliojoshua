@@ -578,7 +578,7 @@ src/app/professional-tools/
 ├── pages/                    # Hub (busca, filtros, favoritas, recentes)
 ├── core/                     # Funções puras: json, json-schema, jsonpath, regex, cron, csv, xml, yaml, convert,
 │                             # diff, test-data, br-docs, sql-analysis, jwt, encoding, openapi, privacy, pdf, br-tax
-├── shared/                   # ToolPage, editor de código, área de arquivos, WorkerTask, preferências,
+├── shared/                   # ToolPage, área de arquivos, WorkerTask, preferências,
 │                             # notificações, diretiva select[ptValue]
 └── tools/                    # Um diretório por ferramenta (componente + *.content.ts + worker, quando há)
 ```
@@ -801,6 +801,25 @@ Para criar um novo token, defina-o em `:root` e nos blocos de tema e de alto con
 
 ---
 
+## Edição de texto
+
+Todos os campos de texto do site foram revisados para se comportarem como um campo nativo: digitação sem atraso, cursor e foco preservados, composição de acentos (IME), setas, Home/End, PageUp/PageDown, seleção por mouse, teclado e toque, recortar, copiar, colar, desfazer e refazer.
+
+- **Editor de código compartilhado** (`src/app/shared/editor/code-editor.component.ts`): substitui os dois editores que existiam (o do SQL Playground e o do Professional Tools) e atende o SQL Playground e as 24 áreas de código das ferramentas (SQL, JSON, XML, YAML, CSV, regex e texto). É um `<textarea>` real, com a camada de cores por baixo:
+  - **Rolagem.** O próprio campo rola. A camada de cores e a numeração acompanham a rolagem no mesmo evento, direto no DOM. Antes, quem rolava era a moldura externa, e com isso PageDown não movia o cursor (Chrome e WebKit) ou a tela não acompanhava (Firefox), e o cursor saía da área visível depois de algumas setas.
+  - **Textos grandes.** Só as linhas visíveis (mais uma margem) recebem cores. Acima de 150 mil caracteres ou 4.000 linhas, as cores e a numeração são desligadas, e o texto continua editável.
+  - **Digitação.** O valor digitado nunca é escrito de volta no campo. Só um valor vindo de fora (Formatar, exemplo, limpar) substitui o conteúdo.
+  - **Tab.** Tab indenta e Shift+Tab recua, inclusive em várias linhas selecionadas, e Ctrl+Z desfaz a indentação. Para sair do editor pelo teclado, pressione **Esc** e depois Tab. A dica aparece quando o campo recebe o foco e é lida pelo leitor de tela (`aria-describedby`).
+  - **Ctrl+Enter.** Onde há execução (⌘+Enter no Mac), Ctrl+Enter executa sem tirar o foco do campo.
+- **Nada é reformatado durante a digitação.** Formatar é sempre uma ação explícita, e conteúdo inválido fica no campo como foi digitado, marcado com `aria-invalid`.
+- **Processamento separado da edição.** Análises pesadas rodam fora da digitação:
+  - O regex roda em Web Worker com tempo-limite, então um padrão catastrófico não trava a digitação.
+  - Os processamentos mais caros esperam uma pausa na digitação.
+  - No JSON Studio e na detecção de formato do Data Converter, textos acima de 20 mil caracteres só são analisados 300 ms depois da última tecla (`shared/editor/settled.ts`). As ações explícitas usam sempre o texto atual.
+- **Campos numéricos.** A diretiva `input[numValue]` não reescreve um `<input type="number">` enquanto ele tem foco, e o valor normalizado aparece ao sair do campo. Antes, digitar `-`, `007` ou números longos fazia o campo ser reescrito no meio da digitação. Ela é usada nos 66 campos numéricos.
+- **IME.** Enter no chat do Local LLM e Enter e setas no terminal são ignorados durante a composição de caracteres (`isComposing`). O atalho global do System Design ignora campos editáveis.
+- **Celular.** Em telas de toque, campos de texto usam pelo menos 16 px, o que evita o zoom automático do iOS ao focar.
+
 ## Testes
 
 ```bash
@@ -843,7 +862,15 @@ npm run lighthouse   # Lighthouse mobile e desktop
   - **Tributos.** INSS e IRRF nos limites das faixas e nos exemplos da Receita para a redução de 2026; CLT, PJ, equivalências e valor-hora.
   - **Componentes.** Componentes das 12 ferramentas e regressão do `<select>`.
 - **Xadrez (unitários)**: perft de 1 a 4 meios-lances na posição inicial e nas posições de referência, Zobrist incremental igual ao recálculo em partidas aleatórias, transposições, roque, en passant, promoção, cravadas, todos os empates (inclusive reivindicação com lance anunciado e posição morta que não pode ser declarada enquanto houver mate possível), FEN inválido por tipo de erro, SAN com desambiguação, PGN com variantes e entradas inválidas, avaliação simétrica, TT (substituição e estatísticas), mate em 1 e em 2, captura de dama solta em todos os níveis exceto o aleatório, minimax e alfa-beta com o mesmo valor, aprofundamento iterativo (inclusive no minimax), orçamento de tempo, lance de reserva, regra dos 50 lances e repetição dentro da busca, árvore de decisão, comparador, análise de lances, relógio, cancelamento e Web Worker real, além do componente (lances legais, mate com estatística e partida arquivada, promoção, reivindicação, retomada, importação de PGN com confirmação, editor de posição, Modo Desenvolvedor e médias por lado no computador × computador).
+- **Editor de texto (unitários)**:
+  - **Edição.** Linhas e tokens (comentários de várias linhas) e digitação no meio do texto sem mover o cursor.
+  - **Destaque.** Cores e rótulo acessível; virtualização com 3.000 linhas (menos de 200 nós, acompanhando a rolagem) e modo simples acima do limite.
+  - **Teclado.** Ctrl+Enter, Tab, Esc, indentação e recuo de bloco, valor externo aplicado ao campo, análise adiada de textos grandes, diretiva numérica e detecção de composição.
 - **E2E (Playwright + axe-core)** sobre o build servido como no GitHub Pages:
+  - **Edição de texto** (`e2e/editing.spec.ts`, teclado real):
+    - **SQL Playground.** Digitação rápida no meio, acentos e emoji, seleção com Shift, recortar e colar, desfazer e refazer, Delete e Backspace; Tab, Shift+Tab e saída por Esc; 3.000 linhas com PageDown, setas e Ctrl+End mantendo o cursor visível, e Ctrl+Enter sem perder o foco.
+    - **Outras ferramentas.** Regex Studio (edição no meio com contagem ao vivo e padrão catastrófico sem travar a digitação), JSON inválido preservado, campo numérico com `-` e `007`, e o campo nativo do Prompt Lab.
+    - **Acessibilidade e toque.** axe com o editor focado, toque e fonte de 16 px no celular.
   - **Varredura axe** (WCAG 2.0/2.1/2.2 A e AA) em 65 páginas (incluindo o Dev Playground, os 12 jogos, o Engineering Playground, os 12 laboratórios, o AI Playground e seus 12 laboratórios, e o Professional Tools com as 12 ferramentas) × 4 combinações (pt-BR claro, en escuro, alto contraste claro e escuro) × desktop e celular.
   - **Teclado**: atalho para o conteúdo, foco visível, diálogo modal com Escape e retorno do foco, abas com setas e menu móvel.
   - **Funcionais**: navegação, idioma e tema persistentes, preferências restauradas, PDFs, visualizador carregado sob demanda, links externos, páginas sem JavaScript, sitemap, robots e llms.txt.
@@ -857,13 +884,13 @@ npm run lighthouse   # Lighthouse mobile e desktop
 
 ## Resultados obtidos
 
-Testes, build e Lighthouse de 23/12/2026, após o Professional Tools (as tabelas do AI Playground mais abaixo são da etapa anterior, do mesmo dia). As linhas gerais de Lighthouse e Core Web Vitals abaixo são de 07/12/2026 (antes do Dev Playground) e não foram medidas de novo, exceto as páginas listadas na tabela do AI Playground.
+Testes de 26/12/2026, após a revisão da edição de texto; Lighthouse de 23/12/2026, após o Professional Tools, exceto o SQL Playground e o JSON Studio, medidos de novo em 26/12/2026 (ver [Edição de texto: medições](#edição-de-texto-medições)) (as tabelas do AI Playground mais abaixo são da etapa anterior, do mesmo dia). As linhas gerais de Lighthouse e Core Web Vitals abaixo são de 07/12/2026 (antes do Dev Playground) e não foram medidas de novo, exceto as páginas listadas na tabela do AI Playground.
 
 | Verificação | Resultado |
 |---|---|
-| Testes unitários | **1.186 aprovados** (eram 985 antes do Professional Tools, que tem 201 deles) |
-| Testes e2e e de acessibilidade (Chrome) | **808 aprovados** (eram 649) |
-| E2E em outros motores (`playwright.browsers.config.ts`, agora com os fluxos das ferramentas) | Firefox **118/118**, Edge **118/118**, WebKit **116/118** (as duas falhas já conhecidas), Pixel 7 (Chrome) **14/14**, iPhone 14 (WebKit) **14/14**; ver [Navegadores](#navegadores-ai-playground) |
+| Testes unitários | **1.197 aprovados** (eram 1.186; os 11 novos são do editor) |
+| Testes e2e e de acessibilidade (Chrome) | **817 aprovados** (eram 808; os 9 novos são de edição de texto) |
+| E2E em outros motores (`playwright.browsers.config.ts`, agora com os testes de edição) | Firefox **127/127**, Edge **127/127**, WebKit **125/127** (as duas falhas já conhecidas; outras 4 falharam por tempo limite na execução paralela e passaram ao repetir), Pixel 7 (Chrome) **23/23**, iPhone 14 (WebKit) **23/23**; ver [Navegadores](#navegadores-ai-playground) |
 | axe-core | **0 violações** graves ou críticas em 520 varreduras (65 páginas × 4 combinações × desktop e celular) |
 | Perft do Xadrez (`npm run perft`) | **todas as contagens conferem** até a profundidade 5 nas seis posições de referência |
 | Lighthouse desktop | Desempenho **99–100**, Acessibilidade **100**, Boas práticas **100**, SEO **100** |
@@ -936,16 +963,16 @@ O JavaScript inicial ficou em **613,12 KB / 160,83 KB com gzip** (era 613,12 / 1
 
 #### Navegadores (AI Playground)
 
-Os testes e2e do currículo, do Dev Playground, do AI Playground e do Professional Tools (`playwright.browsers.config.ts`) rodaram nos motores do Playwright 1.65 no Windows, mais emulação de celular. Isso **não** equivale a aparelhos físicos nem ao Safari de um Mac ou iPhone.
+Os testes e2e do currículo, do Dev Playground, do AI Playground, do Professional Tools e da edição de texto (`playwright.browsers.config.ts`, execução de 26/12/2026) rodaram nos motores do Playwright 1.65 no Windows, mais emulação de celular. Isso **não** equivale a aparelhos físicos nem ao Safari de um Mac ou iPhone.
 
 | Motor | Testes e2e | WebGPU | WASM, Worker, IndexedDB, Cache Storage, WebGL | Modelo real (MiniLM) |
 |---|---|---|---|---|
-| Chrome 159 | 808/808 (suíte principal) | sim (`shader-f16`) | sim | carregou e calculou (WebGPU) |
-| Edge 159 | 118/118 | sim (`shader-f16`) | sim | carregou e calculou (WebGPU) |
-| Firefox 159 (Playwright) | 118/118 | não | sim | carregou e calculou (WebAssembly) |
-| WebKit 27.2 (Playwright) | 116/118 | não | sim | carregou e calculou (WebAssembly) |
-| Pixel 7 (emulação, Chrome) | 14/14 (AI Playground) | sim | sim | não testado |
-| iPhone 14 (emulação, WebKit) | 14/14 (AI Playground) | não | sim | não testado |
+| Chrome 159 | 817/817 (suíte principal) | sim (`shader-f16`) | sim | carregou e calculou (WebGPU) |
+| Edge 159 | 127/127 | sim (`shader-f16`) | sim | carregou e calculou (WebGPU) |
+| Firefox 159 (Playwright) | 127/127 | não | sim | carregou e calculou (WebAssembly) |
+| WebKit 27.2 (Playwright) | 125/127 | não | sim | carregou e calculou (WebAssembly) |
+| Pixel 7 (emulação, Chrome) | 23/23 (AI Playground e edição de texto) | sim | sim | não testado |
+| iPhone 14 (emulação, WebKit) | 23/23 (AI Playground e edição de texto) | não | sim | não testado |
 
 - **WebKit e a CSP.** O WebKit aplica a diretiva `upgrade-insecure-requests` também a `http://127.0.0.1` e troca os pedidos por HTTPS, que o servidor local não tem: a página não iniciava. No GitHub Pages o site é servido em HTTPS, então isso não afeta a publicação. Nos testes, o WebKit usa um servidor que retira só essa diretiva (`serve-docs.mjs --http-local`); o resto da CSP continua valendo.
 - **Falhas no WebKit fora do AI Playground.** Duas falhas se repetiram com um worker só: a Expedição Pixel (o botão de rádio “Infinito” não ficou clicável a tempo) e o Xadrez (arrastar uma peça com o mouse). Ficaram registradas, não corrigidas, porque estão fora do escopo deste refinamento.
@@ -954,6 +981,34 @@ Os testes e2e do currículo, do Dev Playground, do AI Playground e do Profession
 - **Sem WebGPU** (Firefox e WebKit), os laboratórios funcionaram: os modelos pequenos são oferecidos em WebAssembly, e o Qwen2.5 fica bloqueado, com o motivo na tela.
 
 A regressão fica registrada como pendência.
+
+### Edição de texto: medições
+
+Comparação entre o build anterior (commit `197ac52`) e o atual, ambos em modo de desenvolvimento, no Chrome 159 desta máquina. Latência é o tempo de uma tecla até o quadro seguinte (40 teclas no meio do texto). "60 teclas" é o tempo para digitar 60 caracteres pelo teclado do Playwright. Nós são os elementos da camada de cores e da numeração.
+
+| Caso | Antes | Depois |
+|---|---|---|
+| SQL Playground, 500 linhas | p50 11,5 ms, p95 15,9 ms; 60 teclas em 68 ms; 3.582 nós | p50 6,6 ms, p95 9,6 ms; 44 ms; 624 nós |
+| SQL Playground, 3.000 linhas | p50 11,2 ms, p95 12,6 ms; 69 ms; 3.582 nós (o mesmo número de 500 linhas) | p50 6,5 ms, p95 8,4 ms; 49 ms; 624 nós |
+| JSON Studio, 500 linhas de JSON | p50 24,4 ms, p95 35,6 ms; 60 teclas em 1.830 ms; 9.503 nós | p50 9,0 ms, p95 12,6 ms; 222 ms; 1.116 nós |
+| JSON Studio, 3.000 linhas de JSON (229 mil caracteres) | a medição não terminou dentro do tempo-limite | p50 39 ms, p95 46,7 ms; 265 ms; nenhuma tarefa longa; sem cores (acima do limite) |
+| `<textarea>` nativo isolado com o mesmo texto de 229 mil caracteres | — | p50 25,6 ms, p95 30,4 ms |
+
+No caso de 3.000 linhas do JSON Studio, o perfil de CPU mostra menos de 1 ms de JavaScript por tecla. O restante é o próprio navegador editando um campo desse tamanho.
+
+Tamanho do build de produção:
+- **Pacote inicial:** 614,91 kB (161,22 kB comprimidos). Antes eram 614,71 kB e os mesmos 161,22 kB comprimidos.
+- **JavaScript sob demanda:** +13,7 kB somando todos os arquivos (+0,08%).
+- **CSS:** +193 bytes.
+
+Nenhuma dependência foi adicionada: CodeMirror e Monaco não se mostraram necessários.
+
+Lighthouse (26/12/2026):
+
+| Página | Desktop (desempenho / acessibilidade / boas práticas / SEO) | Mobile |
+|---|---|---|
+| SQL Playground | 99 / 100 / 100 / 100 | 89 / 100 / 100 / 100 (LCP 3,4 s, TBT 50 ms) |
+| JSON Studio | 100 / 100 / 100 / 100 | 89 / 100 / 100 / 100 (LCP 3,4 s, TBT 10 ms) |
 
 Pontuações automáticas **não comprovam** conformidade com a WCAG: ver limitações e avaliação manual.
 
@@ -985,6 +1040,12 @@ Pontuações automáticas **não comprovam** conformidade com a WCAG: ver limita
   - **Career & Salary.** São estimativas educacionais com as regras de 2025 e 2026. Não cobre convenções coletivas, adicionais, horas extras, rescisão, ajuste anual do IR nem dividendos. PLR e as alíquotas PJ são informadas pelo visitante.
   - **Outras ferramentas.** O SQL Studio executa o dialeto do SQLite, não o de outros bancos. O mock do API Contract Studio roda dentro da página, sem servidor HTTP. O API Contract Studio identifica Swagger 2.0, mas não o valida.
   - **Navegadores.** Os fluxos e2e das ferramentas rodaram no Chrome, Edge, Firefox e WebKit do Playwright, não em Safari real nem em aparelhos físicos.
+- **Edição de texto:**
+  - **Seleção por arraste.** Arrastar o mouse para selecionar além da área visível rola o campo no Chrome e no Firefox. No WebKit do Playwright, a seleção para entre 14 e 19 linhas, como no editor antigo. Isso não foi verificado no Safari real.
+  - **IME.** A composição foi testada só no Chromium, por meio do protocolo de depuração, e não com um teclado de idioma asiático real.
+  - **Toque.** O toque e a fonte de 16 px foram testados em emulação (Pixel 7 e iPhone 14), não em aparelhos físicos, e o teclado virtual não foi exercitado.
+  - **Recursos ausentes.** O editor não tem quebra de linha automática (rola na horizontal), autocompletar nem integração com Angular Forms (`ControlValueAccessor`), porque nenhum campo do site usa formulários reativos.
+  - **Textos enormes.** Acima de 150 mil caracteres não há cores nem numeração.
 - **Compatibilidade:** a suíte completa roda no Chrome (desktop e emulação de celular). Os fluxos principais do currículo, do Dev Playground e do AI Playground também rodaram em Edge, Firefox e WebKit do Playwright (ver Navegadores). O Safari real e aparelhos físicos **não foram testados**. Sem Web Workers, Web Crypto ou Long Tasks, os laboratórios avisam o que não está disponível.
 - **Antes da inicialização:** o HTML pré-renderizado é exibido antes do JavaScript, mas os botões só respondem depois que o Angular inicia (poucas centenas de milissegundos em conexões comuns).
 

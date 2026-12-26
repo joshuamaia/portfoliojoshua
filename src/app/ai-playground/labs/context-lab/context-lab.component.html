@@ -18,7 +18,7 @@
         }
       </div>
       <label class="lab-field cw-custom">{{ t.customCapacity }}
-        <input type="number" [min]="capacityLimits.min" [max]="capacityLimits.max" step="1" [value]="capacity()" (change)="setCustomCapacity($any($event.target).value)" />
+        <input type="number" [min]="capacityLimits.min" [max]="capacityLimits.max" step="1" [numValue]="capacity()" (change)="setCustomCapacity($any($event.target).value)" />
       </label>
       <label class="ai-range">
         <span>{{ t.reserve }}: <output>{{ fmtN(reserve()) }} {{ t.tokens }}</output></span>

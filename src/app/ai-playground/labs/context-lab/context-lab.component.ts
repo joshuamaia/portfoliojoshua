@@ -9,12 +9,13 @@ import { CODE, CONVERSATION, DOCUMENTS, EDUCATION, FACTS, ROLE_NAMES, STRATEGY_T
 import { CAPACITIES, CAPACITY_LIMITS, CTX_LIMITS, ContextItem, Fact, FitResult, LARGE_CAPACITIES, MESSAGE_OVERHEAD, Measured, Role, STRATEGIES, Strategy, TURN_PRESETS, factsKept, fit, longHistory, summaryLine } from './context.engine';
 import { ModelManagerService } from '../../core/runtime/model-manager.service';
 import { ModelPanelComponent, runtimeErrorText } from '../../shared/model-panel.component';
+import { NumberValueDirective } from '../../../shared/editor/number-value.directive';
 
 type Segment = { key: Role | 'summary' | 'reserve' | 'free'; tokens: number };
 
 @Component({
   selector: 'app-context-lab',
-  imports: [AiLabPageComponent, ModelPanelComponent],
+  imports: [NumberValueDirective, AiLabPageComponent, ModelPanelComponent],
   templateUrl: './context-lab.component.html',
   styleUrl: './context-lab.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

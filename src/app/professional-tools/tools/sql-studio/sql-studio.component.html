@@ -134,7 +134,7 @@
             {{ running() ? t.running : t.run }}
           </button>
         </div>
-        <app-code-editor inputId="sq-editor" language="sql" [value]="sql()" (valueChange)="setSql($event)" (run)="run()" [label]="t.editorLabel" [errorLine]="errorLine()" maxHeight="22rem" [maxLength]="2000000"></app-code-editor>
+        <app-code-editor inputId="sq-editor" language="sql" [value]="sql()" (valueChange)="setSql($event)" [runHint]="true" (run)="run()" [label]="t.editorLabel" [errorLine]="errorLine()" maxHeight="22rem" [maxLength]="2000000"></app-code-editor>
         <ul class="pt-chips sq-ex" [attr.aria-label]="t.examples">
           @for (x of examples; track $index) {
             <li><button type="button" (click)="setSql(x.sql)">{{ i18n.t(x.name) }}</button></li>

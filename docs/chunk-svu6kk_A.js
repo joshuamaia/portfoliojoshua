@@ -1,0 +1,1 @@
+import{A as Fh,B as Go,M as Fu}from"./chunk-Bcj7XRho.js";var a=2e4;var d=300;function l(o,T=a,c=d){let t=Go(Fh(o));return Fu(u=>{let e=o();if(e.length<=T){t.set(e);return}let i=setTimeout(()=>t.set(e),c);u(()=>clearTimeout(i))}),t.asReadonly()}export{l as t};

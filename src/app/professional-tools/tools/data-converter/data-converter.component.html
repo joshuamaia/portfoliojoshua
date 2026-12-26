@@ -61,7 +61,7 @@
         <h2 class="lab-h pt-grow" id="dc-in-title">{{ t.input }}{{ src ? ' · ' + names[src] : '' }}</h2>
         <button type="button" class="btn-x" (click)="clear()">{{ c.clear }}</button>
       </div>
-      <app-code-editor inputId="dc-input" [label]="t.inputLabel" [language]="src ? lang[src] : 'text'" [(value)]="text" (run)="convertNow()" maxHeight="28rem"></app-code-editor>
+      <app-code-editor inputId="dc-input" [label]="t.inputLabel" [language]="src ? lang[src] : 'text'" [(value)]="text" [runHint]="true" (run)="convertNow()" maxHeight="28rem"></app-code-editor>
     </section>
     <section class="lab-panel" aria-labelledby="dc-out-title">
       <div class="pt-toolbar">
@@ -259,7 +259,7 @@
             </label>
             <label class="lab-field">{{ t.table }}<input type="text" maxlength="120" spellcheck="false" [value]="opts().sql.table" (change)="patch('sql', { table: val($event) })" /></label>
             <label class="lab-field">{{ t.columns }}<input type="text" maxlength="2000" spellcheck="false" [value]="opts().sql.columns.join(',')" (change)="setColumns(val($event))" /></label>
-            <label class="lab-field">{{ t.batch }}<input type="number" min="1" max="10000" [value]="opts().sql.batch" (change)="setBatch(val($event))" /></label>
+            <label class="lab-field">{{ t.batch }}<input type="number" min="1" max="10000" [numValue]="opts().sql.batch" (change)="setBatch(val($event))" /></label>
             <label class="pt-check"><input type="checkbox" [checked]="opts().sql.createTable" (change)="patch('sql', { createTable: checked($event) })" /> {{ t.createTable }}</label>
             <label class="pt-check"><input type="checkbox" [checked]="opts().sql.emptyAsNull" (change)="patch('sql', { emptyAsNull: checked($event) })" /> {{ t.sqlEmptyNull }}</label>
           }

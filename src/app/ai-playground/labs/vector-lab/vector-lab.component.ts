@@ -14,6 +14,7 @@ import { ModelPanelComponent } from '../../shared/model-panel.component';
 import { CODE, EDUCATION, SAMPLE_DOCS, SAMPLE_QUERY, TEXT } from './vector.content';
 import { BenchRow, Filters, ImportError, SearchSettings, VDoc, VECTOR_LIMITS, allMetrics, benchmark, compareSearches, isDocList, lexicalSpace, parseDocuments, sanitizeDoc } from './vector.engine';
 import { SNIPPETS } from './vector-lab.snippets';
+import { NumberValueDirective } from '../../../shared/editor/number-value.directive';
 
 type Method = 'text' | 'exact' | 'hybrid' | 'ann';
 const MAP_POINTS = 150;
@@ -21,7 +22,7 @@ const GROWTH_SIZES = [1000, 5000, 10000, 20000];
 
 @Component({
   selector: 'app-vector-lab',
-  imports: [AiLabPageComponent, ModelPanelComponent, DecimalPipe],
+  imports: [NumberValueDirective, AiLabPageComponent, ModelPanelComponent, DecimalPipe],
   templateUrl: './vector-lab.component.html',
   styleUrl: './vector-lab.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -2015,3 +2015,16 @@ html[data-contrast='high'] .chip {
     break-inside: avoid;
   }
 }
+
+/*
+ * Em telas de toque, o Safari do iOS amplia a página ao focar um campo com fonte menor que 16px
+ * (e não desfaz o zoom ao sair). Os campos de texto usam pelo menos 16px nesses aparelhos.
+ * !important porque os estilos encapsulados dos componentes são mais específicos que esta regra.
+ */
+@media (pointer: coarse) {
+  input:not([type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='file'], [type='button'], [type='submit'], [type='reset']),
+  textarea,
+  select {
+    font-size: max(16px, 1em) !important;
+  }
+}

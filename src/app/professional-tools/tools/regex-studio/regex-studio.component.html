@@ -86,7 +86,7 @@
         <span class="lab-h pt-grow">{{ t.text }}</span>
         <app-file-drop accept=".txt,.log,.csv,.json,.xml,.md,text/plain" [compact]="true" [label]="t.importText" (files)="importFiles($event)"></app-file-drop>
       </div>
-      <app-code-editor inputId="rx-text" [label]="t.text" [(value)]="text" (run)="execute()" maxHeight="16rem"></app-code-editor>
+      <app-code-editor inputId="rx-text" [label]="t.text" [(value)]="text" [runHint]="true" (run)="execute()" maxHeight="16rem"></app-code-editor>
 
       <label class="pt-check"><input type="checkbox" [checked]="replaceOn()" (change)="replaceOn.set(checked($event))" /> {{ t.replaceOn }}</label>
       @if (replaceOn()) {

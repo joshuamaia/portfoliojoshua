@@ -13,6 +13,7 @@ import { ModelManagerService } from '../../core/runtime/model-manager.service';
 import { ModelPanelComponent, runtimeErrorText } from '../../shared/model-panel.component';
 import { AiStorageService } from '../../shared/ai-storage.service';
 import { L } from '../../../i18n/i18n';
+import { NumberValueDirective } from '../../../shared/editor/number-value.directive';
 
 const isStep = (v: unknown): v is CustomStep => typeof v === 'object' && v !== null && typeof (v as CustomStep).tool === 'string' && typeof (v as CustomStep).input === 'string';
 const isStepList = (v: unknown): v is CustomStep[] => Array.isArray(v) && v.length <= CUSTOM_LIMITS.steps && v.every(isStep) && !validatePlan(v).errors.length;
@@ -27,7 +28,7 @@ const AUTO_MS = 650;
 
 @Component({
   selector: 'app-agent-lab',
-  imports: [AiLabPageComponent, ModelPanelComponent],
+  imports: [NumberValueDirective, AiLabPageComponent, ModelPanelComponent],
   templateUrl: './agent-lab.component.html',
   styleUrl: './agent-lab.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

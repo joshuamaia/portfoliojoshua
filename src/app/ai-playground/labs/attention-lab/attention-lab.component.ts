@@ -9,6 +9,7 @@ import { labPairs } from '../../shared/ai-text';
 import { HeatmapComponent } from '../../shared/heatmap.component';
 import { CODE, DEFAULT_TEXT, EDUCATION, STAGES, TEXT } from './attention.content';
 import { SNIPPETS } from './attention-lab.snippets';
+import { NumberValueDirective } from '../../../shared/editor/number-value.directive';
 
 type WeightKey = 'wq' | 'wk' | 'wv';
 
@@ -16,7 +17,7 @@ const STAGE_MS = 900;
 
 @Component({
   selector: 'app-attention-lab',
-  imports: [AiLabPageComponent, HeatmapComponent],
+  imports: [NumberValueDirective, AiLabPageComponent, HeatmapComponent],
   templateUrl: './attention-lab.component.html',
   styleUrl: './attention-lab.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

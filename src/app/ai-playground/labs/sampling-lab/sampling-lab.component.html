@@ -61,7 +61,7 @@
           @for (c of candidates(); track $index; let i = $index) {
             <li>
               <input type="text" [attr.maxlength]="limits.token" [value]="c.token" (change)="setToken(i, $any($event.target).value)" [attr.aria-label]="t.tokenLabel.replace('{n}', '' + (i + 1))" />
-              <input type="number" step="0.1" [attr.min]="-limits.logit" [attr.max]="limits.logit" [value]="c.logit" (change)="setLogit(i, $any($event.target).value)" [attr.aria-label]="t.logitLabel.replace('{n}', '' + (i + 1))" />
+              <input type="number" step="0.1" [attr.min]="-limits.logit" [attr.max]="limits.logit" [numValue]="c.logit" (change)="setLogit(i, $any($event.target).value)" [attr.aria-label]="t.logitLabel.replace('{n}', '' + (i + 1))" />
               <button type="button" class="btn-x btn-ghost-x" (click)="removeCandidate(i)" [disabled]="candidates().length <= limits.min" [attr.aria-label]="t.removeCandidate + ': ' + c.token">×</button>
             </li>
           }
@@ -89,7 +89,7 @@ T = {{ temperature().toFixed(2) }} · K = {{ topK() || t.topKAll }} · P = {{ to
   <section class="lab-panel sp-gap" [attr.aria-label]="t.sampling">
     <h2 class="lab-h">{{ t.sampling }}</h2>
     <div class="lab-row">
-      <label class="lab-field">{{ t.seed }}<input type="number" min="0" max="999999" [value]="seed()" (change)="setSeed(+$any($event.target).value)" /></label>
+      <label class="lab-field">{{ t.seed }}<input type="number" min="0" max="999999" [numValue]="seed()" (change)="setSeed(+$any($event.target).value)" /></label>
       <button type="button" class="btn-x btn-primary-x" (click)="draw(1)">{{ t.sample1 }}</button>
       <button type="button" class="btn-x btn-ghost-x" (click)="draw(100)">{{ t.sample100 }}</button>
       <button type="button" class="btn-x btn-ghost-x" (click)="draw(1000)">{{ t.sample1000 }}</button>

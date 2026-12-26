@@ -17,6 +17,7 @@ import { FlightView, drawFlight } from './neural-flight.renderer';
 import { NetworkFile, parseNetworkFile, toFile } from './neural-flight.serializer';
 import { Flock, GenerationStats, Trainer, TrainerSnapshot } from './neural-flight.simulation';
 import { SNIPPETS } from './neural-flight.snippets';
+import { NumberValueDirective } from '../../../shared/editor/number-value.directive';
 
 const GAME = 'neural-flight';
 const MODES: readonly FlightMode[] = ['classic', 'training', 'demo'];
@@ -53,7 +54,7 @@ const freshSeed = () => Math.floor(Math.random() * 2 ** 32);
 
 @Component({
   selector: 'app-neural-flight',
-  imports: [GamePageComponent, OptionPickerComponent, GameStatsComponent, ResultDialogComponent, NetworkViewComponent, EvolutionChartComponent],
+  imports: [NumberValueDirective, GamePageComponent, OptionPickerComponent, GameStatsComponent, ResultDialogComponent, NetworkViewComponent, EvolutionChartComponent],
   templateUrl: './neural-flight.component.html',
   styleUrl: './neural-flight.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -91,7 +91,7 @@
           }
         </select>
       </label>
-      <label class="lab-field">{{ t.seed }}<input type="number" min="0" max="999999" [value]="seed()" (change)="setSeed(+$any($event.target).value)" /></label>
+      <label class="lab-field">{{ t.seed }}<input type="number" min="0" max="999999" [numValue]="seed()" (change)="setSeed(+$any($event.target).value)" /></label>
 
       <h2 class="lab-h">{{ t.metrics }}</h2>
       <dl class="lab-stats">

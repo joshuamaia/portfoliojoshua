@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { isComposing } from '../../../shared/editor/keyboard';
 import { Router } from '@angular/router';
 import { I18nService } from '../../../i18n/i18n.service';
 import { CodeRef } from '../../shared/lab-code.component';
@@ -96,6 +97,8 @@ export class DevTerminalComponent {
 
   onKeydown(event: KeyboardEvent): void {
     const el = event.target as HTMLInputElement;
+    // durante a composição do IME, Enter e as setas pertencem a ele
+    if (isComposing(event)) return;
     switch (event.key) {
       case 'Enter':
         event.preventDefault();

@@ -10,7 +10,7 @@ import { defineConfig, devices } from '@playwright/test';
  */
 export default defineConfig({
   testDir: 'e2e',
-  testMatch: /(ai|functional|playground|tools)\.spec\.ts/,
+  testMatch: /(ai|functional|playground|tools|editing)\.spec\.ts/,
   fullyParallel: true,
   workers: 4,
   reporter: [['list'], ['json', { outputFile: 'e2e/results/browsers.json' }]],
@@ -27,7 +27,7 @@ export default defineConfig({
     // que retira só essa diretiva; o restante da CSP continua valendo.
     { name: 'webkit', use: { ...devices['Desktop Safari'], baseURL: 'http://127.0.0.1:4401' } },
     { name: 'edge', use: { ...devices['Desktop Edge'], channel: 'msedge' } },
-    { name: 'mobile-webkit', use: { ...devices['iPhone 14'], baseURL: 'http://127.0.0.1:4401' }, testMatch: /ai\.spec\.ts/ },
-    { name: 'mobile-chrome', use: { ...devices['Pixel 7'], channel: 'chrome' }, testMatch: /ai\.spec\.ts/ },
+    { name: 'mobile-webkit', use: { ...devices['iPhone 14'], baseURL: 'http://127.0.0.1:4401' }, testMatch: /(ai|editing)\.spec\.ts/ },
+    { name: 'mobile-chrome', use: { ...devices['Pixel 7'], channel: 'chrome' }, testMatch: /(ai|editing)\.spec\.ts/ },
   ],
 });

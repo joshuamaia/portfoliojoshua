@@ -58,7 +58,7 @@
         </label>
         <label class="lab-field">
           {{ t.count }}
-          <input type="number" min="1" max="100" [value]="count()" (input)="count.set(num($event))" />
+          <input type="number" min="1" max="100" [numValue]="count()" (input)="count.set(num($event))" />
         </label>
         <button type="button" class="btn-x" (click)="now()">{{ t.now }}</button>
       </div>
@@ -203,8 +203,8 @@
           @switch (f.mode) {
             @case ('step') {
               <div class="cr-inline">
-                <label class="lab-field">{{ t.stepEvery }}<input type="number" [min]="1" [max]="lm.max" [value]="f.step" (input)="update(f.name, { step: num($event) })" /></label>
-                <label class="lab-field">{{ t.stepFrom }}<input type="number" [min]="lm.min" [max]="lm.max" [value]="f.start" (input)="update(f.name, { start: num($event) })" /></label>
+                <label class="lab-field">{{ t.stepEvery }}<input type="number" [min]="1" [max]="lm.max" [numValue]="f.step" (input)="update(f.name, { step: num($event) })" /></label>
+                <label class="lab-field">{{ t.stepFrom }}<input type="number" [min]="lm.min" [max]="lm.max" [numValue]="f.start" (input)="update(f.name, { start: num($event) })" /></label>
               </div>
             }
             @case ('list') {
@@ -220,8 +220,8 @@
             }
             @case ('range') {
               <div class="cr-inline">
-                <label class="lab-field">{{ t.from }}<input type="number" [min]="lm.min" [max]="lm.max" [value]="f.from" (input)="update(f.name, { from: num($event) })" /></label>
-                <label class="lab-field">{{ t.to }}<input type="number" [min]="lm.min" [max]="lm.max" [value]="f.to" (input)="update(f.name, { to: num($event) })" /></label>
+                <label class="lab-field">{{ t.from }}<input type="number" [min]="lm.min" [max]="lm.max" [numValue]="f.from" (input)="update(f.name, { from: num($event) })" /></label>
+                <label class="lab-field">{{ t.to }}<input type="number" [min]="lm.min" [max]="lm.max" [numValue]="f.to" (input)="update(f.name, { to: num($event) })" /></label>
               </div>
             }
           }

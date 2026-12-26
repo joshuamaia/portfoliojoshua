@@ -41,6 +41,7 @@ import { Outcome, automaticOutcome, claimWithMove, claimableDraw, timeoutOutcome
 import { FULL_ORDERING, IterationInfo, OrderingOptions, SearchOptions, SearchResult } from './chess.search';
 import { SNIPPETS } from './chess.snippets';
 import { PIECE_SHAPES } from './chess.pieces';
+import { NumberValueDirective } from '../../../shared/editor/number-value.directive';
 
 const GAME = 'chess';
 
@@ -87,7 +88,7 @@ const PIECE_CODES = [1, 2, 3, 4, 5, 6, 9, 10, 11, 12, 13, 14];
 
 @Component({
   selector: 'app-chess',
-  imports: [GamePageComponent, GameStatsComponent, OptionPickerComponent, ChessBoardComponent, ChessTreeComponent, ChessEvalChartComponent, EvolutionChartComponent],
+  imports: [NumberValueDirective, GamePageComponent, GameStatsComponent, OptionPickerComponent, ChessBoardComponent, ChessTreeComponent, ChessEvalChartComponent, EvolutionChartComponent],
   templateUrl: './chess.component.html',
   styleUrl: './chess.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

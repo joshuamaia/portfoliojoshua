@@ -6,8 +6,8 @@ import { BUILTIN_TYPES, CustomRule, PRIVACY_TEXT_LIMIT, MAX_DETECTIONS, PiiType,
 import { PRIVACY_FORMATS, PrivacyFormat, StructureWarning, extract, formatFromName } from '../../core/privacy-structure';
 import { randomSeed } from '../../core/random';
 import { regexWarnings } from '../../core/regex';
-import { EditorLanguage } from '../../core/highlight';
-import { CodeEditorComponent } from '../../shared/code-editor.component';
+import { EditorLanguage } from '../../../shared/editor/highlight';
+import { CodeEditorComponent } from '../../../shared/editor/code-editor.component';
 import { FileDropComponent } from '../../shared/file-drop.component';
 import { formatBytes, readText } from '../../shared/file-io';
 import { ToolNotifier } from '../../shared/tool-notifier.service';

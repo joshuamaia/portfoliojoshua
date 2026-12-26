@@ -33,7 +33,7 @@
                 </select>
               </label>
             </div>
-            <app-code-editor inputId="dp-input" [language]="lang(format())" [value]="text()" (valueChange)="setText($event)" (run)="analyze()" [label]="t.input" maxHeight="26rem"></app-code-editor>
+            <app-code-editor inputId="dp-input" [language]="lang(format())" [value]="text()" (valueChange)="setText($event)" [runHint]="true" (run)="analyze()" [label]="t.input" maxHeight="26rem"></app-code-editor>
             @if (format() !== 'text') {
               <label class="lab-field dp-props">
                 {{ t.properties }}

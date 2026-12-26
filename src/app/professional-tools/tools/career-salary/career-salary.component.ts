@@ -22,6 +22,7 @@ import { ToolPageComponent } from '../../shared/tool-page.component';
 import { ToolPrefsService } from '../../shared/tool-prefs.service';
 import { fill, toolPairs } from '../../shared/tool-text';
 import { CareerTab, DOC, T } from './career-salary.content';
+import { NumberValueDirective } from '../../../shared/editor/number-value.directive';
 
 type TextKey = keyof typeof T;
 interface Field<K extends string> {
@@ -94,7 +95,7 @@ const CH = { w: 640, label: 150, right: 96, bar: 14, gap: 2, group: 14, top: 4 }
 
 @Component({
   selector: 'app-career-salary',
-  imports: [SelectValueDirective, ToolPageComponent],
+  imports: [NumberValueDirective, SelectValueDirective, ToolPageComponent],
   templateUrl: './career-salary.component.html',
   styleUrl: './career-salary.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

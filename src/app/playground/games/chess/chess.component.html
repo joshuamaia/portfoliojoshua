@@ -205,8 +205,8 @@
       @if (mode() !== 'analysis') {
         <app-option-picker [label]="t.clockTitle" [options]="tcOptions()" [value]="tcKey()" (valueChange)="setTimeControl($event)"></app-option-picker>
         <div class="ch-custom">
-          <label class="ch-field">{{ t.minutes }}<input class="ch-num-in" type="number" min="1" max="180" inputmode="numeric" [value]="customMinutes()" (input)="customMinutes.set($any($event.target).value)" /></label>
-          <label class="ch-field">{{ t.increment }}<input class="ch-num-in" type="number" min="0" max="60" inputmode="numeric" [value]="customIncrement()" (input)="customIncrement.set($any($event.target).value)" /></label>
+          <label class="ch-field">{{ t.minutes }}<input class="ch-num-in" type="number" min="1" max="180" inputmode="numeric" [numValue]="customMinutes()" (input)="customMinutes.set($any($event.target).value)" /></label>
+          <label class="ch-field">{{ t.increment }}<input class="ch-num-in" type="number" min="0" max="60" inputmode="numeric" [numValue]="customIncrement()" (input)="customIncrement.set($any($event.target).value)" /></label>
           <button type="button" class="btn-x btn-ghost-x" (click)="applyCustomClock()">{{ t.applyClock }}</button>
         </div>
         @if (customError()) {
@@ -484,7 +484,7 @@
                   <tr>
                     <td>{{ t.levels[l] }}</td>
                     <td>
-                      <input class="ch-num-in" type="number" min="50" max="20000" step="50" [attr.aria-label]="t.budgetFor(t.levels[l])" [value]="dev().budgets[l]" (change)="setBudget(l, $any($event.target).value)" />
+                      <input class="ch-num-in" type="number" min="50" max="20000" step="50" [attr.aria-label]="t.budgetFor(t.levels[l])" [numValue]="dev().budgets[l]" (change)="setBudget(l, $any($event.target).value)" />
                     </td>
                   </tr>
                 }

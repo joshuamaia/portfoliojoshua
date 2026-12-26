@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, signal, untracked } from '@angular/core';
 import { I18nService } from '../../../i18n/i18n.service';
 import { REGEX_MAX_MATCHES, REGEX_TEXT_LIMIT, REGEX_TIMEOUT_MS, RegexFlag, RegexRun, SUPPORTED_FLAGS, compileRegex, escapeRegex, regexWarnings, runRegex, segments } from '../../core/regex';
-import { CodeEditorComponent } from '../../shared/code-editor.component';
+import { CodeEditorComponent } from '../../../shared/editor/code-editor.component';
 import { FileDropComponent } from '../../shared/file-drop.component';
 import { formatBytes, readText } from '../../shared/file-io';
 import { ToolNotifier } from '../../shared/tool-notifier.service';

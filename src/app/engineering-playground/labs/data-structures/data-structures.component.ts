@@ -16,13 +16,14 @@ import { GraphViewComponent } from './views/graph-view.component';
 import { HashViewComponent } from './views/hash-view.component';
 import { ListViewComponent } from './views/list-view.component';
 import { TreeViewComponent } from './views/tree-view.component';
+import { NumberValueDirective } from '../../../shared/editor/number-value.directive';
 
 const LAB = 'data-structures';
 type RunnableOp = Exclude<Op, 'clear' | 'random'>;
 
 @Component({
   selector: 'app-data-structures',
-  imports: [LabPageComponent, StepControlsComponent, LabCodeComponent, CellsViewComponent, ListViewComponent, TreeViewComponent, HashViewComponent, GraphViewComponent],
+  imports: [NumberValueDirective, LabPageComponent, StepControlsComponent, LabCodeComponent, CellsViewComponent, ListViewComponent, TreeViewComponent, HashViewComponent, GraphViewComponent],
   templateUrl: './data-structures.component.html',
   styleUrl: './data-structures.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

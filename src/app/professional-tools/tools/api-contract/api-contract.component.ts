@@ -52,7 +52,7 @@ import {
   writeSchema,
 } from '../../core/openapi-edit';
 import { parseYaml, toYaml } from '../../core/yaml';
-import { CodeEditorComponent } from '../../shared/code-editor.component';
+import { CodeEditorComponent } from '../../../shared/editor/code-editor.component';
 import { FileDropComponent } from '../../shared/file-drop.component';
 import { ToolNotifier } from '../../shared/tool-notifier.service';
 import { ToolPageComponent } from '../../shared/tool-page.component';
@@ -62,6 +62,7 @@ import { toolsText } from '../../tools-strings';
 import { ApiTab, DOC, ISSUES, T } from './api-contract.content';
 import { ERRORS as JSON_ERRORS } from '../json-studio/json-studio.content';
 import { BROKEN_API, MINIMAL_31, ORDERS_API } from './api-samples';
+import { NumberValueDirective } from '../../../shared/editor/number-value.directive';
 
 type EditorFormat = 'json' | 'yaml';
 type CodeOutput = 'ts' | 'java' | 'curl' | 'fetch';
@@ -77,7 +78,7 @@ const epKey = (e: { method: string; path: string }) => `${e.method} ${e.path}`;
 
 @Component({
   selector: 'app-api-contract',
-  imports: [SelectValueDirective, ToolPageComponent, CodeEditorComponent, FileDropComponent],
+  imports: [NumberValueDirective, SelectValueDirective, ToolPageComponent, CodeEditorComponent, FileDropComponent],
   templateUrl: './api-contract.component.html',
   styleUrl: './api-contract.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

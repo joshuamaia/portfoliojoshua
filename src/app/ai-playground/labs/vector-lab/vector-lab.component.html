@@ -45,11 +45,11 @@
           </label>
           <label class="ai-range">
             <span>{{ t.yearFrom }}</span>
-            <input type="number" [min]="limits.yearMin" [max]="limits.yearMax" [value]="yearFrom()" (change)="yearFrom.set(+$any($event.target).value || limits.yearMin)" />
+            <input type="number" [min]="limits.yearMin" [max]="limits.yearMax" [numValue]="yearFrom()" (change)="yearFrom.set(+$any($event.target).value || limits.yearMin)" />
           </label>
           <label class="ai-range">
             <span>{{ t.yearTo }}</span>
-            <input type="number" [min]="limits.yearMin" [max]="limits.yearMax" [value]="yearTo()" (change)="yearTo.set(+$any($event.target).value || limits.yearMax)" />
+            <input type="number" [min]="limits.yearMin" [max]="limits.yearMax" [numValue]="yearTo()" (change)="yearTo.set(+$any($event.target).value || limits.yearMax)" />
           </label>
         </div>
       </details>
@@ -194,7 +194,7 @@
         <form class="vs-form" (submit)="$event.preventDefault(); saveForm()">
           <label><span>{{ t.title }}</span><input type="text" [attr.maxlength]="limits.title" [value]="f.title" (input)="patchForm('title', $any($event.target).value)" /></label>
           <label><span>{{ t.category }}</span><input type="text" [attr.maxlength]="limits.category" [value]="f.category" (input)="patchForm('category', $any($event.target).value)" /></label>
-          <label><span>{{ t.year }}</span><input type="number" [min]="limits.yearMin" [max]="limits.yearMax" [value]="f.year" (input)="patchForm('year', +$any($event.target).value)" /></label>
+          <label><span>{{ t.year }}</span><input type="number" [min]="limits.yearMin" [max]="limits.yearMax" [numValue]="f.year" (input)="patchForm('year', +$any($event.target).value)" /></label>
           <label class="vs-wide"><span>{{ t.text }}</span><textarea rows="3" [attr.maxlength]="limits.text" [value]="f.text" (input)="patchForm('text', $any($event.target).value)"></textarea></label>
           <div class="lab-actions vs-wide">
             <button type="submit" class="btn-x btn-primary-x">{{ t.save }}</button>

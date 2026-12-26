@@ -18,7 +18,7 @@
       </label>
       @for (p of s.params; track p.id) {
         <label class="lab-field">{{ i18n.t(p.label) }}
-          <input type="number" inputmode="numeric" [min]="p.min" [max]="p.max" [value]="params()[p.id]" (change)="setParam(p.id, $any($event.target).value); $any($event.target).value = params()[p.id]" />
+          <input type="number" inputmode="numeric" [min]="p.min" [max]="p.max" [numValue]="params()[p.id]" (change)="setParam(p.id, $any($event.target).value); $any($event.target).value = params()[p.id]" />
         </label>
       }
     </div>

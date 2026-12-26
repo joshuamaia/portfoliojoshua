@@ -25,7 +25,7 @@
         </label>
         <label class="ai-range">
           <span>{{ t.seed }}</span>
-          <input type="number" min="1" max="9999" [value]="seed()" (change)="seed.set(+$any($event.target).value || 1)" [disabled]="running()" />
+          <input type="number" min="1" max="9999" [numValue]="seed()" (change)="seed.set(+$any($event.target).value || 1)" [disabled]="running()" />
         </label>
       </fieldset>
 
@@ -168,8 +168,8 @@
         <summary>{{ t.manual }} · {{ fmt(t.manualCount, { n: manual().length }) }}</summary>
         <p class="lab-note">{{ t.manualHelp }}</p>
         <form class="nn-form" (submit)="$event.preventDefault(); addManual(manualX(), manualY())">
-          <label class="ai-range"><span>x</span><input type="number" step="0.1" [min]="-1.2" [max]="1.2" [value]="manualX()" (input)="manualX.set(+$any($event.target).value)" /></label>
-          <label class="ai-range"><span>{{ classification() ? 'y' : 'f(x)' }}</span><input type="number" step="0.1" [min]="-1.2" [max]="1.2" [value]="manualY()" (input)="manualY.set(+$any($event.target).value)" /></label>
+          <label class="ai-range"><span>x</span><input type="number" step="0.1" [min]="-1.2" [max]="1.2" [numValue]="manualX()" (input)="manualX.set(+$any($event.target).value)" /></label>
+          <label class="ai-range"><span>{{ classification() ? 'y' : 'f(x)' }}</span><input type="number" step="0.1" [min]="-1.2" [max]="1.2" [numValue]="manualY()" (input)="manualY.set(+$any($event.target).value)" /></label>
           @if (classification()) {
             <label class="ai-range">
               <span>{{ t.manualClass }}</span>

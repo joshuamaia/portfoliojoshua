@@ -19,7 +19,7 @@ import {
 } from '../../core/diff';
 import { JsonDiff, JsonValue, diffJson, parseJson, preview, utf8Length } from '../../core/json';
 import { parseYaml } from '../../core/yaml';
-import { CodeEditorComponent } from '../../shared/code-editor.component';
+import { CodeEditorComponent } from '../../../shared/editor/code-editor.component';
 import { FileDropComponent } from '../../shared/file-drop.component';
 import { MB, formatBytes, readText } from '../../shared/file-io';
 import { ToolNotifier } from '../../shared/tool-notifier.service';

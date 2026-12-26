@@ -142,7 +142,7 @@
                   <button type="button" class="btn-x btn-ghost-x" (click)="selectAgent(highlight() - 1)">{{ t.previous }}</button>
                   <label class="nf-number">
                     <span class="visually-hidden">{{ t.agentNumber }}</span>
-                    <input type="number" min="1" [max]="hud().population" [value]="highlight() + 1" (change)="selectAgent($any($event.target).valueAsNumber - 1)" />
+                    <input type="number" min="1" [max]="hud().population" [numValue]="highlight() + 1" (change)="selectAgent($any($event.target).valueAsNumber - 1)" />
                   </label>
                   <button type="button" class="btn-x btn-ghost-x" (click)="selectAgent(highlight() + 1)">{{ t.next }}</button>
                 </div>
@@ -203,7 +203,7 @@
                   [min]="limits[key].min"
                   [max]="limits[key].max"
                   [step]="limits[key].integer ? 1 : 0.01"
-                  [value]="d[key]"
+                  [numValue]="d[key]"
                   (input)="updateDraft(key, $any($event.target).value)"
                 />
               </label>

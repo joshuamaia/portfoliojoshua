@@ -30,13 +30,13 @@
         @for (fd of fields(); track $index) {
           @switch (fd) {
             @case ('value') {
-              <label class="lab-field">{{ t.value }}<input type="number" min="0" max="999" inputmode="numeric" [value]="value()" (input)="value.set(readNumber($event))" /></label>
+              <label class="lab-field">{{ t.value }}<input type="number" min="0" max="999" inputmode="numeric" [numValue]="value()" (input)="value.set(readNumber($event))" /></label>
             }
             @case ('position') {
-              <label class="lab-field">{{ t.position }}<input type="number" min="0" max="20" inputmode="numeric" [value]="position()" (input)="position.set(readNumber($event))" /></label>
+              <label class="lab-field">{{ t.position }}<input type="number" min="0" max="20" inputmode="numeric" [numValue]="position()" (input)="position.set(readNumber($event))" /></label>
             }
             @case ('newValue') {
-              <label class="lab-field">{{ t.newValue }}<input type="number" min="0" max="999" inputmode="numeric" [value]="newValue()" (input)="newValue.set(readNumber($event))" /></label>
+              <label class="lab-field">{{ t.newValue }}<input type="number" min="0" max="999" inputmode="numeric" [numValue]="newValue()" (input)="newValue.set(readNumber($event))" /></label>
             }
             @case ('traversal') {
               <label class="lab-field">

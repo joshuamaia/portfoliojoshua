@@ -72,6 +72,7 @@
             language="json"
             [(value)]="text"
             [errorLine]="error()?.line ?? null"
+            [runHint]="true"
             (run)="format()"
             maxHeight="32rem"
           ></app-code-editor>
@@ -227,7 +228,7 @@
               </details>
             }
           }
-          <app-code-editor inputId="js-schema" [label]="t.schemaLabel" language="json" [(value)]="schemaText" (run)="validateNow()" maxHeight="22rem"></app-code-editor>
+          <app-code-editor inputId="js-schema" [label]="t.schemaLabel" language="json" [(value)]="schemaText" [runHint]="true" (run)="validateNow()" maxHeight="22rem"></app-code-editor>
           @if (schemaResult(); as r) {
             <div role="status">
               @if (r.parseError) {
@@ -265,7 +266,7 @@
             <button type="button" class="btn-x btn-primary-x" (click)="compareNow()" [disabled]="value() === undefined">{{ t.compareRun }}</button>
             <button type="button" class="btn-x" (click)="copyEditorToB()">{{ t.useEditor }}</button>
           </div>
-          <app-code-editor inputId="js-compare" [label]="t.compareLabel" language="json" [(value)]="bText" (run)="compareNow()" maxHeight="20rem"></app-code-editor>
+          <app-code-editor inputId="js-compare" [label]="t.compareLabel" language="json" [(value)]="bText" [runHint]="true" (run)="compareNow()" maxHeight="20rem"></app-code-editor>
           @if (diff(); as d) {
             <div role="status">
               @if (d.error) {

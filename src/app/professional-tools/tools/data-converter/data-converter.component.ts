@@ -2,10 +2,10 @@ import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, injec
 import { I18nService } from '../../../i18n/i18n.service';
 import { ConvertOptions, ConvertResult, DATA_FORMATS, DEFAULT_CONVERT, DataFormat, ParseFailure, TextEncodingChoice, convert, decodeBytes, detectFormat } from '../../core/convert';
 import { CsvDelimiter } from '../../core/csv';
-import { EditorLanguage } from '../../core/highlight';
+import { EditorLanguage } from '../../../shared/editor/highlight';
 import { JsonValue, utf8Length } from '../../core/json';
 import { DIALECT_NAMES, SQL_DIALECTS, SqlDialect } from '../../core/sql-insert';
-import { CodeEditorComponent } from '../../shared/code-editor.component';
+import { CodeEditorComponent } from '../../../shared/editor/code-editor.component';
 import { FileDropComponent } from '../../shared/file-drop.component';
 import { TEXT_FILE_LIMIT, formatBytes, readBytes } from '../../shared/file-io';
 import { ToolNotifier } from '../../shared/tool-notifier.service';
@@ -15,12 +15,14 @@ import { fill, toolPairs } from '../../shared/tool-text';
 import { toolsText } from '../../tools-strings';
 import { ERRORS as JSON_ERRORS } from '../json-studio/json-studio.content';
 import { CSV_ERRORS, DOC, EXAMPLES, FORMAT_EXT, FORMAT_NAMES, SQL_ERRORS, T, WARNINGS, XML_ERRORS } from './data-converter.content';
+import { NumberValueDirective } from '../../../shared/editor/number-value.directive';
+import { settledText } from '../../../shared/editor/settled';
 
 const LANG: Record<DataFormat, EditorLanguage> = { json: 'json', yaml: 'yaml', xml: 'xml', csv: 'text', sql: 'sql' };
 
 @Component({
   selector: 'app-data-converter',
-  imports: [SelectValueDirective, ToolPageComponent, CodeEditorComponent, FileDropComponent],
+  imports: [NumberValueDirective, SelectValueDirective, ToolPageComponent, CodeEditorComponent, FileDropComponent],
   templateUrl: './data-converter.component.html',
   styleUrl: './data-converter.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -49,7 +51,9 @@ export class DataConverterComponent {
   readonly busy = signal(false);
   readonly tooLarge = signal(false);
 
-  readonly detected = computed(() => detectFormat(this.text()));
+  /** A detecção faz parse completo: em textos grandes, só depois de uma pausa na digitação */
+  private readonly analyzed = settledText(this.text);
+  readonly detected = computed(() => detectFormat(this.analyzed()));
   readonly source = computed<DataFormat | null>(() => (this.from() === 'auto' ? this.detected() : (this.from() as DataFormat)));
 
   private seq = 0;

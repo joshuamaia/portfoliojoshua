@@ -7,7 +7,7 @@
         <label id="sql-editor-label" class="lab-h" for="sql-input">{{ tx.editor }}</label>
         <p class="sq-dialect">{{ tx.dialect }}</p>
       </div>
-      <app-sql-editor inputId="sql-input" describedBy="sql-hint" [maxLength]="maxLength" [(value)]="editor" (run)="run()"></app-sql-editor>
+      <app-code-editor inputId="sql-input" language="sql" describedBy="sql-hint" [maxLength]="maxLength" [minRows]="6" [(value)]="editor" (run)="run()"></app-code-editor>
       <p id="sql-hint" class="lab-note">{{ tx.editorHint }}</p>
 
       <div class="lab-row">

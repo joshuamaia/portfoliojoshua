@@ -1,4 +1,5 @@
 import { DecimalPipe } from '@angular/common';
+import { isComposing } from '../../../shared/editor/keyboard';
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
 import { I18nService } from '../../../i18n/i18n.service';
 import { isArrayOf, isRecord } from '../../../engineering-playground/shared/lab-storage.service';
@@ -192,7 +193,8 @@ export class LlmLabComponent {
   }
 
   onKey(event: KeyboardEvent): void {
-    if (event.key === 'Enter' && !event.shiftKey) {
+    // Enter confirma o candidato do IME durante a composição: só envia fora dela
+    if (event.key === 'Enter' && !event.shiftKey && !isComposing(event)) {
       event.preventDefault();
       void this.send();
     }

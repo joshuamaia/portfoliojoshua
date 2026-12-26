@@ -384,17 +384,17 @@
                               <label class="lab-field">{{ t.enumValues }}<input type="text" [value]="p.enumValues" (change)="patchProp(i, { enumValues: val($event) })" /></label>
                             }
                             @if (p.type === 'string') {
-                              <label class="lab-field">{{ t.minLength }}<input type="number" min="0" [value]="p.minLength" (change)="patchProp(i, { minLength: val($event) })" /></label>
-                              <label class="lab-field">{{ t.maxLength }}<input type="number" min="0" [value]="p.maxLength" (change)="patchProp(i, { maxLength: val($event) })" /></label>
+                              <label class="lab-field">{{ t.minLength }}<input type="number" min="0" [numValue]="p.minLength" (change)="patchProp(i, { minLength: val($event) })" /></label>
+                              <label class="lab-field">{{ t.maxLength }}<input type="number" min="0" [numValue]="p.maxLength" (change)="patchProp(i, { maxLength: val($event) })" /></label>
                               <label class="lab-field">{{ t.pattern }}<input type="text" spellcheck="false" [value]="p.pattern" (change)="patchProp(i, { pattern: val($event) })" /></label>
                             }
                             @if (p.type === 'integer' || p.type === 'number') {
-                              <label class="lab-field">{{ t.minimum }}<input type="number" [value]="p.minimum" (change)="patchProp(i, { minimum: val($event) })" /></label>
-                              <label class="lab-field">{{ t.maximum }}<input type="number" [value]="p.maximum" (change)="patchProp(i, { maximum: val($event) })" /></label>
+                              <label class="lab-field">{{ t.minimum }}<input type="number" [numValue]="p.minimum" (change)="patchProp(i, { minimum: val($event) })" /></label>
+                              <label class="lab-field">{{ t.maximum }}<input type="number" [numValue]="p.maximum" (change)="patchProp(i, { maximum: val($event) })" /></label>
                             }
                             @if (p.type === 'array') {
-                              <label class="lab-field">{{ t.minItems }}<input type="number" min="0" [value]="p.minItems" (change)="patchProp(i, { minItems: val($event) })" /></label>
-                              <label class="lab-field">{{ t.maxItems }}<input type="number" min="0" [value]="p.maxItems" (change)="patchProp(i, { maxItems: val($event) })" /></label>
+                              <label class="lab-field">{{ t.minItems }}<input type="number" min="0" [numValue]="p.minItems" (change)="patchProp(i, { minItems: val($event) })" /></label>
+                              <label class="lab-field">{{ t.maxItems }}<input type="number" min="0" [numValue]="p.maxItems" (change)="patchProp(i, { maxItems: val($event) })" /></label>
                             }
                             <label class="lab-field">{{ t.example }}<input type="text" [value]="p.example" (change)="patchProp(i, { example: val($event) })" /></label>
                           </div>
@@ -500,8 +500,8 @@
                   }
                 </select>
               </label>
-              <label class="lab-field">{{ t.latency }}<input type="number" min="0" max="10000" step="100" [value]="mockLatency()" (input)="mockLatency.set(num($event))" /></label>
-              <label class="lab-field">{{ t.failRate }}<input type="number" min="0" max="100" [value]="mockFail()" (input)="mockFail.set(num($event))" /></label>
+              <label class="lab-field">{{ t.latency }}<input type="number" min="0" max="10000" step="100" [numValue]="mockLatency()" (input)="mockLatency.set(num($event))" /></label>
+              <label class="lab-field">{{ t.failRate }}<input type="number" min="0" max="100" [numValue]="mockFail()" (input)="mockFail.set(num($event))" /></label>
             </div>
             <label class="pt-check"><input type="checkbox" [checked]="mockValidate()" (change)="mockValidate.set(checked($event))" /> {{ t.validateReq }}</label>
             <div class="pt-toolbar ac-actions">

@@ -116,7 +116,7 @@
                   @case ('number') {
                     <label class="ai-range">
                       <span>{{ tr(f.label) }}</span>
-                      <input type="number" [attr.min]="f.min" [attr.max]="f.max" [value]="configValue(f)" (change)="setConfig(f, $any($event.target).value)" />
+                      <input type="number" [attr.min]="f.min" [attr.max]="f.max" [numValue]="configValue(f)" (change)="setConfig(f, $any($event.target).value)" />
                     </label>
                   }
                   @case ('textarea') {
@@ -227,7 +227,7 @@
         </label>
         <label class="ai-range">
           <span>{{ t.seed }}</span>
-          <input type="number" min="1" max="9999" [value]="seed()" (change)="seed.set(+$any($event.target).value || 1); resetRun()" [disabled]="busy()" />
+          <input type="number" min="1" max="9999" [numValue]="seed()" (change)="seed.set(+$any($event.target).value || 1); resetRun()" [disabled]="busy()" />
         </label>
       </div>
       <div class="lab-actions">

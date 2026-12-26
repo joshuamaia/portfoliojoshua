@@ -4,7 +4,7 @@ import { JsonDiff, JsonValue, containerPaths, diffJson, formatJson, jsonStats, m
 import { JsonPathError, PathMatch, queryJsonPath } from '../../core/jsonpath';
 import { schemaMessage, validateSchema } from '../../core/json-schema';
 import { CodegenOptions, DEFAULT_CODEGEN, ambiguities, inferShape, intDecimalPaths, shapeToSchema, toJavaClasses, toJavaRecords, toTypeScript } from '../../core/infer';
-import { CodeEditorComponent } from '../../shared/code-editor.component';
+import { CodeEditorComponent } from '../../../shared/editor/code-editor.component';
 import { FileDropComponent } from '../../shared/file-drop.component';
 import { formatBytes, readText } from '../../shared/file-io';
 import { ToolNotifier } from '../../shared/tool-notifier.service';
@@ -13,6 +13,7 @@ import { SelectValueDirective } from '../../shared/select-value.directive';
 import { fill, toolPairs } from '../../shared/tool-text';
 import { toolsText } from '../../tools-strings';
 import { DOC, ERRORS, EXAMPLES, PATH_EXAMPLES, SCHEMA_EXAMPLE, T } from './json-studio.content';
+import { settledText } from '../../../shared/editor/settled';
 
 type Tab = 'editor' | 'tree' | 'path' | 'schema' | 'compare' | 'code';
 type CodeTarget = 'ts' | 'java-class' | 'java-record' | 'schema';
@@ -50,7 +51,9 @@ export class JsonStudioComponent {
   readonly text = signal(EXAMPLES[0].text);
   readonly indent = signal<'2' | '4' | 'tab'>('2');
 
-  readonly parsed = computed(() => parseJson(this.text()));
+  /** Texto usado pela análise: imediato em documentos comuns, após uma pausa em documentos grandes */
+  private readonly analyzed = settledText(this.text);
+  readonly parsed = computed(() => parseJson(this.analyzed()));
   readonly value = computed<JsonValue | undefined>(() => {
     const p = this.parsed();
     return p.ok ? p.value : undefined;
@@ -67,7 +70,7 @@ export class JsonStudioComponent {
   });
   readonly stats = computed(() => {
     const v = this.value();
-    return v === undefined ? null : jsonStats(v, this.text());
+    return v === undefined ? null : jsonStats(v, this.analyzed());
   });
 
   size(bytes: number): string {
@@ -79,18 +82,25 @@ export class JsonStudioComponent {
     return this.indent() === 'tab' ? '\t' : Number(this.indent());
   }
 
+  /** Ações explícitas usam sempre o texto atual, nunca uma análise ainda atrasada (documentos grandes) */
+  private currentValue(): JsonValue | undefined {
+    if (this.analyzed() === this.text()) return this.value();
+    const p = parseJson(this.text());
+    return p.ok ? p.value : undefined;
+  }
+
   format(): void {
-    const v = this.value();
+    const v = this.currentValue();
     if (v !== undefined) this.text.set(formatJson(v, this.indentValue()));
   }
 
   minify(): void {
-    const v = this.value();
+    const v = this.currentValue();
     if (v !== undefined) this.text.set(minifyJson(v));
   }
 
   sort(): void {
-    const v = this.value();
+    const v = this.currentValue();
     if (v !== undefined) this.text.set(formatJson(sortKeys(v, true, this.i18n.lang()), this.indentValue()));
   }
 
@@ -219,7 +229,7 @@ export class JsonStudioComponent {
   }
 
   generateSchema(): void {
-    const v = this.value();
+    const v = this.currentValue();
     if (v === undefined) return;
     const samples = Array.isArray(v) ? v : [v];
     const shape = inferShape(samples);

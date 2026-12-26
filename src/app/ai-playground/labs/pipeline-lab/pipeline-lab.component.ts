@@ -19,6 +19,7 @@ import { labPairs } from '../../shared/ai-text';
 import { ModelPanelComponent } from '../../shared/model-panel.component';
 import { CATEGORY_NAMES, CODE, CONDITION_NAMES, EDUCATION, IMPORT_ERRORS, ISSUE_TEXT, KIND_NAMES, TEXT } from './pipeline.content';
 import { SNIPPETS } from './pipeline-lab.snippets';
+import { NumberValueDirective } from '../../../shared/editor/number-value.directive';
 
 const NODE_W = 150;
 const NODE_H = 54;
@@ -40,7 +41,7 @@ export function preview(value: unknown, max = 360): string {
 
 @Component({
   selector: 'app-pipeline-lab',
-  imports: [AiLabPageComponent, ModelPanelComponent, DecimalPipe],
+  imports: [NumberValueDirective, AiLabPageComponent, ModelPanelComponent, DecimalPipe],
   templateUrl: './pipeline-lab.component.html',
   styleUrl: './pipeline-lab.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -38,6 +38,7 @@ import { ToolPageComponent } from '../../shared/tool-page.component';
 import { fill, toolPairs } from '../../shared/tool-text';
 import { toolsText } from '../../tools-strings';
 import { DOC, DocTab, T } from './document-studio.content';
+import { NumberValueDirective } from '../../../shared/editor/number-value.directive';
 
 interface Source {
   id: number;
@@ -81,7 +82,7 @@ const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 
 @Component({
   selector: 'app-document-studio',
-  imports: [ToolPageComponent, FileDropComponent, SelectValueDirective],
+  imports: [NumberValueDirective, ToolPageComponent, FileDropComponent, SelectValueDirective],
   templateUrl: './document-studio.component.html',
   styleUrl: './document-studio.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

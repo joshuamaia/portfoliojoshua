@@ -4,7 +4,7 @@ import { isArrayOf, isBoolean, isOneOf, isRecord } from '../../../engineering-pl
 import { I18nService } from '../../../i18n/i18n.service';
 import { CSV_MAX_ROWS, DEFAULT_CSV_WRITE, csvCell, dedupeHeaders, parseCsv } from '../../core/csv';
 import { Finding, PlanNode, formatSql, lintStatement, planFindings, planTree, splitStatements, statementKind, whereColumns } from '../../core/sql-analysis';
-import { CodeEditorComponent } from '../../shared/code-editor.component';
+import { CodeEditorComponent } from '../../../shared/editor/code-editor.component';
 import { FileDropComponent } from '../../shared/file-drop.component';
 import { MB, formatBytes, readBytes } from '../../shared/file-io';
 import { ToolNotifier } from '../../shared/tool-notifier.service';

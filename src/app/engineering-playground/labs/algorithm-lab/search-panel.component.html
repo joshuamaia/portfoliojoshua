@@ -17,7 +17,7 @@
       </label>
       <label class="lab-field">
         {{ t.target }}
-        <input type="number" min="0" max="999" inputmode="numeric" [value]="target()" (change)="setTarget(+$any($event.target).value)" />
+        <input type="number" min="0" max="999" inputmode="numeric" [numValue]="target()" (change)="setTarget(+$any($event.target).value)" />
       </label>
       <button type="button" class="btn-x btn-ghost-x" (click)="pickTarget(true)">{{ t.targetPresent }}</button>
       <button type="button" class="btn-x btn-ghost-x" (click)="pickTarget(false)">{{ t.targetAbsent }}</button>

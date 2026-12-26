@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, Injector, afterNextRender, computed, inject, signal, viewChild } from '@angular/core';
+import { isEditableTarget } from '../../../shared/editor/keyboard';
 import { I18nService } from '../../../i18n/i18n.service';
 import { CodeRef } from '../../shared/lab-code.component';
 import { LabPageComponent } from '../../shared/lab-page.component';
@@ -182,7 +183,7 @@ export class SystemDesignComponent {
   onKey(event: KeyboardEvent): void {
     if (this.screen() !== 'quiz' || event.ctrlKey || event.metaKey || event.altKey) return;
     const target = event.target as HTMLElement | null;
-    if (target?.closest('input[type="text"], textarea, select, [contenteditable="true"]')) return;
+    if (isEditableTarget(target)) return;
     const n = Number(event.key);
     if (Number.isInteger(n) && n >= 1 && n <= 4 && !this.revealed()) {
       event.preventDefault();

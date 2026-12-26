@@ -14,6 +14,7 @@ import { PatternDiagramComponent } from './pattern-diagram.component';
 import { CATEGORIES, Control, PatternInfo, Run, Values } from './pattern.model';
 import { PATTERNS_GUIDE, PATTERNS_TEXT } from './patterns.content';
 import { PATTERNS, PATTERN_IDS, createDemo, searchPatterns } from './patterns.registry';
+import { NumberValueDirective } from '../../../shared/editor/number-value.directive';
 
 const LAB = 'design-patterns';
 
@@ -21,7 +22,7 @@ const initialValues = (controls: Control[]): Values => Object.fromEntries(contro
 
 @Component({
   selector: 'app-design-patterns-lab',
-  imports: [LabPageComponent, LabCodeComponent, QuickDemoComponent, StepControlsComponent, PatternDiagramComponent],
+  imports: [NumberValueDirective, LabPageComponent, LabCodeComponent, QuickDemoComponent, StepControlsComponent, PatternDiagramComponent],
   templateUrl: './design-patterns-lab.component.html',
   styleUrl: './design-patterns-lab.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

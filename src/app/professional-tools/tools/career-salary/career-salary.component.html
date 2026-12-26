@@ -39,7 +39,7 @@
               @for (f of cltFields; track f.key) {
                 <label class="lab-field">
                   {{ t[f.label] }}
-                  <input type="number" inputmode="decimal" min="0" [max]="f.max ?? null" [step]="f.step ?? 1" [value]="value(clt(), f.key)" (input)="setClt(f, $event)" (change)="setClt(f, $event)" [attr.aria-describedby]="f.help ? 'cs-h-' + f.key : null" />
+                  <input type="number" inputmode="decimal" min="0" [max]="f.max ?? null" [step]="f.step ?? 1" [numValue]="value(clt(), f.key)" (input)="setClt(f, $event)" (change)="setClt(f, $event)" [attr.aria-describedby]="f.help ? 'cs-h-' + f.key : null" />
                   @if (f.help) {
                     <small class="cs-help" [id]="'cs-h-' + f.key">{{ t[f.help] }}</small>
                   }
@@ -114,7 +114,7 @@
               @for (f of pjFields; track f.key) {
                 <label class="lab-field">
                   {{ t[f.label] }}
-                  <input type="number" inputmode="decimal" min="0" [max]="f.pct ? 100 : (f.max ?? null)" [step]="f.step ?? 1" [value]="value(pj(), f.key)" (input)="setPj(f, $event)" (change)="setPj(f, $event)" [attr.aria-describedby]="f.help ? 'cs-h-' + f.key : null" />
+                  <input type="number" inputmode="decimal" min="0" [max]="f.pct ? 100 : (f.max ?? null)" [step]="f.step ?? 1" [numValue]="value(pj(), f.key)" (input)="setPj(f, $event)" (change)="setPj(f, $event)" [attr.aria-describedby]="f.help ? 'cs-h-' + f.key : null" />
                   @if (f.help) {
                     <small class="cs-help" [id]="'cs-h-' + f.key">{{ t[f.help] }}</small>
                   }
@@ -257,7 +257,7 @@
               @for (f of hourlyFields; track f.key) {
                 <label class="lab-field">
                   {{ t[f.label] }}
-                  <input type="number" inputmode="decimal" min="0" [max]="f.pct ? 100 : (f.max ?? null)" [step]="f.step ?? 1" [value]="value(hourly(), f.key)" (input)="setHourly(f, $event)" (change)="setHourly(f, $event)" />
+                  <input type="number" inputmode="decimal" min="0" [max]="f.pct ? 100 : (f.max ?? null)" [step]="f.step ?? 1" [numValue]="value(hourly(), f.key)" (input)="setHourly(f, $event)" (change)="setHourly(f, $event)" />
                 </label>
               }
             </div>

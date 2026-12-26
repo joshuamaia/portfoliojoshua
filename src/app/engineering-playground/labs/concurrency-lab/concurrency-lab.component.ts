@@ -17,6 +17,7 @@ import { ParallelBenchComponent } from './parallel-bench.component';
 import { Params, SCENARIO, SCENARIOS, ScenarioId, runScenario, sanitize } from './scenarios';
 import { TaskTimelineComponent } from './task-timeline.component';
 import { WaitGraphComponent } from './wait-graph.component';
+import { NumberValueDirective } from '../../../shared/editor/number-value.directive';
 
 const LAB = 'concurrency';
 
@@ -30,7 +31,7 @@ const isSettings: Validator<Settings> = (v): v is Settings => isRecord(v) && isS
 
 @Component({
   selector: 'app-concurrency-lab',
-  imports: [LabPageComponent, LabCodeComponent, QuickDemoComponent, StepControlsComponent, TaskTimelineComponent, WaitGraphComponent, ParallelBenchComponent],
+  imports: [NumberValueDirective, LabPageComponent, LabCodeComponent, QuickDemoComponent, StepControlsComponent, TaskTimelineComponent, WaitGraphComponent, ParallelBenchComponent],
   templateUrl: './concurrency-lab.component.html',
   styleUrl: './concurrency-lab.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -5,6 +5,7 @@ import { AiLabPageComponent } from '../../shared/ai-lab-page.component';
 import { labPairs } from '../../shared/ai-text';
 import { SNIPPETS } from './sampling-lab.snippets';
 import { CODE, EDUCATION, PRESETS, SCENARIOS, TEXT } from './sampling.content';
+import { NumberValueDirective } from '../../../shared/editor/number-value.directive';
 
 export interface Candidate {
   token: string;
@@ -29,7 +30,7 @@ interface Samples {
 
 @Component({
   selector: 'app-sampling-lab',
-  imports: [AiLabPageComponent],
+  imports: [NumberValueDirective, AiLabPageComponent],
   templateUrl: './sampling-lab.component.html',
   styleUrl: './sampling-lab.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

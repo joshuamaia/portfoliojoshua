@@ -148,7 +148,7 @@
                 <label class="pt-check"><input type="radio" name="ds-split" [checked]="splitMode() === 'ranges'" (change)="splitMode.set('ranges')" /> {{ t.splitRanges }}</label>
               </fieldset>
               @if (splitMode() === 'every') {
-                <label class="lab-field">{{ t.splitN }}<input type="number" min="1" [max]="pages().length" [value]="splitN()" (input)="splitN.set(num($event))" /></label>
+                <label class="lab-field">{{ t.splitN }}<input type="number" min="1" [max]="pages().length" [numValue]="splitN()" (input)="splitN.set(num($event))" /></label>
               } @else {
                 <label class="lab-field">{{ t.splitRangesInput }}<input type="text" maxlength="300" placeholder="1-2; 3-5" [value]="splitRanges()" (input)="splitRanges.set(val($event))" /></label>
               }
@@ -191,7 +191,7 @@
                   }
                 </select>
               </label>
-              <label class="lab-field">{{ t.startAt }}<input type="number" min="0" max="99999" [value]="s.pageNumbers.startAt" (input)="patchStamp('pageNumbers', { startAt: num($event) || 0 })" /></label>
+              <label class="lab-field">{{ t.startAt }}<input type="number" min="0" max="99999" [numValue]="s.pageNumbers.startAt" (input)="patchStamp('pageNumbers', { startAt: num($event) || 0 })" /></label>
             </fieldset>
             @for (k of ['header', 'footer']; track k) {
               @let st = k === 'header' ? s.header : s.footer;
@@ -213,12 +213,12 @@
               <legend>{{ t.watermark }}</legend>
               <label class="pt-check"><input type="checkbox" [checked]="s.watermark.enabled" (change)="patchStamp('watermark', { enabled: checked($event) })" /> {{ t.enabled }}</label>
               <label class="lab-field">{{ t.text }}<input type="text" maxlength="60" [value]="s.watermark.text" (input)="patchStamp('watermark', { text: val($event) })" /></label>
-              <label class="lab-field">{{ t.opacity }}<input type="number" min="3" max="100" [value]="Math.round(s.watermark.opacity * 100)" (input)="patchStamp('watermark', { opacity: num($event) / 100 })" /></label>
-              <label class="lab-field">{{ t.size }}<input type="number" min="8" max="200" [value]="s.watermark.size" (input)="patchStamp('watermark', { size: num($event) })" /></label>
+              <label class="lab-field">{{ t.opacity }}<input type="number" min="3" max="100" [numValue]="Math.round(s.watermark.opacity * 100)" (input)="patchStamp('watermark', { opacity: num($event) / 100 })" /></label>
+              <label class="lab-field">{{ t.size }}<input type="number" min="8" max="200" [numValue]="s.watermark.size" (input)="patchStamp('watermark', { size: num($event) })" /></label>
               <p class="lab-note">{{ t.watermarkNote }}</p>
             </fieldset>
           </div>
-          <label class="lab-field ds-narrow">{{ t.fontSize }}<input type="number" min="6" max="36" [value]="s.fontSize" (input)="setFontSize(num($event))" /></label>
+          <label class="lab-field ds-narrow">{{ t.fontSize }}<input type="number" min="6" max="36" [numValue]="s.fontSize" (input)="setFontSize(num($event))" /></label>
         </section>
       }
 
@@ -317,7 +317,7 @@
                 }
               </select>
             </label>
-            <label class="lab-field">{{ t.margin }}<input type="number" min="0" max="50" [value]="imgMargin()" (input)="imgMargin.set(num($event) || 0)" /></label>
+            <label class="lab-field">{{ t.margin }}<input type="number" min="0" max="50" [numValue]="imgMargin()" (input)="imgMargin.set(num($event) || 0)" /></label>
             <label class="lab-field">
               {{ t.fit }}
               <select [ptValue]="imgFit()" (change)="setImgOption('fit', val($event))" [disabled]="imgSize() === 'image'">

@@ -911,3 +911,67 @@ Nova seção `/professional-tools` com ferramentas profissionais gratuitas que r
 - Document Studio: sem OCR, tarjas, formulários ou desbloqueio de senha, por definição do requisito. O texto dos carimbos é limitado à fonte WinAnsi.
 - A WCAG 2.2 AA é a meta, e não há declaração de conformidade: não houve auditoria especializada nem testes com leitores de tela.
 
+
+## Revisão da edição de texto (26/12/2026)
+
+**Escopo auditado.** Foram auditados 79 campos em 43 rotas: currículo, Dev Playground, Engineering Playground, AI Playground e Professional Tools. Entre eles:
+- `<input>` de texto e de número, `<textarea>` nativos e `<select>`;
+- o editor do SQL Playground e as 24 áreas de código do Professional Tools;
+- o terminal e o chat do Local LLM.
+
+Não há `contenteditable` no site.
+
+Cada campo foi verificado com teclado real (Playwright) no Chrome, Firefox e WebKit. A verificação cobriu:
+- digitação no fim e no meio, com acentos e emoji;
+- desfazer e refazer, selecionar tudo e Enter;
+- cursor e foco preservados;
+- tarefas longas.
+
+### Problemas encontrados e causas
+
+1. **Editores com camada de cores (SQL Playground e Professional Tools).** O `<textarea>` crescia até a altura do texto, e quem rolava era a moldura externa. Com isso:
+   - PageDown não movia o cursor (Chrome e WebKit) ou a tela não acompanhava (Firefox);
+   - o cursor saía da área visível depois de cerca de 40 setas.
+
+   Cada tecla também recriava as cores do texto inteiro: 3.582 nós no SQL e 9.503 no JSON Studio, com 500 linhas.
+2. **Dois editores duplicados** (`sql-editor` e o editor do Professional Tools), com comportamentos diferentes.
+3. **Tab.** Não havia indentação nem uma saída documentada pelo teclado.
+4. **Campos numéricos.** O vínculo `[value]` reescrevia o campo durante a digitação: `-`, `007` e números longos (`1.23e+39`).
+5. **IME.** Enter no chat do Local LLM e Enter e setas no terminal agiam durante a composição de caracteres.
+6. **Atalho global do System Design.** Tratava como editáveis só alguns tipos de campo.
+7. **Celular.** 65 dos 79 campos tinham fonte menor que 16 px, o que faz o iOS dar zoom ao focar.
+8. **Processamento por tecla.** No JSON Studio e na detecção do Data Converter, o parse completo rodava a cada tecla. O eco do valor digitado também reescrevia o `<textarea>` a cada tecla, copiando textos grandes.
+
+### Correções
+
+- **`shared/editor/code-editor.component.ts`.** Um editor único substitui os dois anteriores:
+  - o próprio campo rola, e as camadas de cores e de numeração seguem por `transform`, fora da detecção de mudanças;
+  - só as linhas visíveis (mais uma margem de 30) recebem cores, com modo simples acima de 150 mil caracteres ou 4.000 linhas;
+  - Tab e Shift+Tab indentam e recuam com `execCommand('insertText')`, o que mantém o desfazer nativo;
+  - Esc libera o Tab, e uma dica é anunciada por `aria-describedby`;
+  - Ctrl+Enter executa;
+  - o valor só é escrito no campo quando vem de fora.
+- **`shared/editor/settled.ts`.** Separa a edição da análise: textos acima de 20 mil caracteres são analisados 300 ms depois da última tecla. As ações explícitas usam o texto atual.
+- **`shared/editor/number-value.directive.ts`.** A diretiva `input[numValue]` foi aplicada aos 66 campos numéricos.
+- **`shared/editor/keyboard.ts`.** Traz `isComposing` e `isEditableTarget`, usados no Local LLM, no terminal e no System Design.
+- **`styles.css`.** Em `pointer: coarse`, os campos usam no mínimo 16 px.
+- **Trechos de código.** O gerador de trechos inclui os trechos do editor compartilhado só nos laboratórios que os citam.
+
+Nenhuma dependência foi adicionada. CodeMirror e Monaco foram avaliados e considerados desnecessários.
+
+### Verificação
+
+- **Testes.**
+  - Unitários: 1.197 aprovados (11 novos).
+  - E2E no Chrome: 817 aprovados (9 novos, em `e2e/editing.spec.ts`).
+  - Outros motores: Firefox 127/127, Edge 127/127, WebKit 125/127 (as duas falhas já conhecidas), Pixel 7 23/23, iPhone 14 23/23.
+- **Medições.** Os números antes e depois estão no README, em "Edição de texto: medições".
+- **Build.** O pacote inicial ficou com os mesmos 161,22 kB comprimidos, e o JavaScript sob demanda cresceu 13,7 kB (+0,08%).
+
+### Requisitos não atendidos ou parciais (edição de texto)
+
+- **Arraste no WebKit.** A seleção por arraste além da área visível para entre 14 e 19 linhas no WebKit do Playwright, como no editor antigo. Não foi verificado no Safari real.
+- **IME.** Foi testado só no Chromium, pelo protocolo de depuração.
+- **Toque.** Foi testado só em emulação, sem aparelhos físicos e sem exercitar o teclado virtual.
+- **Recursos ausentes.** Não há quebra de linha automática, autocompletar nem integração com Angular Forms (nenhum campo usa formulários reativos).
+- **Textos muito grandes.** Com 229 mil caracteres, a latência por tecla é de cerca de 39 ms. O `<textarea>` nativo sozinho leva 25,6 ms, e o JavaScript do site, menos de 1 ms.
